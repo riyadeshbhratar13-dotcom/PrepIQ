@@ -2,420 +2,381 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PrepIQ | Student Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrepIQ | Dashboard</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #F5F8FF;
-            color: #263653;
-        }
+body {
+    background: #EAF2FA;
+    color: #142B4A;
+}
 
-        .navbar {
-            background: white;
-            padding: 18px 6%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 12px #26365310;
-        }
+header {
+    background: white;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 3px 15px rgba(20,43,74,0.06);
+}
 
-        .logo {
-            font-size: 27px;
-            font-weight: bold;
-            color: #397EDB;
-        }
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: #315C85;
+}
 
-        .profile {
-            background: #EAE3FF;
-            padding: 11px 18px;
-            border-radius: 25px;
-            font-weight: bold;
-        }
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
 
-        .layout {
-            display: flex;
-            min-height: calc(100vh - 70px);
-        }
+.profile {
+    background: #EAF2FA;
+    padding: 10px 16px;
+    border-radius: 25px;
+    font-size: 14px;
+}
 
-        .sidebar {
-            width: 230px;
-            background: white;
-            padding: 30px 18px;
-            border-right: 1px solid #E8EDF5;
-        }
+.logout {
+    background: #315C85;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+}
 
-        .sidebar a {
-            display: block;
-            text-decoration: none;
-            color: #64748B;
-            padding: 15px;
-            border-radius: 12px;
-            margin-bottom: 9px;
-            font-size: 15px;
-        }
+.container {
+    max-width: 1200px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
 
-        .sidebar a.active,
-        .sidebar a:hover {
-            background: #E4EEFF;
-            color: #397EDB;
-            font-weight: bold;
-        }
+.welcome {
+    background: linear-gradient(120deg, #315C85, #142B4A);
+    color: white;
+    padding: 35px;
+    border-radius: 22px;
+    margin-bottom: 25px;
+}
 
-        .main {
-            flex: 1;
-            padding: 35px;
-            min-width: 0;
-        }
+.welcome h1 {
+    font-size: 29px;
+    margin-bottom: 10px;
+}
 
-        .welcome {
-            background: linear-gradient(120deg, #DCEBFF, #EAE3FF);
-            padding: 30px;
-            border-radius: 22px;
-            margin-bottom: 28px;
-        }
+.welcome p {
+    color: #DCE5EF;
+}
 
-        .welcome h1 {
-            font-size: 30px;
-            margin-bottom: 12px;
-        }
+.exam-box {
+    background: white;
+    padding: 22px;
+    border-radius: 18px;
+    margin-bottom: 30px;
+}
 
-        .welcome p {
-            color: #64748B;
-            line-height: 1.6;
-        }
+.exam-box label {
+    display: block;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
 
-        .section-title {
-            margin: 28px 0 18px;
-            font-size: 22px;
-        }
+select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #DCE5EF;
+    border-radius: 10px;
+    background: #F8FBFE;
+    color: #142B4A;
+    font-size: 15px;
+    outline: none;
+}
 
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 18px;
-        }
+.section-title {
+    margin-bottom: 20px;
+    font-size: 22px;
+}
 
-        .stat-card {
-            padding: 22px;
-            border-radius: 18px;
-            background: white;
-            box-shadow: 0 5px 20px #26365308;
-        }
+.quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
 
-        .stat-card p {
-            color: #64748B;
-            margin-bottom: 12px;
-            font-size: 14px;
-        }
+.quick-card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    min-height: 165px;
+    box-shadow: 0 5px 20px rgba(20,43,74,0.04);
+    transition: 0.2s;
+}
 
-        .stat-card h2 {
-            font-size: 27px;
-        }
+.quick-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(20,43,74,0.10);
+}
 
-        .blue { border-bottom: 4px solid #83B5F5; }
-        .purple { border-bottom: 4px solid #B9A5F1; }
-        .green { border-bottom: 4px solid #8DD6AC; }
-        .pink { border-bottom: 4px solid #F1AFC3; }
+.quick-card.clickable {
+    cursor: pointer;
+}
 
-        .exam-box {
-            background: white;
-            padding: 25px;
-            border-radius: 18px;
-            box-shadow: 0 5px 20px #26365308;
-        }
+.emoji {
+    font-size: 30px;
+    margin-bottom: 15px;
+}
 
-        select {
-            width: 100%;
-            max-width: 450px;
-            padding: 14px;
-            border: 1px solid #DCE3EF;
-            border-radius: 10px;
-            font-size: 15px;
-            margin-top: 15px;
-            background: white;
-        }
+.quick-card h3 {
+    margin-bottom: 9px;
+    font-size: 18px;
+}
 
-        .exam-result {
-            margin-top: 15px;
-            color: #397EDB;
-            font-weight: bold;
-        }
+.quick-card p {
+    color: #8293A7;
+    font-size: 14px;
+    line-height: 1.6;
+}
 
-        .quick-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 18px;
-        }
+.pixie-box {
+    margin-top: 30px;
+    background: white;
+    border-radius: 18px;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
 
-        .quick-card {
-            background: white;
-            padding: 24px;
-            border-radius: 18px;
-            box-shadow: 0 5px 20px #26365308;
-            transition: 0.3s;
-        }
+.pixie-box img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+}
 
-        .quick-card:hover {
-            transform: translateY(-5px);
-        }
+.pixie-box p {
+    color: #8293A7;
+    margin-top: 8px;
+}
 
-        .quick-card .emoji {
-            font-size: 32px;
-            margin-bottom: 15px;
-        }
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #8293A7;
+    font-size: 13px;
+}
 
-        .quick-card h3 {
-            margin-bottom: 10px;
-        }
+@media(max-width: 750px) {
+    .quick-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 
-        .quick-card p {
-            color: #64748B;
-            font-size: 14px;
-            line-height: 1.6;
-        }
+    .welcome h1 {
+        font-size: 23px;
+    }
+}
 
-        .pixie-box {
-            margin-top: 28px;
-            padding: 25px;
-            background: #EAE3FF;
-            border-radius: 18px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
+@media(max-width: 480px) {
+    .quick-grid {
+        grid-template-columns: 1fr;
+    }
 
-        .pixie-box img {
-            width: 90px;
-            height: 90px;
-            object-fit: contain;
-        }
+    header {
+        padding: 15px;
+    }
 
-        .pixie-box p {
-            margin-top: 8px;
-            color: #64748B;
-        }
+    .header-right {
+        gap: 7px;
+    }
 
-        .logout {
-            color: #D65D76 !important;
-        }
+    .profile {
+        padding: 8px;
+        font-size: 12px;
+    }
 
-        @media(max-width: 1000px) {
-            .stats {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .quick-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media(max-width: 650px) {
-            .layout {
-                flex-direction: column;
-            }
-
-            .sidebar {
-                width: 100%;
-                display: flex;
-                overflow-x: auto;
-                padding: 10px;
-                gap: 5px;
-            }
-
-            .sidebar a {
-                white-space: nowrap;
-                margin: 0;
-            }
-
-            .main {
-                padding: 20px 15px;
-            }
-
-            .stats,
-            .quick-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .welcome h1 {
-                font-size: 24px;
-            }
-
-            .profile {
-                font-size: 12px;
-            }
-        }
-    </style>
+    .logout {
+        padding: 9px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-    <header class="navbar">
-        <div class="logo">PrepIQ 🩵</div>
-        <div class="profile">👤 Student</div>
-    </header>
+<header>
+    <div class="logo">PrepIQ.</div>
 
-    <div class="layout">
+    <div class="header-right">
+        <div class="profile" id="studentProfile">Student</div>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+</header>
 
-        <aside class="sidebar">
-            <a href="#" class="active">🏠 Dashboard</a>
-            <a href="#exam">🎯 My Exam</a>
-            <a href="#progress">📚 My Progress</a>
-            <a href="#features">📝 Practice</a>
-            <a href="#pixie">🤖 Ask Pixie</a>
-            <a href="index.html" class="logout">↩ Home</a>
-        </aside>
+<main class="container">
 
-        <main class="main">
+    <section class="welcome">
+        <h1 id="welcomeMessage">Welcome to PrepIQ! 👋</h1>
+        <p>Your preparation journey starts here. Learn smarter, achieve more.</p>
+    </section>
 
-            <section class="welcome">
-                <h1>Welcome to PrepIQ! 👋</h1>
-                <p>Your preparation journey starts here.</p>
-                <p>Stay consistent, practise daily and achieve your goals.</p>
-            </section>
+    <section class="exam-box">
+        <label for="examSelect">🎯 Select your target examination</label>
 
-            <h2 class="section-title" id="progress">
-                Your Learning Overview
-            </h2>
+        <select id="examSelect">
+            <option value="">Choose your exam</option>
 
-            <section class="stats">
+            <optgroup label="Government Exams">
+                <option>UPSC CSE</option>
+                <option>MPSC</option>
+                <option>SSC CGL</option>
+                <option>SSC CHSL</option>
+                <option>Banking Exams</option>
+                <option>Railway Exams</option>
+                <option>NDA</option>
+                <option>CDS</option>
+            </optgroup>
 
-                <div class="stat-card blue">
-                    <p>📚 Syllabus Completed</p>
-                    <h2>0%</h2>
-                </div>
+            <optgroup label="Entrance Exams">
+                <option>JEE Mains</option>
+                <option>JEE Advanced</option>
+                <option>NEET</option>
+                <option>MHT CET</option>
+                <option>CUET</option>
+                <option>GATE</option>
+                <option>CAT</option>
+            </optgroup>
+        </select>
+    </section>
 
-                <div class="stat-card purple">
-                    <p>🔥 Current Streak</p>
-                    <h2>0 Days</h2>
-                </div>
+    <h2 class="section-title">Your Study Space 📚</h2>
 
-                <div class="stat-card green">
-                    <p>📝 Tests Attempted</p>
-                    <h2>0</h2>
-                </div>
+ <section class="quick-grid">
 
-                <div class="stat-card pink">
-                    <p>⏰ Study Hours</p>
-                    <h2>0 Hrs</h2>
-                </div>
-
-            </section>
-
-            <h2 class="section-title" id="exam">
-                Select Your Target Exam 🎯
-            </h2>
-
-            <section class="exam-box">
-                <p>Which examination are you preparing for?</p>
-
-                <select id="examSelect">
-                    <option value="">Choose your examination</option>
-
-                    <optgroup label="Government Exams">
-                        <option>UPSC CSE</option>
-                        <option>MPSC</option>
-                        <option>SSC CGL</option>
-                        <option>SSC CHSL</option>
-                        <option>Banking Exams</option>
-                        <option>Railway Exams</option>
-                        <option>NDA</option>
-                        <option>CDS</option>
-                    </optgroup>
-
-                    <optgroup label="Entrance Exams">
-                        <option>JEE Main</option>
-                        <option>JEE Advanced</option>
-                        <option>NEET</option>
-                        <option>MHT CET</option>
-                        <option>CUET</option>
-                        <option>BITSAT</option>
-                        <option>CLAT</option>
-                    </optgroup>
-                </select>
-
-                <div class="exam-result" id="examResult"></div>
-            </section>
-
-            <h2 class="section-title" id="features">
-                Your Study Tools ✨
-            </h2>
-
-            <section class="quick-grid">
-
-                <div class="quick-card">
-                    <div class="emoji">📚</div>
-                    <h3>Syllabus Tracker</h3>
-                    <p>Manage subjects, chapters and completed topics.</p>
-                </div>
-
-                <div class="quick-card">
-                    <div class="emoji">📝</div>
-                    <h3>PYQ Analysis</h3>
-                    <p>Explore previous-year questions and important topics.</p>
-                </div>
-
-                <div class="quick-card">
-                    <div class="emoji">🎯</div>
-                    <h3>AI Mock Tests</h3>
-                    <p>Practise tests based on your completed chapters.</p>
-                </div>
-
-                <div class="quick-card">
-                    <div class="emoji">✍️</div>
-                    <h3>Answer Evaluation</h3>
-                    <p>Upload written answers for AI-based feedback.</p>
-                </div>
-
-                <div class="quick-card">
-                    <div class="emoji">📰</div>
-                    <h3>Current Affairs</h3>
-                    <p>Prepare with news summaries and exam-related updates.</p>
-                </div>
-
-                <div class="quick-card">
-                    <div class="emoji">📅</div>
-                    <h3>Study Planner</h3>
-                    <p>Organise your daily and weekly study schedule.</p>
-                </div>
-
-            </section>
-
-            <section class="pixie-box" id="pixie">
-
-                <img src="images/pixie.webp" alt="Pixie Robot">
-
-                <div>
-                    <h3>Hi! I'm Pixie 🤖💙</h3>
-                    <p>Keep going! Every small step takes you closer to your dream.</p>
-                </div>
-
-            </section>
-
-        </main>
+    <div class="quick-card clickable"
+         onclick="openSyllabus()">
+        <div class="emoji">📚</div>
+        <h3>Syllabus Tracker</h3>
+        <p>Manage subjects, chapters and completed topics.</p>
     </div>
 
-    <script>
-        const examSelect = document.getElementById("examSelect");
-        const examResult = document.getElementById("examResult");
+    <div class="quick-card clickable"
+         onclick="openPYQ()">
+        <div class="emoji">📄</div>
+        <h3>PYQ Analysis</h3>
+        <p>Explore previous-year question papers and important topics.</p>
+    </div>
 
-        examSelect.addEventListener("change", function() {
-            if (this.value) {
-                examResult.textContent =
-                    "Your selected target exam: " + this.value;
-            } else {
-                examResult.textContent = "";
-            }
-        });
-    </script>
+    <div class="quick-card">
+        <div class="emoji">📝</div>
+        <h3>AI Mock Tests</h3>
+        <p>Practice with personalized mock tests.</p>
+    </div>
+
+    <div class="quick-card">
+        <div class="emoji">✍️</div>
+        <h3>Answer Evaluation</h3>
+        <p>Improve your answers with AI feedback.</p>
+    </div>
+
+    <div class="quick-card">
+        <div class="emoji">📰</div>
+        <h3>Current Affairs</h3>
+        <p>Understand important news and exam updates.</p>
+    </div>
+
+    <div class="quick-card">
+        <div class="emoji">📅</div>
+        <h3>Study Planner</h3>
+        <p>Organize your daily study goals.</p>
+    </div>
+
+</section>           
+
+    <section class="pixie-box">
+        <img src="images/pixie.webp" alt="Pixie assistant">
+        <div>
+            <h3>Meet Pixie! ✨</h3>
+            <p>Your little study companion is here to motivate you.</p>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    © 2026 PrepIQ. Your preparation, your progress.
+</footer>
+
+<script>
+
+// Check whether student is logged in
+if (localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "auth.html";
+}
+
+// Display student name
+const studentName =
+    localStorage.getItem("studentName") || "Student";
+
+document.getElementById("welcomeMessage").textContent =
+    "Welcome, " + studentName + "! 👋";
+
+document.getElementById("studentProfile").textContent =
+    "👤 " + studentName;
+
+
+// Save selected exam separately for each account
+const studentEmail =
+    localStorage.getItem("studentEmail") || "guest";
+
+const examSelect = document.getElementById("examSelect");
+
+const examStorageKey = "selectedExam_" + studentEmail;
+
+// Migrate an older saved exam if one exists
+const savedExam =
+    localStorage.getItem(examStorageKey) ||
+    localStorage.getItem("selectedExam");
+
+if (savedExam) {
+    examSelect.value = savedExam;
+    localStorage.setItem(examStorageKey, savedExam);
+}
+
+// Save exam whenever student changes it
+examSelect.addEventListener("change", function() {
+    localStorage.setItem(examStorageKey, this.value);
+    localStorage.setItem("selectedExam", this.value);
+});
+
+
+// Open syllabus tracker
+function openSyllabus() {
+    window.location.assign("syllabus.html");
+}
+function openPYQ() {
+    window.location.assign("pyq.html");
+}
+
+// Logout
+function logout() {
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("studentEmail");
+    localStorage.removeItem("studentName");
+
+    window.location.href = "auth.html";
+}
+
+</script>
 
 </body>
 </html>
