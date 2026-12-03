@@ -19,6 +19,23 @@ app = Flask(__name__)
 CORS(app)
 
 
+@app.route('/', methods=['GET'])
+def index():
+    return jsonify({
+        "status": "running",
+        "service": "ExamIQ AI Service",
+        "health": "/health",
+        "endpoints": [
+            "/api/ai/generate-mock-test",
+            "/api/ai/classify-question",
+            "/api/ai/detect-similarity",
+            "/api/ai/analyze-result",
+            "/api/ai/weak-topics",
+            "/api/ai/study-plan"
+        ]
+    })
+
+
 @app.route('/health', methods=['GET'])
 def health():
     return jsonify({"status": "healthy", "service": "ExamIQ AI Service"})

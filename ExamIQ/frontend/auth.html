@@ -81,16 +81,17 @@
             font-size: 14px;
         }
 
-        input {
+        input, select {
             width: 100%;
             padding: 13px;
             border: 1px solid #d6deec;
             border-radius: 10px;
             outline: none;
             font-size: 14px;
+            background: white;
         }
 
-        input:focus {
+        input:focus, select:focus {
             border-color: #397edb;
         }
 
@@ -155,6 +156,12 @@
             text-decoration: none;
             font-size: 14px;
         }
+
+        .language-note {
+            color: #8293a7;
+            font-size: 12px;
+            margin-top: 6px;
+        }
     </style>
 </head>
 
@@ -217,6 +224,22 @@
             <label>Email Address</label>
             <input type="email" id="signupEmail"
                 placeholder="Enter your email" required>
+        </div>
+
+        <!-- LANGUAGE SELECTION -->
+
+        <div class="form-group">
+            <label for="signupLanguage">Preferred Language</label>
+
+            <select id="signupLanguage" required>
+                <option value="English" selected>🇬🇧 English</option>
+                <option value="Hindi">🇮🇳 हिंदी (Hindi)</option>
+                <option value="Marathi">🇮🇳 मराठी (Marathi)</option>
+            </select>
+
+            <p class="language-note">
+                You can change your language later in Settings.
+            </p>
         </div>
 
         <div class="form-group">
@@ -336,6 +359,7 @@
             const email = document.getElementById("signupEmail").value.trim().toLowerCase();
             const password = document.getElementById("signupPassword").value;
             const confirmPassword = document.getElementById("confirmPassword").value;
+            const language = document.getElementById("signupLanguage").value || "English";
 
             if (!name) {
                 showMessage("Please enter your name!", "red");
@@ -379,10 +403,15 @@
                 const passwordHash = await hashPassword(password);
                 users[email] = {
                     name: name,
-                    passwordHash: passwordHash
+                    passwordHash: passwordHash,
+                    language: language
                 };
                 localStorage.setItem("prepiqUsers", JSON.stringify(users));
+            } else {
+                users[email].language = language;
+                localStorage.setItem("prepiqUsers", JSON.stringify(users));
             }
+            localStorage.setItem("studentLanguage", language);
 
             signupForm.reset();
             showLogin();
@@ -417,12 +446,15 @@
                 });
                 const data = await res.json();
                 if (res.ok && data.user) {
+                    const localUsers = getUsers();
+                    const savedLang = (localUsers[email] && localUsers[email].language) || localStorage.getItem("studentLanguage") || "English";
                     localStorage.setItem("examiq_user", JSON.stringify(data.user));
                     localStorage.setItem("examiq_token", data.token || "");
                     localStorage.setItem("isLoggedIn", "true");
                     localStorage.setItem("studentEmail", data.user.email || email);
                     localStorage.setItem("studentName", data.user.fullName || "Student");
                     localStorage.setItem("studentId", String(data.user.id || ""));
+                    localStorage.setItem("studentLanguage", savedLang);
                     window.location.href = "dashboard.html";
                     return;
                 } else if (res.status === 401 || res.status === 400) {
@@ -451,6 +483,7 @@
             localStorage.setItem("isLoggedIn", "true");
             localStorage.setItem("studentEmail", email);
             localStorage.setItem("studentName", user.name);
+            localStorage.setItem("studentLanguage", user.language || "English");
             localStorage.setItem("examiq_user", JSON.stringify({ fullName: user.name, email }));
 
             window.location.href = "dashboard.html";

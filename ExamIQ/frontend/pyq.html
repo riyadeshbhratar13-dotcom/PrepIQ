@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,7 +10,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: Arial, sans-serif;
+    font-family: 'Segoe UI', Arial, sans-serif;
 }
 
 body {
@@ -33,9 +32,13 @@ body {
 }
 
 .logo {
-    font-size: 25px;
-    font-weight: bold;
-    color: #315C85;
+    font-size: 27px;
+    font-weight: 800;
+    color: #142B4A;
+}
+
+.logo span {
+    color: #49749B;
 }
 
 .back {
@@ -81,6 +84,10 @@ select, input {
     background: white;
 }
 
+.variant-box {
+    margin-top: 18px;
+}
+
 .tabs {
     display: flex;
     gap: 12px;
@@ -108,10 +115,12 @@ select, input {
     border-radius: 12px;
     padding: 18px;
     margin-top: 15px;
+    background: white;
 }
 
 .paper-card h3 {
     margin-bottom: 8px;
+    overflow-wrap: anywhere;
 }
 
 .paper-card p {
@@ -121,19 +130,22 @@ select, input {
 }
 
 .small-btn {
+    display: inline-block;
     padding: 9px 15px;
     border: none;
     border-radius: 8px;
     background: #315C85;
     color: white;
     cursor: pointer;
-    margin-right: 8px;
+    margin: 4px 5px 4px 0;
+    text-decoration: none;
+    font-size: 13px;
 }
 
 .upload-area {
     border: 2px dashed #A9C7E8;
     border-radius: 12px;
-    padding: 35px 15px;
+    padding: 30px 15px;
     text-align: center;
     margin-top: 15px;
     background: #F5F9FD;
@@ -142,6 +154,10 @@ select, input {
 .upload-area p {
     color: #8293A7;
     margin: 10px 0;
+}
+
+.upload-area input {
+    background: white;
 }
 
 .primary-btn {
@@ -154,8 +170,13 @@ select, input {
     font-weight: bold;
 }
 
+.primary-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .hidden {
-    display: none;
+    display: none !important;
 }
 
 .info {
@@ -164,21 +185,65 @@ select, input {
     border-radius: 10px;
     margin-bottom: 15px;
     color: #315C85;
+    line-height: 1.6;
 }
 
 #fileName {
     margin-top: 12px;
     color: #315C85;
     font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.message {
+    display: none;
+    padding: 13px;
+    border-radius: 9px;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+.message.success {
+    display: block;
+    background: #E4F3EA;
+    color: #21613C;
+}
+
+.message.error {
+    display: block;
+    background: #FCE8E8;
+    color: #A12B2B;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 30px 15px;
+    color: #8293A7;
+    background: #F5F9FD;
+    border-radius: 12px;
+    margin-top: 20px;
+}
+
+.empty-state h3 {
+    color: #315C85;
+    margin-bottom: 8px;
+}
+
+select:disabled {
+    background: #F1F4F8;
+    cursor: not-allowed;
 }
 
 @media(max-width:600px) {
     body {
         padding: 15px;
-    }
-
-    .header {
-        gap: 12px;
     }
 
     .welcome h1 {
@@ -187,6 +252,10 @@ select, input {
 
     .exam-box, .section {
         padding: 18px;
+    }
+
+    .filter-grid {
+        grid-template-columns: 1fr;
     }
 }
 </style>
@@ -197,8 +266,8 @@ select, input {
 <div class="container">
 
     <div class="header">
-        <div class="logo">PrepIQ</div>
-        <a href="dashboard.html" class="back">← Dashboard</a>
+        <div class="logo">Prep<span>IQ</span></div>
+        <a href="./dashboard.html" class="back">← Dashboard</a>
     </div>
 
     <div class="welcome">
@@ -207,7 +276,9 @@ select, input {
     </div>
 
     <div class="exam-box">
-        <label>Select Your Target Examination</label>
+
+        <label for="examSelect">Select Your Target Examination</label>
+
         <select id="examSelect">
             <option value="">Select Examination</option>
             <option value="UPSC CSE">UPSC CSE</option>
@@ -226,102 +297,177 @@ select, input {
             <option value="GATE">GATE</option>
             <option value="CAT">CAT</option>
         </select>
+
+        <div id="variantBox" class="variant-box hidden">
+            <label for="variantSelect">Select Exam Variant / Paper</label>
+            <select id="variantSelect"></select>
+        </div>
+
     </div>
 
     <div class="section">
 
         <div class="tabs">
-            <button class="tab active" onclick="showTab('library',this)">
+
+            <button class="tab active"
+                onclick="showTab('library',this)">
                 Question Paper Library
             </button>
 
-            <button class="tab" onclick="showTab('analysis',this)">
+            <button class="tab"
+                onclick="showTab('analysis',this)">
                 My PYQ Analysis
             </button>
+
         </div>
+
+        <!-- QUESTION PAPER LIBRARY -->
 
         <div id="library">
 
             <h2>Question Paper Library</h2>
+
             <p style="color:#8293A7;margin-top:8px;">
                 Explore question papers provided by PrepIQ.
             </p>
 
-            <div style="margin-top:20px;">
-                <label>Filter by Year</label>
-                <select id="yearFilter">
-                    <option value="">All Years</option>
-                    <option>2026</option>
-                    <option>2025</option>
-                    <option>2024</option>
-                    <option>2023</option>
-                    <option>2022</option>
-                    <option>2021</option>
-                </select>
+            <div class="filter-grid">
+
+                <div>
+                    <label for="yearFilter">Filter by Year</label>
+
+                    <select id="yearFilter">
+                        <option value="">All Years</option>
+                        <option value="2026">2026</option>
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                        <option value="2023">2023</option>
+                        <option value="2022">2022</option>
+                        <option value="2021">2021</option>
+                        <option value="2020">2020</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="subjectFilter">Filter by Subject</label>
+
+                    <select id="subjectFilter" disabled>
+                        <option value="">Select an exam first</option>
+                    </select>
+                </div>
+
             </div>
 
             <div style="margin-top:15px;">
-                <label>Filter by Subject</label>
-                <select id="subjectFilter">
-                    <option value="">All Subjects</option>
-                    <option>General Studies</option>
-                    <option>History</option>
-                    <option>Geography</option>
-                    <option>Polity</option>
-                    <option>Economics</option>
-                    <option>Science</option>
-                    <option>Mathematics</option>
-                    <option>Physics</option>
-                    <option>Chemistry</option>
-                    <option>Biology</option>
-                </select>
+
+                <label for="paperSearch">Search Papers</label>
+
+                <input type="text"
+                    id="paperSearch"
+                    placeholder="Search by paper name or subject...">
+
             </div>
 
-            <div id="paperList">
-                <div class="info" style="margin-top:20px;">
-                    Select your examination to explore available papers.
-                </div>
-            </div>
+            <div id="paperList"></div>
 
         </div>
+
+        <!-- MY PYQ ANALYSIS -->
 
         <div id="analysis" class="hidden">
 
             <h2>My PYQ Analysis</h2>
+
             <p style="color:#8293A7;margin-top:8px;">
                 Upload your own question papers for analysis.
             </p>
 
             <div class="info" style="margin-top:20px;">
-                Free Plan: 4 PDF analysis uploads.
+
+                <strong>Free Plan: 4 PDF uploads</strong>
                 <br>
-                <strong id="uploadCount">0 / 4 uploads used</strong>
+                <span id="uploadCount">0 / 4 uploads used</span>
+                <br>
+                <small>Each PDF counts as one upload.</small>
+
             </div>
 
             <div class="upload-area">
-                <h3>📄 Upload Question Papers</h3>
-                <p>Select one or multiple PDF files.</p>
 
-                <input
-                    type="file"
+                <h3>📄 Upload Question Papers</h3>
+
+                <p>Select the subject and upload your PDF files.</p>
+
+                <div style="text-align:left;margin-top:20px;">
+
+                    <label for="analysisSubject">
+                        Select Subject
+                    </label>
+
+                    <select id="analysisSubject" disabled>
+                        <option value="">Select an exam first</option>
+                    </select>
+
+                </div>
+
+                <input type="file"
                     id="pdfUpload"
                     accept=".pdf,application/pdf"
                     multiple
-                >
+                    style="margin-top:20px;">
 
                 <p id="fileName"></p>
 
                 <button class="primary-btn"
+                    id="uploadButton"
                     onclick="uploadPDFs()"
                     style="margin-top:15px;">
                     Upload for Analysis
                 </button>
+
             </div>
 
-            <div id="uploadMessage" style="margin-top:15px;"></div>
+            <div id="uploadMessage" class="message"></div>
 
             <h3 style="margin-top:25px;">My Upload History</h3>
+
             <div id="historyList"></div>
+
+            <!-- EXTRACTED PDF TEXT DISPLAY -->
+
+            <div id="extractedTextSection"
+                class="paper-card hidden"
+                style="margin-top:20px;">
+
+                <div style="display:flex;justify-content:space-between;
+                            align-items:center;gap:10px;flex-wrap:wrap;">
+
+                    <h3>Extracted PDF Text</h3>
+
+                    <button class="small-btn"
+                        onclick="closeExtractedText()">
+                        Close
+                    </button>
+
+                </div>
+
+                <p id="extractionStatus" style="margin-top:12px;">
+                    Extracted text will appear here.
+                </p>
+
+                <pre id="extractedTextDisplay"
+                    style="white-space:pre-wrap;
+                    overflow-wrap:anywhere;
+                    background:#F5F9FD;
+                    padding:15px;
+                    border-radius:10px;
+                    color:#142B4A;
+                    font-family:Arial,sans-serif;
+                    line-height:1.6;
+                    max-height:500px;
+                    overflow-y:auto;"></pre>
+
+            </div>
 
         </div>
 
@@ -329,31 +475,511 @@ select, input {
 
 </div>
 
+<!-- PDF.JS LIBRARY -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
 <script>
 
-const studentEmail = localStorage.getItem("studentEmail") || "guest";
+/* PDF.JS CONFIGURATION */
 
-if (localStorage.getItem("isLoggedIn") !== "true") {
-    window.location.href = "auth.html";
+if (typeof pdfjsLib !== "undefined") {
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
 }
+
+
+/* LOGIN CHECK */
+
+const isLoggedIn = localStorage.getItem("isLoggedIn");
+
+const studentEmail = (
+    localStorage.getItem("studentEmail") || "guest"
+).trim().toLowerCase();
+
+if (isLoggedIn !== "true") {
+    (window.top || window).location.replace("./auth.html");
+}
+
+
+/* SYLLABUS TRACKER STORAGE SETTINGS */
+
+const SYLLABUS_STORAGE_VERSION = "syllabus_v4";
+
+const syllabusExamNames = {
+    "JEE Mains": "JEE Main",
+    "NEET": "NEET UG"
+};
+
+
+/* DEFAULT SUBJECTS */
+
+const examSubjects = {
+
+    "UPSC CSE": [
+        "General Studies Paper I",
+        "General Studies Paper II",
+        "General Studies Paper III",
+        "General Studies Paper IV",
+        "Essay",
+        "Optional Subject"
+    ],
+
+    "MPSC": [
+        "History",
+        "Geography",
+        "Indian Polity",
+        "Maharashtra Polity",
+        "Economics",
+        "Science and Technology",
+        "Environment",
+        "Current Affairs",
+        "General Studies",
+        "Marathi",
+        "English"
+    ],
+
+    "SSC CGL": [
+        "General Intelligence and Reasoning",
+        "General Awareness",
+        "Quantitative Aptitude",
+        "English Comprehension"
+    ],
+
+    "SSC CHSL": [
+        "General Intelligence",
+        "General Awareness",
+        "Quantitative Aptitude",
+        "English Language"
+    ],
+
+    "Banking Exams": [
+        "Quantitative Aptitude",
+        "Reasoning Ability",
+        "English Language",
+        "General Awareness",
+        "Banking Awareness",
+        "Computer Knowledge"
+    ],
+
+    "Railway Exams": [
+        "Mathematics",
+        "General Intelligence and Reasoning",
+        "General Awareness",
+        "General Science"
+    ],
+
+    "NDA": [
+        "Mathematics",
+        "English",
+        "Physics",
+        "Chemistry",
+        "History",
+        "Geography",
+        "General Science",
+        "Current Affairs"
+    ],
+
+    "CDS": [
+        "English",
+        "General Knowledge",
+        "Elementary Mathematics"
+    ],
+
+    "JEE Mains": [
+        "Physics",
+        "Chemistry",
+        "Mathematics"
+    ],
+
+    "JEE Advanced": [
+        "Physics",
+        "Chemistry",
+        "Mathematics"
+    ],
+
+    "NEET": [
+        "Physics",
+        "Chemistry",
+        "Botany",
+        "Zoology",
+        "Biology"
+    ],
+
+    "MHT CET": [
+        "Physics",
+        "Chemistry",
+        "Mathematics",
+        "Biology"
+    ],
+
+    "CUET": [
+        "Language",
+        "Domain Subject",
+        "General Test"
+    ],
+
+    "GATE": [
+        "General Aptitude",
+        "Engineering Mathematics",
+        "Computer Science",
+        "Electronics and Communication",
+        "Electrical Engineering",
+        "Mechanical Engineering",
+        "Civil Engineering",
+        "Data Science and AI",
+        "Other GATE Paper"
+    ],
+
+    "CAT": [
+        "Verbal Ability and Reading Comprehension",
+        "Data Interpretation",
+        "Logical Reasoning",
+        "Quantitative Aptitude"
+    ]
+
+};
+
+
+/* ELEMENTS */
 
 const examSelect = document.getElementById("examSelect");
+const variantBox = document.getElementById("variantBox");
+const variantSelect = document.getElementById("variantSelect");
+const subjectFilter = document.getElementById("subjectFilter");
+const analysisSubject = document.getElementById("analysisSubject");
 
-const savedExam =
-    localStorage.getItem("selectedExam_" + studentEmail) ||
-    localStorage.getItem("selectedExam");
 
-if (savedExam) {
-    examSelect.value = savedExam;
+/* EXAM VARIANTS */
+
+const examVariants = {
+
+    "MHT CET": [
+        { value: "PCM", label: "PCM" },
+        { value: "PCB", label: "PCB" }
+    ],
+
+    "GATE": [
+        { value: "CS", label: "Computer Science (CS)" },
+        { value: "DA", label: "Data Science and AI (DA)" },
+        { value: "EC", label: "Electronics and Communication (EC)" },
+        { value: "EE", label: "Electrical Engineering (EE)" },
+        { value: "ME", label: "Mechanical Engineering (ME)" },
+        { value: "CE", label: "Civil Engineering (CE)" },
+        { value: "MA", label: "Mathematics (MA)" },
+        { value: "CY", label: "Chemistry (CY)" },
+        { value: "PH", label: "Physics (PH)" }
+    ]
+
+};
+
+
+/* SELECTED VARIANT */
+
+function getVariantStorageKey(exam) {
+
+    return "prepiqVariant_" + studentEmail + "_" + exam;
+
 }
 
-examSelect.addEventListener("change", function() {
-    localStorage.setItem("selectedExam", this.value);
-    localStorage.setItem("selectedExam_" + studentEmail, this.value);
+function getCurrentVariant() {
+
+    if (examVariants[examSelect.value]) {
+        return variantSelect.value || examVariants[examSelect.value][0].value;
+    }
+
+    return "default";
+
+}
+
+
+/* SYLLABUS TRACKER KEY */
+
+function getSyllabusStorageKey(exam, variant) {
+
+    const syllabusExam = syllabusExamNames[exam] || exam;
+
+    return SYLLABUS_STORAGE_VERSION + "_" +
+        encodeURIComponent(studentEmail) + "_" +
+        encodeURIComponent(syllabusExam) + "_" +
+        encodeURIComponent(variant || "default");
+
+}
+
+
+/* READ SUBJECTS FROM SYLLABUS TRACKER */
+
+function getSyllabusSubjects(exam, variant) {
+
+    if (!exam) return null;
+
+    const key = getSyllabusStorageKey(exam, variant);
+
+    const savedData = localStorage.getItem(key);
+
+    if (savedData === null) {
+        return null;
+    }
+
+    try {
+
+        const subjects = JSON.parse(savedData);
+
+        if (!Array.isArray(subjects)) {
+            return null;
+        }
+
+        return subjects
+            .filter(subject =>
+                subject &&
+                typeof subject.name === "string" &&
+                subject.name.trim() !== ""
+            )
+            .map(subject => subject.name.trim());
+
+    } catch (error) {
+
+        console.error("Unable to read Syllabus Tracker subjects:", error);
+        return null;
+
+    }
+
+}
+
+
+/* GET SUBJECTS */
+
+function getSubjects(exam) {
+
+    if (!exam) return [];
+
+    const variant = getCurrentVariant();
+
+    const syllabusSubjects = getSyllabusSubjects(exam, variant);
+
+    const subjects = syllabusSubjects !== null
+        ? syllabusSubjects
+        : (examSubjects[exam] || []);
+
+    return [...new Set(subjects)];
+
+}
+
+
+/* FILL SUBJECT DROPDOWNS */
+
+function fillSubjectDropdown(selectElement, subjects, placeholder) {
+
+    selectElement.innerHTML = "";
+
+    const firstOption = document.createElement("option");
+    firstOption.value = "";
+    firstOption.textContent = placeholder;
+
+    selectElement.appendChild(firstOption);
+
+    if (!subjects.length) {
+
+        selectElement.disabled = true;
+
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "No subjects available in Syllabus Tracker";
+
+        selectElement.appendChild(option);
+
+        return;
+
+    }
+
+    subjects.forEach(subject => {
+
+        const option = document.createElement("option");
+
+        option.value = subject;
+        option.textContent = subject;
+
+        selectElement.appendChild(option);
+
+    });
+
+    selectElement.disabled = false;
+
+}
+
+
+/* SUBJECT SELECTION STORAGE KEY */
+
+function getSubjectSelectionKey(type, exam) {
+
+    const variant = getCurrentVariant();
+
+    const suffix = examVariants[exam]
+        ? exam + "_" + variant
+        : exam;
+
+    return "prepiq" + type + "Subject_" +
+        studentEmail + "_" + suffix;
+
+}
+
+
+/* UPDATE SUBJECT DROPDOWNS */
+
+function updateSubjects() {
+
+    const exam = examSelect.value;
+
+    const subjects = getSubjects(exam);
+
+    fillSubjectDropdown(
+        subjectFilter,
+        subjects,
+        "All Subjects"
+    );
+
+    fillSubjectDropdown(
+        analysisSubject,
+        subjects,
+        "Select Subject"
+    );
+
+    if (exam) {
+
+        const libraryKey = getSubjectSelectionKey("Library", exam);
+        const analysisKey = getSubjectSelectionKey("Analysis", exam);
+
+        const savedLibrarySubject = localStorage.getItem(libraryKey);
+        const savedAnalysisSubject = localStorage.getItem(analysisKey);
+
+        if (
+            savedLibrarySubject &&
+            subjects.includes(savedLibrarySubject)
+        ) {
+            subjectFilter.value = savedLibrarySubject;
+        }
+
+        if (
+            savedAnalysisSubject &&
+            subjects.includes(savedAnalysisSubject)
+        ) {
+            analysisSubject.value = savedAnalysisSubject;
+        }
+
+    }
+
     loadLibrary();
+
+}
+
+
+/* UPDATE VARIANT DROPDOWN */
+
+function updateVariantDropdown() {
+
+    const exam = examSelect.value;
+    const variants = examVariants[exam];
+
+    if (!variants) {
+
+        variantBox.classList.add("hidden");
+        variantSelect.innerHTML = "";
+
+        updateSubjects();
+        return;
+
+    }
+
+    variantBox.classList.remove("hidden");
+
+    variantSelect.innerHTML = "";
+
+    variants.forEach(variant => {
+
+        const option = document.createElement("option");
+
+        option.value = variant.value;
+        option.textContent = variant.label;
+
+        variantSelect.appendChild(option);
+
+    });
+
+    const savedVariant = localStorage.getItem(
+        getVariantStorageKey(exam)
+    );
+
+    if (
+        savedVariant &&
+        variants.some(item => item.value === savedVariant)
+    ) {
+        variantSelect.value = savedVariant;
+    }
+
+    updateSubjects();
+
+}
+
+
+/* VARIANT CHANGE */
+
+variantSelect.addEventListener("change", function() {
+
+    const exam = examSelect.value;
+
+    if (!exam) return;
+
+    localStorage.setItem(
+        getVariantStorageKey(exam),
+        this.value
+    );
+
+    updateSubjects();
+
 });
 
+
+/* SAVE SELECTED SUBJECTS */
+
+subjectFilter.addEventListener("change", function() {
+
+    const exam = examSelect.value;
+
+    if (exam) {
+
+        localStorage.setItem(
+            getSubjectSelectionKey("Library", exam),
+            this.value
+        );
+
+    }
+
+    loadLibrary();
+
+});
+
+analysisSubject.addEventListener("change", function() {
+
+    const exam = examSelect.value;
+
+    if (exam) {
+
+        localStorage.setItem(
+            getSubjectSelectionKey("Analysis", exam),
+            this.value
+        );
+
+    }
+
+});
+
+
+/* TAB SWITCHING */
+
 function showTab(tabName, button) {
+
     document.getElementById("library").classList.add("hidden");
     document.getElementById("analysis").classList.add("hidden");
 
@@ -364,102 +990,159 @@ function showTab(tabName, button) {
     });
 
     button.classList.add("active");
+
 }
 
-function mapExamToId(examName) {
-    const name = (examName || "").toLowerCase();
-    if (name.includes("jee")) return 1;
-    if (name.includes("neet")) return 2;
-    if (name.includes("ssc") || name.includes("banking") || name.includes("railway")) return 3;
-    return 4;
+
+/* EXAM SELECTION */
+
+examSelect.addEventListener("change", function() {
+
+    localStorage.setItem(
+        "selectedExam_" + studentEmail,
+        this.value
+    );
+
+    localStorage.setItem("selectedExam", this.value);
+
+    updateVariantDropdown();
+
+});
+
+
+/* RESTORE SAVED EXAM */
+
+const savedExam =
+    localStorage.getItem("selectedExam_" + studentEmail) ||
+    localStorage.getItem("selectedExam");
+
+const examAliases = {
+    "JEE Main": "JEE Mains",
+    "NEET UG": "NEET"
+};
+
+if (savedExam) {
+
+    const examToSelect = examAliases[savedExam] || savedExam;
+
+    if (
+        [...examSelect.options].some(
+            option => option.value === examToSelect
+        )
+    ) {
+        examSelect.value = examToSelect;
+    }
+
 }
 
-async function loadLibrary() {
+
+/* LIBRARY PAPERS */
+
+function getLibraryPapers() {
+
+    try {
+
+        return JSON.parse(
+            localStorage.getItem("prepiqQuestionPapers") || "[]"
+        );
+
+    } catch {
+
+        return [];
+
+    }
+
+}
+
+
+function loadLibrary() {
+
     const exam = examSelect.value;
-    const subjectFilter = (document.getElementById("subjectFilter").value || "").toLowerCase();
+    const year = document.getElementById("yearFilter").value;
+    const subject = subjectFilter.value;
+
+    const search = document.getElementById("paperSearch")
+        .value.toLowerCase();
+
     const list = document.getElementById("paperList");
 
     if (!exam) {
-        list.innerHTML = '<div class="info">Please select your examination first.</div>';
+
+        list.innerHTML = `
+            <div class="info" style="margin-top:20px;">
+                Please select your examination first.
+            </div>`;
+
         return;
+
     }
 
-    try {
-        const res = await fetch(`http://localhost:8080/api/exams/${mapExamToId(exam)}/questions`);
-        if (res.ok) {
-            let questions = await res.json();
-            if (subjectFilter) {
-                questions = questions.filter(q => (q.topic || "").toLowerCase().includes(subjectFilter));
-            }
-            if (Array.isArray(questions) && questions.length > 0) {
-                list.innerHTML = questions.map((q, idx) => `
-                    <div class="paper-card">
-                        <h3>Q${idx + 1}. ${escapeHTML(q.questionText)}</h3>
-                        <p>${escapeHTML(q.topic || "General")} · Difficulty: ${escapeHTML(q.difficulty || "MEDIUM")}</p>
-                        <span style="color:#315C85;font-size:13px;">Options: ${escapeHTML(q.optionA)} | ${escapeHTML(q.optionB)} | ${escapeHTML(q.optionC)} | ${escapeHTML(q.optionD)}</span>
-                    </div>
-                `).join("");
-                return;
-            }
-        }
-    } catch (_) {}
+    const filtered = getLibraryPapers().filter(paper => {
 
-    list.innerHTML = `
-        <div class="info">
-            No matching questions found in the ${escapeHTML(exam)} bank yet.
-            Try clearing filters or take an AI Mock Test from the Dashboard.
-        </div>
-    `;
-}
+        return paper.exam === exam &&
+            (!year || String(paper.year) === year) &&
+            (!subject || paper.subject === subject) &&
+            (
+                !search ||
+                String(paper.title || "").toLowerCase().includes(search) ||
+                String(paper.subject || "").toLowerCase().includes(search)
+            );
 
-document.getElementById("yearFilter").addEventListener("change", loadLibrary);
-document.getElementById("subjectFilter").addEventListener("change", loadLibrary);
+    });
 
-const uploadInput = document.getElementById("pdfUpload");
+    if (!filtered.length) {
 
-uploadInput.addEventListener("change", function() {
-    const files = Array.from(this.files);
+        list.innerHTML = `
+            <div class="empty-state">
+                <h3>📄 No Papers Available</h3>
+                <p>No matching papers have been added for this examination yet.</p>
+            </div>`;
 
-    document.getElementById("fileName").textContent =
-        files.length
-        ? files.map(file => file.name).join(", ")
-        : "";
-});
-
-function getUploadCount() {
-    return Number(localStorage.getItem("pyqUploadCount_" + studentEmail) || 0);
-}
-
-function updateUploadCount() {
-    document.getElementById("uploadCount").textContent =
-        getUploadCount() + " / 4 uploads used";
-}
-
-function getHistory() {
-    return JSON.parse(
-        localStorage.getItem("pyqHistory_" + studentEmail) || "[]"
-    );
-}
-
-function renderHistory() {
-    const history = getHistory();
-    const list = document.getElementById("historyList");
-
-    if (history.length === 0) {
-        list.innerHTML = '<p style="color:#8293A7;margin-top:12px;">No uploads yet.</p>';
         return;
+
     }
 
-    list.innerHTML = history.map(item => `
+    list.innerHTML = filtered.map(paper => `
+
         <div class="paper-card">
-            <h3>${escapeHTML(item.name)}</h3>
-            <p>${escapeHTML(item.exam)} · ${escapeHTML(item.date)}</p>
-            <span style="color:#8293A7;font-size:13px;">Uploaded – AI analysis not connected yet</span>
+
+            <h3>${escapeHTML(paper.title || "Question Paper")}</h3>
+
+            <p>
+                ${escapeHTML(paper.exam)} ·
+                ${escapeHTML(paper.year)} ·
+                ${escapeHTML(paper.subject)}
+            </p>
+
+            ${paper.fileUrl
+                ? `<a class="small-btn"
+                     href="${escapeHTML(paper.fileUrl)}"
+                     target="_blank" rel="noopener">
+                     View / Download
+                   </a>`
+                : `<span style="color:#8293A7;">Paper file unavailable</span>`
+            }
+
         </div>
+
     `).join("");
+
 }
+
+
+/* FILTERS */
+
+document.getElementById("yearFilter")
+    .addEventListener("change", loadLibrary);
+
+document.getElementById("paperSearch")
+    .addEventListener("input", loadLibrary);
+
+
+/* SAFE TEXT */
 
 function escapeHTML(value) {
+
     return String(value).replace(/[&<>"']/g, character => ({
         "&": "&amp;",
         "<": "&lt;",
@@ -467,67 +1150,684 @@ function escapeHTML(value) {
         '"': "&quot;",
         "'": "&#39;"
     })[character]);
+
 }
 
-function uploadPDFs() {
-    const files = Array.from(uploadInput.files);
-    const exam = examSelect.value;
-    const message = document.getElementById("uploadMessage");
 
-    if (!exam) {
-        message.textContent = "Please select your examination first.";
-        return;
-    }
+/* INDEXED DATABASE */
 
-    if (files.length === 0) {
-        message.textContent = "Please select at least one PDF.";
-        return;
-    }
+const DB_NAME = "PrepIQ_PYQ_Database";
+const STORE_NAME = "uploadedPDFs";
 
-    if (files.some(file => file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf"))) {
-        message.textContent = "Please select PDF files only.";
-        return;
-    }
 
-    const used = getUploadCount();
+function openDatabase() {
 
-    if (used + files.length > 4) {
-        message.textContent = "Free upload limit reached. Only " +
-            (4 - used) + " free uploads remaining.";
-        return;
-    }
+    return new Promise((resolve, reject) => {
 
-    const history = getHistory();
+        const request = indexedDB.open(DB_NAME, 1);
 
-    files.forEach(file => {
-        history.unshift({
-            name: file.name,
-            exam: exam,
-            date: new Date().toLocaleDateString()
-        });
+        request.onupgradeneeded = function(event) {
+
+            const db = event.target.result;
+
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+
+                db.createObjectStore(STORE_NAME, {
+                    keyPath: "id"
+                });
+
+            }
+
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+
     });
+
+}
+
+
+async function savePDF(file, record) {
+
+    const db = await openDatabase();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = db.transaction(STORE_NAME, "readwrite");
+
+        transaction.objectStore(STORE_NAME).put({
+            ...record,
+            fileBlob: file
+        });
+
+        transaction.oncomplete = () => {
+            db.close();
+            resolve();
+        };
+
+        transaction.onerror = () => {
+            db.close();
+            reject(transaction.error);
+        };
+
+    });
+
+}
+
+
+/* GET PDF FROM INDEXED DATABASE */
+
+async function getPDF(id) {
+
+    const db = await openDatabase();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = db.transaction(STORE_NAME, "readonly");
+
+        const request = transaction.objectStore(STORE_NAME).get(id);
+
+        request.onsuccess = () => {
+
+            const result = request.result;
+
+            db.close();
+
+            resolve(result);
+
+        };
+
+        request.onerror = () => {
+
+            db.close();
+
+            reject(request.error);
+
+        };
+
+    });
+
+}
+
+
+/* DAY 15: PDF TEXT EXTRACTION */
+
+async function extractPDFText(fileBlob) {
+
+    if (!fileBlob || typeof fileBlob.arrayBuffer !== "function") {
+        throw new Error("The uploaded PDF file could not be read.");
+    }
+
+    if (typeof pdfjsLib === "undefined") {
+        throw new Error("PDF.js library could not be loaded.");
+    }
+
+    const pdfData = await fileBlob.arrayBuffer();
+
+    const pdf = await pdfjsLib.getDocument({
+        data: pdfData
+    }).promise;
+
+    let extractedText = "";
+
+    for (
+        let pageNumber = 1;
+        pageNumber <= pdf.numPages;
+        pageNumber++
+    ) {
+
+        const page = await pdf.getPage(pageNumber);
+
+        const textContent = await page.getTextContent();
+
+        const lines = [];
+
+        // Group text items according to their vertical position
+
+        textContent.items.forEach(item => {
+
+            if (
+                !item ||
+                typeof item.str !== "string" ||
+                !item.str.trim() ||
+                !Array.isArray(item.transform)
+            ) {
+                return;
+            }
+
+            const x = item.transform[4];
+            const y = item.transform[5];
+
+            let line = lines.find(
+                existingLine => Math.abs(existingLine.y - y) <= 3
+            );
+
+            if (!line) {
+
+                line = {
+                    y: y,
+                    items: []
+                };
+
+                lines.push(line);
+
+            }
+
+            line.items.push({
+                x: x,
+                width: Number(item.width) || 0,
+                text: item.str
+            });
+
+        });
+
+        // Arrange lines from top to bottom
+
+        lines.sort((a, b) => b.y - a.y);
+
+        let pageText = "";
+
+        lines.forEach(line => {
+
+            // Arrange text from left to right
+
+            line.items.sort((a, b) => a.x - b.x);
+
+            let lineText = "";
+            let previousEndX = null;
+
+            line.items.forEach(item => {
+
+                if (
+                    previousEndX !== null &&
+                    item.x - previousEndX > 1.5
+                ) {
+                    lineText += " ";
+                }
+
+                lineText += item.text;
+
+                previousEndX = item.x + item.width;
+
+            });
+
+            lineText = String(lineText || "")
+                .replace(/\s+/g, " ")
+                .trim();
+
+            // Remove common repeated PDF advertisements
+
+            if (
+                !lineText ||
+                /Keep practising on the ExamGOAL app/i.test(lineText) ||
+                /Google Play|GET IT ON/i.test(lineText) ||
+                /pdf\.questions\.examgoal\.com/i.test(lineText) ||
+                /^P\s*Y\s*Q\s*P\s*D\s*F$/i.test(lineText)
+            ) {
+                return;
+            }
+
+            pageText += lineText + "\n";
+
+        });
+
+        extractedText +=
+            "\n\n--- Page " + pageNumber + " ---\n\n" +
+            pageText.trim();
+
+    }
+
+    return String(extractedText || "").trim();
+
+}
+
+
+/* DISPLAY EXTRACTED PDF TEXT */
+
+async function viewExtractedText(id) {
+
+    const section = document.getElementById("extractedTextSection");
+    const status = document.getElementById("extractionStatus");
+    const display = document.getElementById("extractedTextDisplay");
+
+    section.classList.remove("hidden");
+
+    status.textContent = "Extracting text from your PDF...";
+    display.textContent = "";
+
+    section.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    try {
+
+        const record = await getPDF(id);
+
+        if (!record || !record.fileBlob) {
+            throw new Error("PDF not found in browser storage.");
+        }
+
+        const extractedText = await extractPDFText(record.fileBlob);
+
+        if (typeof extractedText !== "string" || !extractedText.trim()) {
+
+            status.textContent = "No selectable text was found.";
+
+            display.textContent =
+                "This PDF may contain scanned pages or images. OCR is not included yet.";
+
+            return;
+        }
+
+        status.textContent =
+            "Text extracted successfully from: " + record.name;
+
+        display.textContent = extractedText;
+
+    } catch (error) {
+
+        console.error("PDF extraction error:", error);
+
+        status.textContent = "Unable to extract text.";
+
+        display.textContent =
+            error && error.message
+                ? error.message
+                : "An unexpected error occurred during PDF extraction.";
+
+    }
+
+}
+
+
+/* CLOSE EXTRACTED TEXT */
+
+function closeExtractedText() {
+
+    document.getElementById("extractedTextSection")
+        .classList.add("hidden");
+
+}
+
+
+/* UPLOAD COUNT */
+
+function getUploadCount() {
+
+    return Number(
+        localStorage.getItem("pyqUploadCount_" + studentEmail) || 0
+    );
+
+}
+
+function updateUploadCount() {
+
+    document.getElementById("uploadCount").textContent =
+        getUploadCount() + " / 4 uploads used";
+
+}
+
+
+/* HISTORY */
+
+function getHistory() {
+
+    try {
+
+        return JSON.parse(
+            localStorage.getItem("pyqHistory_" + studentEmail) || "[]"
+        );
+
+    } catch {
+
+        return [];
+
+    }
+
+}
+
+
+function saveHistory(history) {
 
     localStorage.setItem(
         "pyqHistory_" + studentEmail,
         JSON.stringify(history)
     );
 
-    localStorage.setItem(
-        "pyqUploadCount_" + studentEmail,
-        used + files.length
-    );
-
-    message.textContent =
-        "Your PDF details have been added to the demo upload history. AI analysis will be connected later.";
-
-    uploadInput.value = "";
-    document.getElementById("fileName").textContent = "";
-
-    updateUploadCount();
-    renderHistory();
 }
 
-loadLibrary();
+
+function renderHistory() {
+
+    const history = getHistory();
+    const list = document.getElementById("historyList");
+
+    if (!history.length) {
+
+        list.innerHTML = `
+            <div class="empty-state">
+                <h3>No Uploads Yet</h3>
+                <p>Your uploaded PDFs will appear here.</p>
+            </div>`;
+
+        return;
+
+    }
+
+    list.innerHTML = history.map(item => `
+
+        <div class="paper-card">
+
+            <h3>${escapeHTML(item.name)}</h3>
+
+            <p>
+                ${escapeHTML(item.exam)} ·
+                ${escapeHTML(item.subject || "Subject not recorded")} ·
+                ${escapeHTML(item.date)}
+            </p>
+
+            <button class="small-btn"
+                onclick="downloadPDF('${escapeHTML(item.id)}')">
+                Download PDF
+            </button>
+
+            <button class="small-btn"
+                onclick="viewExtractedText('${escapeHTML(item.id)}')">
+                Extract Text
+            </button>
+
+            <span style="font-size:13px;color:#8293A7;">
+                Saved in this browser
+            </span>
+
+        </div>
+
+    `).join("");
+
+}
+
+
+/* DOWNLOAD */
+
+async function downloadPDF(id) {
+
+    try {
+
+        const record = await getPDF(id);
+
+        if (!record || !record.fileBlob) {
+
+            alert("PDF not found in browser storage.");
+            return;
+
+        }
+
+        const url = URL.createObjectURL(record.fileBlob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = record.name;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Unable to download PDF.");
+
+    }
+
+}
+
+
+/* PDF UPLOAD VALIDATION SETTINGS */
+
+const MAX_PDF_SIZE = 10 * 1024 * 1024;
+const MAX_UPLOADS = 4;
+
+
+/* CHECK ACTUAL PDF FORMAT */
+
+async function isValidPDF(file) {
+
+    if (file.size === 0) {
+        return {
+            valid: false,
+            reason: "The file is empty."
+        };
+    }
+
+    if (file.size > MAX_PDF_SIZE) {
+        return {
+            valid: false,
+            reason: "File size exceeds the 10 MB limit."
+        };
+    }
+
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+        return {
+            valid: false,
+            reason: "The file must have a .pdf extension."
+        };
+    }
+
+    try {
+
+        const header = await file.slice(0, 5).arrayBuffer();
+
+        const signature = new TextDecoder().decode(header);
+
+        if (signature !== "%PDF-") {
+            return {
+                valid: false,
+                reason: "This is not a valid PDF file."
+            };
+        }
+
+        return {
+            valid: true
+        };
+
+    } catch (error) {
+
+        return {
+            valid: false,
+            reason: "Unable to read this file."
+        };
+
+    }
+
+}
+
+
+/* UPLOAD PDFs */
+
+async function uploadPDFs() {
+
+    const pdfInput = document.getElementById("pdfUpload");
+
+    const files = Array.from(pdfInput.files);
+
+    const message = document.getElementById("uploadMessage");
+
+    const exam = examSelect.value;
+
+    const subject = analysisSubject.value;
+
+    const button = document.getElementById("uploadButton");
+
+    function showMessage(text, type) {
+
+        message.textContent = text;
+
+        message.className = "message " + type;
+
+    }
+
+    if (!exam) {
+
+        showMessage(
+            "Please select your examination first.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if (!subject) {
+
+        showMessage(
+            "Please select a subject before uploading.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if (!files.length) {
+
+        showMessage(
+            "Please select at least one PDF.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const used = getUploadCount();
+
+    if (used + files.length > MAX_UPLOADS) {
+
+        showMessage(
+            "Free upload limit reached. You have " +
+            Math.max(0, MAX_UPLOADS - used) +
+            " uploads remaining.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    button.disabled = true;
+
+    button.textContent = "Validating PDFs...";
+
+    try {
+
+        /* VALIDATE ALL FILES BEFORE SAVING */
+
+        for (const file of files) {
+
+            const validation = await isValidPDF(file);
+
+            if (!validation.valid) {
+
+                showMessage(
+                    file.name + ": " + validation.reason,
+                    "error"
+                );
+
+                return;
+
+            }
+
+        }
+
+        button.textContent = "Saving PDFs...";
+
+        const history = getHistory();
+
+        for (const file of files) {
+
+            const id = crypto.randomUUID();
+
+            const record = {
+
+                id,
+
+                name: file.name,
+
+                exam,
+
+                subject,
+
+                date: new Date().toLocaleDateString()
+
+            };
+
+            await savePDF(file, record);
+
+            history.unshift(record);
+
+        }
+
+        saveHistory(history);
+
+        localStorage.setItem(
+            "pyqUploadCount_" + studentEmail,
+            used + files.length
+        );
+
+        pdfInput.value = "";
+
+        document.getElementById("fileName").textContent = "";
+
+        showMessage(
+            files.length +
+            " PDF(s) saved successfully! AI analysis will be connected next.",
+            "success"
+        );
+
+        updateUploadCount();
+
+        renderHistory();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Unable to save PDFs. Check your browser storage and try again.",
+            "error"
+        );
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = "Upload for Analysis";
+
+    }
+
+}
+
+
+/* SHOW SELECTED FILES */
+
+document.getElementById("pdfUpload")
+    .addEventListener("change", function() {
+
+        const files = Array.from(this.files);
+
+        document.getElementById("fileName").textContent =
+            files.map(file => file.name).join(", ");
+
+    });
+
+
+/* INITIAL LOAD */
+
+updateVariantDropdown();
 updateUploadCount();
 renderHistory();
 

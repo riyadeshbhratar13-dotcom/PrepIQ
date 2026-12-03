@@ -48,8 +48,16 @@ header { display: flex; justify-content: space-between; align-items: center; mar
     </div>
 
     <div class="card">
-        <h2 style="margin-bottom:10px;">Account Actions</h2>
-        <p style="color:#6F8299; margin-bottom:16px; font-size:14px;">Review your mock test performance or switch accounts.</p>
+        <h2 style="margin-bottom:10px;">Account Settings &amp; Language</h2>
+        <p style="color:#6F8299; margin-bottom:12px; font-size:14px;">Update your preferred language or review your mock test performance.</p>
+        <div style="margin-bottom:16px; max-width:280px;">
+            <label for="langSelect" style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Preferred Language</label>
+            <select id="langSelect" onchange="saveLanguage()" style="width:100%; padding:10px; border:1px solid #DCE5EF; border-radius:9px; font-size:14px;">
+                <option value="English">🇬🇧 English</option>
+                <option value="Hindi">🇮🇳 हिंदी (Hindi)</option>
+                <option value="Marathi">🇮🇳 मराठी (Marathi)</option>
+            </select>
+        </div>
         <a href="test-result.html" class="btn btn-primary">View All Test Results</a>
         <button class="btn btn-secondary" onclick="logout()">Logout</button>
     </div>
@@ -77,6 +85,19 @@ document.getElementById("statTests").textContent = results.length;
 document.getElementById("statAvg").textContent = avg + "%";
 document.getElementById("statBest").textContent = best + "%";
 
+const langSelect = document.getElementById("langSelect");
+langSelect.value = localStorage.getItem("studentLanguage") || "English";
+
+function saveLanguage() {
+    const lang = langSelect.value;
+    localStorage.setItem("studentLanguage", lang);
+    const users = JSON.parse(localStorage.getItem("prepiqUsers") || "{}");
+    if (users[email]) {
+        users[email].language = lang;
+        localStorage.setItem("prepiqUsers", JSON.stringify(users));
+    }
+}
+
 function logout() {
     localStorage.removeItem("isLoggedIn");
     localStorage.removeItem("studentEmail");
@@ -84,7 +105,7 @@ function logout() {
     localStorage.removeItem("studentId");
     localStorage.removeItem("examiq_user");
     localStorage.removeItem("examiq_token");
-    window.location.href = "auth.html";
+    (window.top || window).location.href = "auth.html";
 }
 </script>
 </body>

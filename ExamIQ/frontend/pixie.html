@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrepIQ | Chat with Pixie</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+body { background: #F1F4F8; color: #142B4A; min-height: 100vh; padding: 28px 18px; }
+.container { max-width: 900px; margin: auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.logo { font-size: 24px; font-weight: 800; color: #142B4A; text-decoration: none; }
+.back { text-decoration: none; color: #315C85; font-weight: 700; font-size: 14px; }
+.chat-shell { background: white; border: 1px solid #DCE5EF; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 26px rgba(20,43,74,0.06); }
+.chat-head { background: #142B4A; color: white; padding: 20px 24px; display: flex; align-items: center; gap: 16px; }
+.chat-head img { width: 64px; height: 64px; object-fit: contain; background: #EAF2FA; border-radius: 50%; padding: 6px; }
+.chat-head h1 { font-size: 20px; margin-bottom: 4px; }
+.chat-head p { font-size: 13px; color: #DCE5EF; }
+.lang-pill { margin-left: auto; background: #233F63; color: #E2E8F0; padding: 6px 12px; border-radius: 16px; font-size: 12px; font-weight: 600; }
+.quick-prompts { display: flex; gap: 8px; flex-wrap: wrap; padding: 14px 20px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; }
+.prompt-btn { border: 1px solid #B8C5D3; background: white; color: #142B4A; padding: 7px 13px; border-radius: 18px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.prompt-btn:hover { background: #DCE7F2; }
+.messages { padding: 20px; min-height: 360px; max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #FAFCFF; }
+.msg { max-width: 80%; padding: 12px 16px; border-radius: 14px; font-size: 14px; line-height: 1.55; white-space: pre-line; }
+.msg.bot { align-self: flex-start; background: #E5E1F0; color: #142B4A; border-bottom-left-radius: 4px; }
+.msg.user { align-self: flex-end; background: #233F63; color: white; border-bottom-right-radius: 4px; }
+.chat-input-row { display: flex; gap: 10px; padding: 16px 20px; background: white; border-top: 1px solid #E2E8F0; }
+.chat-input-row input { flex: 1; padding: 12px 14px; border: 1px solid #B8C5D3; border-radius: 11px; font-size: 14px; outline: none; }
+.chat-input-row input:focus { border-color: #315C85; }
+.chat-input-row button { background: #142B4A; color: white; border: none; padding: 12px 22px; border-radius: 11px; font-weight: 700; cursor: pointer; }
+.chat-input-row button:hover { background: #233F63; }
+</style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <a href="dashboard.html" class="logo">PrepIQ 🩵</a>
+        <a href="dashboard.html" class="back">← Dashboard</a>
+    </header>
+
+    <div class="chat-shell">
+        <div class="chat-head">
+            <img src="images/pixie.webp" alt="Pixie">
+            <div>
+                <h1>Chat with Pixie ✨</h1>
+                <p>Your friendly AI study companion for doubts, weak topics &amp; study tips.</p>
+            </div>
+            <span class="lang-pill" id="langBadge">🇬🇧 English</span>
+        </div>
+
+        <div class="quick-prompts">
+            <button class="prompt-btn" onclick="askQuick('What should I study today?')">📅 What should I study today?</button>
+            <button class="prompt-btn" onclick="askQuick('How can I improve my weak topics?')">🎯 Improve weak topics</button>
+            <button class="prompt-btn" onclick="askQuick('Classify question: Find derivative of x^2 + 3x')">🧠 Classify a question</button>
+            <button class="prompt-btn" onclick="askQuick('Motivate me for my exam!')">✨ Motivate me</button>
+        </div>
+
+        <div class="messages" id="chatMessages"></div>
+
+        <form class="chat-input-row" onsubmit="sendChat(event)">
+            <input type="text" id="chatInput" placeholder="Ask Pixie a doubt, topic question, or study plan tip..." autocomplete="off">
+            <button type="submit">Send</button>
+        </form>
+    </div>
+</div>
+
+<script>
+if (localStorage.getItem("isLoggedIn") !== "true") {
+    (window.top || window).location.href = "auth.html";
+}
+
+const studentName = localStorage.getItem("studentName") || "Student";
+const studentEmail = localStorage.getItem("studentEmail") || "guest";
+const studentLang = localStorage.getItem("studentLanguage") || "English";
+const targetExam = localStorage.getItem("selectedExam_" + studentEmail) || localStorage.getItem("selectedExam") || "JEE Mains";
+
+const langLabels = { "English": "🇬🇧 English", "Hindi": "🇮🇳 हिंदी", "Marathi": "🇮🇳 मराठी" };
+document.getElementById("langBadge").textContent = langLabels[studentLang] || studentLang;
+
+const messagesEl = document.getElementById("chatMessages");
+
+function addMessage(text, sender) {
+    const div = document.createElement("div");
+    div.className = "msg " + sender;
+    div.textContent = text;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+const greetings = {
+    "Hindi": `नमस्ते ${studentName}! 💙 मैं Pixie हूँ।\nआप ${targetExam} की तैयारी कर रहे हैं — कोई भी प्रश्न, कमज़ोर टॉपिक, या आज का स्टडी प्लान पूछें!`,
+    "Marathi": `नमस्कार ${studentName}! 💙 मी Pixie आहे.\nतुम्ही ${targetExam} ची तयारी करत आहात — कोणताही प्रश्न, विषय किंवा अभ्यास नियोजन विचारा!`,
+    "English": `Hiii ${studentName}! 💙 I'm Pixie!\nI see you're preparing for ${targetExam}. Ask me about any question, weak topics, or your daily study plan!`
+};
+addMessage(greetings[studentLang] || greetings["English"], "bot");
+
+function askQuick(text) {
+    document.getElementById("chatInput").value = text;
+    handleUserMessage(text);
+    document.getElementById("chatInput").value = "";
+}
+
+function sendChat(event) {
+    event.preventDefault();
+    const input = document.getElementById("chatInput");
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    handleUserMessage(text);
+}
+
+async function handleUserMessage(text) {
+    addMessage(text, "user");
+    const lower = text.toLowerCase();
+    const results = JSON.parse(localStorage.getItem("examiq_results") || "[]");
+    const latest = results[results.length - 1];
+
+    if (lower.includes("study") || lower.includes("plan") || lower.includes("today")) {
+        try {
+            const examId = targetExam.toLowerCase().includes("jee") ? 1 : targetExam.toLowerCase().includes("neet") ? 2 : targetExam.toLowerCase().includes("ssc") ? 3 : 4;
+            const res = await fetch("http://localhost:5000/api/ai/study-plan", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ examId, weakTopics: latest ? latest.weakTopics : null })
+            });
+            if (res.ok) {
+                const plan = await res.json();
+                const day1 = plan.schedule && plan.schedule[0] ? `Day 1: ${plan.schedule[0].topic} (${plan.schedule[0].hours}h)` : "Revise core chapters (2h)";
+                addMessage(`Here is your AI recommendation for ${targetExam}:\n• Focus Topics: ${(plan.focusTopics || []).join(", ")}\n• ${day1}\n• Daily Target: ${plan.recommendedHoursPerDay || 3} hours`, "bot");
+                return;
+            }
+        } catch (_) {}
+        addMessage(`For ${targetExam}, spend 2 hours revising weak syllabus chapters and take one 20-question AI Mock Test!`, "bot");
+        return;
+    }
+
+    if (lower.includes("weak") || lower.includes("score") || lower.includes("improve")) {
+        if (latest && latest.weakTopics && latest.weakTopics.length) {
+            addMessage(`In your last ${latest.exam} test (${latest.score}%), focus on: ${latest.weakTopics.join(", ")}. Practice 10 targeted questions from those topics before your next test!`, "bot");
+        } else {
+            addMessage(`Take a 20-question AI Mock Test first so I can pinpoint your exact weak topics for ${targetExam}!`, "bot");
+        }
+        return;
+    }
+
+    if (lower.includes("motivate") || lower.includes("tired") || lower.includes("stress")) {
+        addMessage(`You've got this, ${studentName}! ✨ Consistency beats intensity — even 2 focused chapters today brings you closer to cracking ${targetExam}!`, "bot");
+        return;
+    }
+
+    try {
+        const res = await fetch("http://localhost:5000/api/ai/classify-question", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ questionText: text })
+        });
+        if (res.ok) {
+            const info = await res.json();
+            addMessage(`I analyzed your question using ExamIQ AI:\n• Subject Area: ${info.topic}\n• Estimated Difficulty: ${info.difficulty}\n\nTip: Check "${info.topic}" inside your Syllabus Tracker and practice related problems in AI Mock Tests!`, "bot");
+            return;
+        }
+    } catch (_) {}
+
+    addMessage(`Great question! Break this topic down in Syllabus Tracker under ${targetExam} and try a quick AI Mock Test to reinforce it.`, "bot");
+}
+</script>
+</body>
+</html>

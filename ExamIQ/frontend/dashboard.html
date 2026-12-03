@@ -29,7 +29,7 @@
 }
 
 body {
-    background: linear-gradient(160deg, #EAF2FA 0%, #F2EEFF 100%);
+    background: #F1F4F8;
     color: var(--navy);
     min-height: 100vh;
     overflow-x: hidden;
@@ -37,15 +37,14 @@ body {
 
 /* Sticky Top Navbar */
 header.navbar {
-    background: rgba(255, 255, 255, 0.96);
+    background: #F8FAFC;
     backdrop-filter: blur(8px);
     padding: 14px 4%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 16px;
-    flex-wrap: wrap;
-    box-shadow: 0 3px 16px rgba(20, 43, 74, 0.06);
+    box-shadow: 0 3px 15px rgba(20, 43, 74, 0.08);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -54,36 +53,48 @@ header.navbar {
 .logo {
     font-size: 24px;
     font-weight: 800;
-    color: var(--ocean);
+    color: var(--navy);
     text-decoration: none;
     letter-spacing: -0.5px;
     white-space: nowrap;
 }
 
-.nav-links {
+.side-nav {
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 6px;
-    flex-wrap: wrap;
 }
 
-.nav-links a {
+.side-nav-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    padding: 0 8px 6px;
+}
+
+.side-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     text-decoration: none;
     color: #3B5473;
     font-size: 14px;
     font-weight: 600;
-    padding: 8px 13px;
-    border-radius: 10px;
-    transition: background 0.2s, color 0.2s;
+    padding: 10px 13px;
+    border-radius: 11px;
+    transition: background 0.2s, color 0.2s, transform 0.15s;
 }
 
-.nav-links a:hover {
+.side-nav a:hover {
     background: var(--icy);
     color: var(--navy);
+    transform: translateX(3px);
 }
 
-.nav-links a.active {
-    background: var(--ocean);
+.side-nav a.active {
+    background: linear-gradient(120deg, var(--ocean), var(--navy));
     color: var(--white);
 }
 
@@ -138,9 +149,7 @@ header.navbar {
 .sidebar {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    position: sticky;
-    top: 86px;
+    gap: 16px;
 }
 
 .side-card {
@@ -228,7 +237,8 @@ header.navbar {
     display: flex;
     align-items: center;
     gap: 14px;
-    background: linear-gradient(135deg, #FFFFFF 0%, #F4F0FF 100%);
+    background: #142B4A;
+    color: #FFFFFF;
 }
 
 .pixie-side img {
@@ -240,26 +250,59 @@ header.navbar {
 
 .pixie-side h4 {
     font-size: 15px;
-    color: var(--navy);
+    color: #FFFFFF;
     margin-bottom: 4px;
 }
 
 .pixie-side p {
     font-size: 12.5px;
-    color: var(--muted);
+    color: #DCE5EF;
     line-height: 1.45;
+}
+
+.pixie-chat-btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 14px;
+    background: #B8C5D3;
+    color: #142B4A;
+    text-decoration: none;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 12.5px;
+    transition: 0.2s;
+}
+
+.pixie-chat-btn:hover {
+    background: #E2E8F0;
+    transform: translateY(-1px);
 }
 
 /* Main Content */
 .main-content {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
     min-width: 0;
 }
 
+.main-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.page-frame {
+    width: 100%;
+    min-height: 760px;
+    border: none;
+    background: transparent;
+    display: block;
+}
+
 .welcome-banner {
-    background: linear-gradient(125deg, #1E3E63 0%, #315C85 60%, #4A6FA5 100%);
+    background: linear-gradient(120deg, #233F63, #101D35);
     color: white;
     padding: 30px 32px;
     border-radius: 22px;
@@ -411,12 +454,12 @@ header.navbar {
 }
 
 .quick-card {
-    background: var(--white);
+    background: #DCE7F2;
     border: 1px solid var(--silver);
     padding: 22px;
     border-radius: 18px;
     min-height: 168px;
-    box-shadow: 0 5px 18px rgba(20, 43, 74, 0.04);
+    box-shadow: 0 5px 18px rgba(20, 43, 74, 0.06);
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
     cursor: pointer;
     display: flex;
@@ -426,9 +469,16 @@ header.navbar {
     color: inherit;
 }
 
+.quick-card:nth-child(1) { background: #DCE7F2; }
+.quick-card:nth-child(2) { background: #B8C5D3; }
+.quick-card:nth-child(3) { background: #E5E1F0; }
+.quick-card:nth-child(4) { background: #DCEBE8; }
+.quick-card:nth-child(5) { background: #E9EDF3; }
+.quick-card:nth-child(6) { background: #E8E4F2; }
+
 .quick-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 12px 26px rgba(49, 92, 133, 0.12);
+    box-shadow: 0 12px 26px rgba(20, 43, 74, 0.12);
     border-color: var(--powder);
 }
 
@@ -436,7 +486,7 @@ header.navbar {
     width: 46px;
     height: 46px;
     border-radius: 13px;
-    background: var(--icy);
+    background: rgba(255, 255, 255, 0.72);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -444,19 +494,15 @@ header.navbar {
     margin-bottom: 14px;
 }
 
-.quick-card:nth-child(even) .card-icon {
-    background: var(--lavender);
-}
-
 .quick-card h3 {
     font-size: 17px;
-    color: var(--navy);
+    color: #142B4A;
     margin-bottom: 6px;
 }
 
 .quick-card p {
     font-size: 13.5px;
-    color: var(--muted);
+    color: #233F63;
     line-height: 1.5;
 }
 
@@ -561,16 +607,6 @@ footer {
 <header class="navbar">
     <a href="dashboard.html" class="logo">PrepIQ 🩵</a>
 
-    <nav class="nav-links">
-        <a href="dashboard.html" class="active">Dashboard</a>
-        <a href="syllabus.html">Syllabus</a>
-        <a href="pyq.html">PYQ Centre</a>
-        <a href="mock-test.html">Mock Tests</a>
-        <a href="test-result.html">Results</a>
-        <a href="study-planner.html">Study Planner</a>
-        <a href="profile.html">Profile</a>
-    </nav>
-
     <div class="header-right">
         <a href="profile.html" class="profile-pill" id="studentProfile">👤 Student</a>
         <button class="logout-btn" onclick="logout()">Logout</button>
@@ -578,7 +614,7 @@ footer {
 </header>
 
 <div class="dashboard-layout">
-    <!-- Left Sidebar (Old Dashboard Progress + Profile + Pixie) -->
+    <!-- Left Sidebar (Vertical Nav + Profile + Progress + Pixie) -->
     <aside class="sidebar">
         <div class="side-card">
             <div class="user-summary">
@@ -589,10 +625,25 @@ footer {
                 </div>
             </div>
             <span class="target-badge" id="sidebarExamBadge">Target: JEE Mains</span>
+            <span class="target-badge" id="sidebarLangBadge" style="margin-top:6px; background:#DCE7F2; color:#142B4A;">🇬🇧 English</span>
             <div style="margin-top:12px;">
                 <a href="profile.html" style="font-size:13px; font-weight:700; color:#315C85; text-decoration:none;">Manage Profile →</a>
             </div>
         </div>
+
+        <nav class="side-card side-nav" aria-label="Dashboard Navigation">
+            <div class="side-nav-title">Menu</div>
+            <a href="dashboard.html" class="active"><span>🏠</span> Dashboard</a>
+            <a href="syllabus.html"><span>📚</span> Syllabus Tracker</a>
+            <a href="pyq.html"><span>📄</span> PYQ Centre</a>
+            <a href="mock-test.html"><span>📝</span> AI Mock Tests</a>
+            <a href="test-result.html"><span>📊</span> Test Results</a>
+            <a href="study-planner.html"><span>📅</span> Study Planner</a>
+            <a href="answer-evaluation.html"><span>✍️</span> Answer Evaluation</a>
+            <a href="current-affairs.html"><span>📰</span> Current Affairs</a>
+            <a href="pixie.html"><span>🦋</span> Chat with Pixie</a>
+            <a href="profile.html"><span>👤</span> My Profile</a>
+        </nav>
 
         <div class="side-card progress-card">
             <h4>
@@ -609,13 +660,15 @@ footer {
             <img src="images/pixie.webp" alt="Pixie assistant">
             <div>
                 <h4>Meet Pixie! ✨</h4>
-                <p id="pixieTip">Select your target exam and try a 20-question AI mock test today!</p>
+                <p id="pixieTip">Your little study companion is here to motivate you.</p>
+                <a href="pixie.html" class="pixie-chat-btn">Chat with Pixie ✨</a>
             </div>
         </div>
     </aside>
 
     <!-- Main Dashboard Content -->
     <main class="main-content">
+        <div id="dashboardHome" class="main-stack">
         <section class="welcome-banner">
             <div>
                 <h1 id="welcomeMessage">Welcome back! 👋</h1>
@@ -745,6 +798,9 @@ footer {
                 <p style="color:#6F8299; font-size:14px;">No recent activity yet. Take an AI Mock Test to see your scores and weak topics here!</p>
             </div>
         </section>
+        </div>
+
+        <iframe id="pageFrame" class="page-frame hidden" title="PrepIQ Workspace"></iframe>
     </main>
 </div>
 
@@ -759,11 +815,14 @@ if (localStorage.getItem("isLoggedIn") !== "true") {
 
 const studentName = localStorage.getItem("studentName") || "Student";
 const studentEmail = localStorage.getItem("studentEmail") || "guest";
+const studentLang = localStorage.getItem("studentLanguage") || "English";
+const langBadgeMap = { "English": "🇬🇧 English", "Hindi": "🇮🇳 हिंदी", "Marathi": "🇮🇳 मराठी" };
 
-document.getElementById("welcomeMessage").textContent = "Welcome, " + studentName + "! 👋";
+document.getElementById("welcomeMessage").textContent = "Welcome back, " + studentName + "! 👋";
 document.getElementById("studentProfile").textContent = "👤 " + studentName;
 document.getElementById("sidebarName").textContent = studentName;
 document.getElementById("sidebarEmail").textContent = studentEmail;
+document.getElementById("sidebarLangBadge").textContent = langBadgeMap[studentLang] || studentLang;
 document.getElementById("avatarInitial").textContent = studentName.trim().charAt(0).toUpperCase() || "S";
 
 const examSelect = document.getElementById("examSelect");
@@ -811,10 +870,11 @@ function computeLocalProgress() {
 
     let completedChapters = 0;
     let totalChapters = 0;
-    const prefix = "syllabus_" + studentEmail + "_";
+    const prefixV4 = "syllabus_v4_" + encodeURIComponent(studentEmail.trim().toLowerCase()) + "_";
+    const prefixLegacy = "syllabus_" + studentEmail + "_";
     for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith(prefix)) {
+        if (k && (k.startsWith(prefixV4) || k.startsWith(prefixLegacy))) {
             try {
                 const subjects = JSON.parse(localStorage.getItem(k) || "[]");
                 subjects.forEach(sub => {
@@ -881,6 +941,11 @@ function renderRecentActivity(remoteActivity, localResults) {
 }
 
 async function loadDashboard() {
+    const curLang = localStorage.getItem("studentLanguage") || "English";
+    const langMap = { "English": "🇬🇧 English", "Hindi": "🇮🇳 हिंदी", "Marathi": "🇮🇳 मराठी" };
+    const langBadgeEl = document.getElementById("sidebarLangBadge");
+    if (langBadgeEl) langBadgeEl.textContent = langMap[curLang] || curLang;
+
     const local = computeLocalProgress();
     let stats = { ...local, recentActivity: [] };
     const user = JSON.parse(localStorage.getItem("examiq_user") || "null");
@@ -912,6 +977,160 @@ async function loadDashboard() {
 }
 
 loadDashboard();
+
+const embeddedPages = new Set([
+    "syllabus.html",
+    "pyq.html",
+    "mock-test.html",
+    "test-result.html",
+    "study-planner.html",
+    "answer-evaluation.html",
+    "current-affairs.html",
+    "pixie.html",
+    "profile.html"
+]);
+
+const dashboardHome = document.getElementById("dashboardHome");
+const pageFrame = document.getElementById("pageFrame");
+let frameResizeObserver = null;
+let frameMutationObserver = null;
+
+function setActiveNav(pageFile) {
+    document.querySelectorAll(".side-nav a").forEach(link => {
+        const href = link.getAttribute("href");
+        link.classList.toggle("active", href === pageFile);
+    });
+}
+
+function syncFrameHeight() {
+    if (pageFrame.classList.contains("hidden")) return;
+    try {
+        const doc = pageFrame.contentDocument;
+        if (!doc || !doc.body) return;
+        const height = Math.max(
+            doc.body.scrollHeight || 0,
+            doc.documentElement ? doc.documentElement.scrollHeight : 0,
+            720
+        );
+        pageFrame.style.height = (height + 24) + "px";
+    } catch (_) {}
+}
+
+function openPage(targetHref, pushHash = true) {
+    const cleanFile = (targetHref || "dashboard.html").split("?")[0].split("#")[0].split("/").pop();
+
+    if (!cleanFile || cleanFile === "dashboard.html" || !embeddedPages.has(cleanFile)) {
+        pageFrame.classList.add("hidden");
+        pageFrame.src = "about:blank";
+        dashboardHome.classList.remove("hidden");
+        setActiveNav("dashboard.html");
+        if (pushHash && window.location.hash) {
+            history.pushState(null, "", "dashboard.html");
+        }
+        loadDashboard();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+    }
+
+    dashboardHome.classList.add("hidden");
+    pageFrame.classList.remove("hidden");
+    setActiveNav(cleanFile);
+
+    const targetSrc = cleanFile + "?embed=1";
+    if (!pageFrame.getAttribute("src") || !pageFrame.getAttribute("src").endsWith(targetSrc)) {
+        pageFrame.style.height = "760px";
+        pageFrame.src = targetSrc;
+    } else {
+        syncFrameHeight();
+    }
+
+    const hashName = "#" + cleanFile.replace(".html", "");
+    if (pushHash && window.location.hash !== hashName) {
+        history.pushState(null, "", hashName);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+pageFrame.addEventListener("load", () => {
+    try {
+        const doc = pageFrame.contentDocument;
+        if (!doc || !doc.head || pageFrame.src === "about:blank") return;
+
+        const style = doc.createElement("style");
+        style.textContent = `
+            header, .header { display: none !important; }
+            body { background: transparent !important; padding: 0 !important; margin: 0 !important; min-height: auto !important; }
+            .container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+        `;
+        doc.head.appendChild(style);
+
+        doc.addEventListener("click", (e) => {
+            setTimeout(() => {
+                syncFrameHeight();
+                loadDashboard();
+            }, 150);
+            const anchor = e.target.closest("a[href]");
+            if (!anchor) return;
+            const href = anchor.getAttribute("href");
+            if (!href || href.startsWith("http") || href.startsWith("#")) return;
+            const file = href.split("?")[0].split("#")[0].split("/").pop();
+            if (file === "dashboard.html" || embeddedPages.has(file)) {
+                e.preventDefault();
+                openPage(file);
+            }
+        });
+
+        doc.addEventListener("change", () => {
+            setTimeout(() => {
+                syncFrameHeight();
+                loadDashboard();
+            }, 80);
+        });
+
+        if (frameResizeObserver) frameResizeObserver.disconnect();
+        if (window.ResizeObserver && doc.body) {
+            frameResizeObserver = new ResizeObserver(syncFrameHeight);
+            frameResizeObserver.observe(doc.body);
+        }
+
+        if (frameMutationObserver) frameMutationObserver.disconnect();
+        if (window.MutationObserver && doc.body) {
+            frameMutationObserver = new MutationObserver(() => setTimeout(syncFrameHeight, 30));
+            frameMutationObserver.observe(doc.body, { childList: true, subtree: true, attributes: true });
+        }
+
+        syncFrameHeight();
+    } catch (_) {}
+});
+
+document.addEventListener("click", (e) => {
+    const anchor = e.target.closest("a[href]");
+    if (!anchor) return;
+    const href = anchor.getAttribute("href");
+    if (!href || href.startsWith("http") || href.startsWith("#")) return;
+    const file = href.split("?")[0].split("#")[0].split("/").pop();
+    if (file === "dashboard.html" || embeddedPages.has(file)) {
+        e.preventDefault();
+        openPage(file);
+    }
+});
+
+function syncFromHash() {
+    const hash = window.location.hash.replace("#", "").trim();
+    if (!hash) {
+        openPage("dashboard.html", false);
+        return;
+    }
+    const candidate = hash + ".html";
+    if (embeddedPages.has(candidate)) {
+        openPage(candidate, false);
+    }
+}
+
+window.addEventListener("hashchange", syncFromHash);
+if (window.location.hash) {
+    syncFromHash();
+}
 
 function logout() {
     localStorage.removeItem("isLoggedIn");
