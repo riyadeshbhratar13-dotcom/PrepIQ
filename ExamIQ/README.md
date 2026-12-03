@@ -1,0 +1,114 @@
+# ExamIQ – AI-Powered Multi-Examination Intelligence & Preparation Platform
+
+ExamIQ is a full-stack exam preparation platform built with **Java Spring Boot**, **Python Flask**, **MySQL**, **HTML**, and **CSS**. It helps students generate AI-powered mock tests, analyze performance, track chapter progress, and follow personalized study plans.
+
+## 📁 Project Structure
+
+```
+ExamIQ/
+├── frontend/                 # HTML/CSS/JS website
+│   ├── pages/                # 10 HTML pages
+│   ├── css/                  # 4 stylesheets
+│   └── js/                   # Frontend logic
+├── java-backend/             # Spring Boot REST API
+│   ├── pom.xml
+│   ├── src/main/java/com/examiq/
+│   │   ├── controller/       # UserController, ExamController, MockTestController
+│   │   ├── service/          # UserService, ExamService, MockTestService
+│   │   ├── repository/       # UserRepository, QuestionRepository
+│   │   ├── model/            # User, Exam, Question, MockTest
+│   │   └── config/           # DatabaseConfig
+│   └── src/main/resources/
+│       └── application.properties
+├── python-ai/                # Flask AI/ML service
+│   ├── app.py
+│   ├── requirements.txt
+│   ├── mock_test/            # test_generator.py, difficulty_selector.py
+│   ├── question_analysis/    # question_classifier.py, similarity_detector.py
+│   ├── performance/          # result_analyzer.py, weak_topic_detector.py
+│   ├── planner/              # study_planner.py
+│   └── utils/                # database.py
+├── database/                 # MySQL schema and sample data
+│   ├── examiq.sql
+│   └── sample_data.sql
+├── documents/                # Report, diagrams, screenshots
+├── README.md
+└── .gitignore
+```
+
+## 🛠 Technologies Used
+
+| Technology | Purpose |
+|------------|---------|
+| Python | AI/ML, mock test generation, question analysis, performance analysis |
+| Java (Spring Boot) | Main backend, login, student management, API handling |
+| SQL (MySQL) | Database and storage |
+| HTML | Webpage structure |
+| CSS | Website design and styling |
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- JDK 21
+- Maven
+- Python 3.10+
+- MySQL Server
+- MySQL Workbench (optional)
+- VS Code / IntelliJ IDEA Community
+- Chrome
+
+### Step 1 – Database
+
+1. Install MySQL and start the server.
+2. Create the database and tables:
+   ```bash
+   mysql -u root -p < database/examiq.sql
+   ```
+3. Load sample data:
+   ```bash
+   mysql -u root -p < database/sample_data.sql
+   ```
+4. Update `java-backend/src/main/resources/application.properties` with your MySQL credentials.
+
+### Step 2 – Java Backend
+
+```bash
+cd java-backend
+mvn spring-boot:run
+```
+The backend runs on **http://localhost:8080**.
+
+### Step 3 – Python AI Service
+
+```bash
+cd python-ai
+pip install -r requirements.txt
+python app.py
+```
+The AI service runs on **http://localhost:5000**.
+
+### Step 4 – Frontend
+
+Open `frontend/pages/index.html` in Chrome, or serve with any static server (e.g., VS Code Live Server).
+
+## 📋 Development Milestones
+
+1. ✅ Project folders created
+2. ✅ MySQL database schema (students, exams, chapters, questions, progress)
+3. ✅ HTML/CSS frontend (login, dashboard, syllabus, mock-test)
+4. ✅ Java Spring Boot backend (REST APIs)
+5. ✅ Python AI modules (mock test generation, performance analysis)
+6. 🔄 Connect and test everything
+
+## 🎯 First Milestone Features
+
+- Working login & registration
+- Exam selection
+- Chapter completion tracker
+- 20-question AI mock test with mixed difficulty
+- Test result with weak topic detection
+
+## 📄 License
+
+MIT License

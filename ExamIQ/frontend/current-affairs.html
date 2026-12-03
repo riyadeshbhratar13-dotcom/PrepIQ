@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrepIQ | Current Affairs</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+body { background: linear-gradient(160deg, #EAF2FA 0%, #F2EEFF 100%); color: #142B4A; min-height: 100vh; padding: 28px 18px; }
+.container { max-width: 880px; margin: auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+.logo { font-size: 24px; font-weight: 800; color: #315C85; text-decoration: none; }
+.back { text-decoration: none; color: #315C85; font-weight: 700; font-size: 14px; }
+.card { background: white; border: 1px solid #DCE5EF; border-radius: 18px; padding: 24px; margin-bottom: 16px; box-shadow: 0 6px 20px rgba(20,43,74,0.04); }
+.tag { display: inline-block; background: #EAE3FF; color: #5E4B9E; padding: 4px 11px; border-radius: 14px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+select { padding: 10px 14px; border: 1px solid #DCE5EF; border-radius: 10px; background: white; font-weight: 600; color: #142B4A; margin-bottom: 18px; }
+</style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <a href="dashboard.html" class="logo">PrepIQ 🩵</a>
+        <a href="dashboard.html" class="back">← Back to Dashboard</a>
+    </header>
+
+    <h1 style="margin-bottom:8px;">Current Affairs Digest 📰</h1>
+    <p style="color:#6F8299; margin-bottom:18px;">High-yield exam updates across Science, Economy, Polity, and Environment.</p>
+
+    <select id="categoryFilter" onchange="renderNews()">
+        <option value="All">All Categories</option>
+        <option value="Science & Tech">Science &amp; Tech</option>
+        <option value="Polity">Polity</option>
+        <option value="Economy">Economy</option>
+        <option value="Environment">Environment</option>
+    </select>
+
+    <div id="newsList"></div>
+</div>
+
+<script>
+if (localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "auth.html";
+}
+
+const updates = [
+    { category: "Science & Tech", title: "Lunar South Pole Exploration Milestones", summary: "Focus areas for UPSC/MPSC Science & Tech: cryogenic propulsion, soft-landing telemetry, and lunar regolith water-ice detection." },
+    { category: "Economy", title: "Monetary Policy & Liquidity Tools", summary: "Key banking and civil services concepts: Repo rate, Reverse Repo, Standing Deposit Facility (SDF), and CPI inflation targeting." },
+    { category: "Polity", title: "Constitutional Provisions on Federalism", summary: "Important Articles to revise: Article 246 (Three Lists), Article 263 (Inter-State Council), and Article 280 (Finance Commission)." },
+    { category: "Environment", title: "Global Biodiversity & Climate Frameworks", summary: "Revision notes on Kunming-Montreal Global Biodiversity Framework, Carbon Markets, and National Green Hydrogen Mission." }
+];
+
+function renderNews() {
+    const cat = document.getElementById("categoryFilter").value;
+    const list = document.getElementById("newsList");
+    const filtered = cat === "All" ? updates : updates.filter(u => u.category === cat);
+    list.innerHTML = filtered.map(u => `
+        <div class="card">
+            <span class="tag">${u.category}</span>
+            <h3 style="margin-bottom:6px;">${u.title}</h3>
+            <p style="color:#6F8299; font-size:14px; line-height:1.6;">${u.summary}</p>
+        </div>
+    `).join("");
+}
+
+renderNews();
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrepIQ | Test Results</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+body { background: linear-gradient(160deg, #EAF2FA 0%, #F2EEFF 100%); color: #142B4A; min-height: 100vh; padding: 28px 18px; }
+.container { max-width: 900px; margin: auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+.logo { font-size: 24px; font-weight: 800; color: #315C85; text-decoration: none; }
+.back { text-decoration: none; color: #315C85; font-weight: 700; font-size: 14px; }
+.card { background: white; border: 1px solid #DCE5EF; border-radius: 18px; padding: 24px; margin-bottom: 16px; box-shadow: 0 6px 20px rgba(20,43,74,0.04); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+.box { background: #EAF2FA; padding: 14px; border-radius: 12px; text-align: center; }
+.box strong { display: block; font-size: 22px; color: #315C85; margin-top: 4px; }
+.btn { padding: 11px 20px; border-radius: 10px; background: #315C85; color: white; text-decoration: none; font-weight: 600; display: inline-block; margin-top: 14px; }
+@media (max-width: 600px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <a href="dashboard.html" class="logo">PrepIQ 🩵</a>
+        <a href="dashboard.html" class="back">← Back to Dashboard</a>
+    </header>
+
+    <h1 style="margin-bottom:18px;">Test Results &amp; History 📊</h1>
+    <div id="resultContent"></div>
+</div>
+
+<script>
+if (localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "auth.html";
+}
+const results = JSON.parse(localStorage.getItem("examiq_results") || "[]");
+const container = document.getElementById("resultContent");
+
+if (!results.length) {
+    container.innerHTML = `
+        <div class="card" style="text-align:center;">
+            <p style="color:#6F8299;">No test attempts recorded yet.</p>
+            <a href="mock-test.html" class="btn">Take Your First AI Mock Test</a>
+        </div>
+    `;
+} else {
+    const latest = results[results.length - 1];
+    const latestCard = document.createElement("div");
+    latestCard.className = "card";
+    latestCard.innerHTML = `
+        <h2>Latest Attempt: ${latest.exam}</h2>
+        <div class="stats">
+            <div class="box"><span>Score</span><strong>${latest.score}%</strong></div>
+            <div class="box"><span>Correct</span><strong>${latest.correct}</strong></div>
+            <div class="box"><span>Wrong</span><strong>${latest.wrong}</strong></div>
+            <div class="box"><span>Unattempted</span><strong>${latest.unattempted}</strong></div>
+        </div>
+    `;
+    container.appendChild(latestCard);
+
+    results.slice().reverse().forEach((r, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const weak = (r.weakTopics && r.weakTopics.length) ? r.weakTopics.join(", ") : "None";
+        card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <strong>Attempt #${results.length - idx} · ${r.exam}</strong>
+                <span style="font-weight:800; color:${r.score >= 60 ? '#276749' : '#A63446'};">${r.score}%</span>
+            </div>
+            <p style="color:#6F8299; font-size:13px; margin-top:6px;">Correct: ${r.correct} | Wrong: ${r.wrong} | Unattempted: ${r.unattempted} | ${new Date(r.date).toLocaleString()}</p>
+            <p style="color:#5E4B9E; font-size:13px; margin-top:6px;">Weak Topics: ${weak}</p>
+        `;
+        container.appendChild(card);
+    });
+}
+</script>
+</body>
+</html>

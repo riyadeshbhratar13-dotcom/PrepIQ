@@ -1,0 +1,508 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrepIQ | PYQ Centre</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #EAF2FA;
+    color: #142B4A;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #315C85;
+}
+
+.back {
+    text-decoration: none;
+    color: #315C85;
+    font-weight: bold;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #8293A7;
+}
+
+.exam-box, .section {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px rgba(20,43,74,0.05);
+}
+
+label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+select, input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #DCE5EF;
+    border-radius: 9px;
+    outline: none;
+    color: #142B4A;
+    background: white;
+}
+
+.tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.tab {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 9px;
+    background: #DCE5EF;
+    color: #315C85;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.tab.active {
+    background: #315C85;
+    color: white;
+}
+
+.paper-card {
+    border: 1px solid #DCE5EF;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 15px;
+}
+
+.paper-card h3 {
+    margin-bottom: 8px;
+}
+
+.paper-card p {
+    color: #8293A7;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.small-btn {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 8px;
+    background: #315C85;
+    color: white;
+    cursor: pointer;
+    margin-right: 8px;
+}
+
+.upload-area {
+    border: 2px dashed #A9C7E8;
+    border-radius: 12px;
+    padding: 35px 15px;
+    text-align: center;
+    margin-top: 15px;
+    background: #F5F9FD;
+}
+
+.upload-area p {
+    color: #8293A7;
+    margin: 10px 0;
+}
+
+.primary-btn {
+    background: #315C85;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none;
+}
+
+.info {
+    background: #EAF2FA;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    color: #315C85;
+}
+
+#fileName {
+    margin-top: 12px;
+    color: #315C85;
+    font-size: 14px;
+}
+
+@media(max-width:600px) {
+    body {
+        padding: 15px;
+    }
+
+    .header {
+        gap: 12px;
+    }
+
+    .welcome h1 {
+        font-size: 24px;
+    }
+
+    .exam-box, .section {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="logo">PrepIQ</div>
+        <a href="dashboard.html" class="back">← Dashboard</a>
+    </div>
+
+    <div class="welcome">
+        <h1>PYQ Centre 📚</h1>
+        <p>Practice smarter. Understand your exam patterns.</p>
+    </div>
+
+    <div class="exam-box">
+        <label>Select Your Target Examination</label>
+        <select id="examSelect">
+            <option value="">Select Examination</option>
+            <option value="UPSC CSE">UPSC CSE</option>
+            <option value="MPSC">MPSC</option>
+            <option value="SSC CGL">SSC CGL</option>
+            <option value="SSC CHSL">SSC CHSL</option>
+            <option value="Banking Exams">Banking Exams</option>
+            <option value="Railway Exams">Railway Exams</option>
+            <option value="NDA">NDA</option>
+            <option value="CDS">CDS</option>
+            <option value="JEE Mains">JEE Mains</option>
+            <option value="JEE Advanced">JEE Advanced</option>
+            <option value="NEET">NEET</option>
+            <option value="MHT CET">MHT CET</option>
+            <option value="CUET">CUET</option>
+            <option value="GATE">GATE</option>
+            <option value="CAT">CAT</option>
+        </select>
+    </div>
+
+    <div class="section">
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('library',this)">
+                Question Paper Library
+            </button>
+
+            <button class="tab" onclick="showTab('analysis',this)">
+                My PYQ Analysis
+            </button>
+        </div>
+
+        <div id="library">
+
+            <h2>Question Paper Library</h2>
+            <p style="color:#8293A7;margin-top:8px;">
+                Explore question papers provided by PrepIQ.
+            </p>
+
+            <div style="margin-top:20px;">
+                <label>Filter by Year</label>
+                <select id="yearFilter">
+                    <option value="">All Years</option>
+                    <option>2026</option>
+                    <option>2025</option>
+                    <option>2024</option>
+                    <option>2023</option>
+                    <option>2022</option>
+                    <option>2021</option>
+                </select>
+            </div>
+
+            <div style="margin-top:15px;">
+                <label>Filter by Subject</label>
+                <select id="subjectFilter">
+                    <option value="">All Subjects</option>
+                    <option>General Studies</option>
+                    <option>History</option>
+                    <option>Geography</option>
+                    <option>Polity</option>
+                    <option>Economics</option>
+                    <option>Science</option>
+                    <option>Mathematics</option>
+                    <option>Physics</option>
+                    <option>Chemistry</option>
+                    <option>Biology</option>
+                </select>
+            </div>
+
+            <div id="paperList">
+                <div class="info" style="margin-top:20px;">
+                    Select your examination to explore available papers.
+                </div>
+            </div>
+
+        </div>
+
+        <div id="analysis" class="hidden">
+
+            <h2>My PYQ Analysis</h2>
+            <p style="color:#8293A7;margin-top:8px;">
+                Upload your own question papers for analysis.
+            </p>
+
+            <div class="info" style="margin-top:20px;">
+                Free Plan: 4 PDF analysis uploads.
+                <br>
+                <strong id="uploadCount">0 / 4 uploads used</strong>
+            </div>
+
+            <div class="upload-area">
+                <h3>📄 Upload Question Papers</h3>
+                <p>Select one or multiple PDF files.</p>
+
+                <input
+                    type="file"
+                    id="pdfUpload"
+                    accept=".pdf,application/pdf"
+                    multiple
+                >
+
+                <p id="fileName"></p>
+
+                <button class="primary-btn"
+                    onclick="uploadPDFs()"
+                    style="margin-top:15px;">
+                    Upload for Analysis
+                </button>
+            </div>
+
+            <div id="uploadMessage" style="margin-top:15px;"></div>
+
+            <h3 style="margin-top:25px;">My Upload History</h3>
+            <div id="historyList"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const studentEmail = localStorage.getItem("studentEmail") || "guest";
+
+if (localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "auth.html";
+}
+
+const examSelect = document.getElementById("examSelect");
+
+const savedExam =
+    localStorage.getItem("selectedExam_" + studentEmail) ||
+    localStorage.getItem("selectedExam");
+
+if (savedExam) {
+    examSelect.value = savedExam;
+}
+
+examSelect.addEventListener("change", function() {
+    localStorage.setItem("selectedExam", this.value);
+    localStorage.setItem("selectedExam_" + studentEmail, this.value);
+    loadLibrary();
+});
+
+function showTab(tabName, button) {
+    document.getElementById("library").classList.add("hidden");
+    document.getElementById("analysis").classList.add("hidden");
+
+    document.getElementById(tabName).classList.remove("hidden");
+
+    document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.remove("active");
+    });
+
+    button.classList.add("active");
+}
+
+function loadLibrary() {
+    const exam = examSelect.value;
+    const list = document.getElementById("paperList");
+
+    if (!exam) {
+        list.innerHTML = '<div class="info">Please select your examination first.</div>';
+        return;
+    }
+
+    list.innerHTML = `
+        <div class="info">
+            No question papers have been added to the library yet.
+            Admin-uploaded ${exam} papers will appear here.
+        </div>
+    `;
+}
+
+document.getElementById("yearFilter").addEventListener("change", loadLibrary);
+document.getElementById("subjectFilter").addEventListener("change", loadLibrary);
+
+const uploadInput = document.getElementById("pdfUpload");
+
+uploadInput.addEventListener("change", function() {
+    const files = Array.from(this.files);
+
+    document.getElementById("fileName").textContent =
+        files.length
+        ? files.map(file => file.name).join(", ")
+        : "";
+});
+
+function getUploadCount() {
+    return Number(localStorage.getItem("pyqUploadCount_" + studentEmail) || 0);
+}
+
+function updateUploadCount() {
+    document.getElementById("uploadCount").textContent =
+        getUploadCount() + " / 4 uploads used";
+}
+
+function getHistory() {
+    return JSON.parse(
+        localStorage.getItem("pyqHistory_" + studentEmail) || "[]"
+    );
+}
+
+function renderHistory() {
+    const history = getHistory();
+    const list = document.getElementById("historyList");
+
+    if (history.length === 0) {
+        list.innerHTML = '<p style="color:#8293A7;margin-top:12px;">No uploads yet.</p>';
+        return;
+    }
+
+    list.innerHTML = history.map(item => `
+        <div class="paper-card">
+            <h3>${escapeHTML(item.name)}</h3>
+            <p>${escapeHTML(item.exam)} · ${escapeHTML(item.date)}</p>
+            <span style="color:#8293A7;font-size:13px;">Uploaded – AI analysis not connected yet</span>
+        </div>
+    `).join("");
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+function uploadPDFs() {
+    const files = Array.from(uploadInput.files);
+    const exam = examSelect.value;
+    const message = document.getElementById("uploadMessage");
+
+    if (!exam) {
+        message.textContent = "Please select your examination first.";
+        return;
+    }
+
+    if (files.length === 0) {
+        message.textContent = "Please select at least one PDF.";
+        return;
+    }
+
+    if (files.some(file => file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf"))) {
+        message.textContent = "Please select PDF files only.";
+        return;
+    }
+
+    const used = getUploadCount();
+
+    if (used + files.length > 4) {
+        message.textContent = "Free upload limit reached. Only " +
+            (4 - used) + " free uploads remaining.";
+        return;
+    }
+
+    const history = getHistory();
+
+    files.forEach(file => {
+        history.unshift({
+            name: file.name,
+            exam: exam,
+            date: new Date().toLocaleDateString()
+        });
+    });
+
+    localStorage.setItem(
+        "pyqHistory_" + studentEmail,
+        JSON.stringify(history)
+    );
+
+    localStorage.setItem(
+        "pyqUploadCount_" + studentEmail,
+        used + files.length
+    );
+
+    message.textContent =
+        "Your PDF details have been added to the demo upload history. AI analysis will be connected later.";
+
+    uploadInput.value = "";
+    document.getElementById("fileName").textContent = "";
+
+    updateUploadCount();
+    renderHistory();
+}
+
+loadLibrary();
+updateUploadCount();
+renderHistory();
+
+</script>
+
+</body>
+</html>

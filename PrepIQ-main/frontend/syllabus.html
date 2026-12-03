@@ -1,0 +1,844 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrepIQ | Syllabus Tracker</title>
+
+<style>
+:root {
+    --navy: #142B4A;
+    --ocean: #315C85;
+    --blue: #719AC2;
+    --powder: #A9C7E8;
+    --icy: #EAF2FA;
+    --silver: #DCE5EF;
+    --white: #FFFFFF;
+    --text: #263D58;
+    --muted: #8293A7;
+    --green: #DDF1E7;
+    --green-text: #39785C;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: var(--icy);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 28px 18px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 38px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -0.5px;
+}
+
+.logo span {
+    color: var(--blue);
+}
+
+.back-link {
+    text-decoration: none;
+    color: var(--ocean);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    font-size: 30px;
+    color: var(--navy);
+    margin-bottom: 8px;
+    letter-spacing: -0.7px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.card {
+    background: var(--white);
+    border: 1px solid var(--silver);
+    border-radius: 17px;
+    padding: 22px;
+    margin-bottom: 17px;
+    box-shadow: 0 5px 20px rgba(20, 43, 74, 0.035);
+}
+
+.progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.progress-top h3 {
+    color: var(--navy);
+    font-size: 16px;
+}
+
+.progress-percent {
+    color: var(--ocean);
+    font-size: 23px;
+    font-weight: 750;
+}
+
+.progress-track {
+    height: 9px;
+    width: 100%;
+    background: #EAF0F6;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #A9C7E8, #315C85);
+    border-radius: 20px;
+    transition: width 0.35s ease;
+}
+
+.progress-caption {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 11px;
+}
+
+.section-label {
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 13px;
+}
+
+.exam-select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--silver);
+    border-radius: 11px;
+    color: var(--text);
+    background: #FAFCFF;
+    outline: none;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.exam-select:focus,
+.status-select:focus {
+    border-color: var(--blue);
+}
+
+.subject-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 27px 0 15px;
+}
+
+.subject-heading h2 {
+    font-size: 19px;
+    color: var(--navy);
+}
+
+button {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.add-subject {
+    border: none;
+    background: var(--navy);
+    color: white;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.add-subject:hover {
+    background: var(--ocean);
+    transform: translateY(-1px);
+}
+
+.subject-card {
+    background: white;
+    border: 1px solid var(--silver);
+    border-radius: 15px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(20, 43, 74, 0.025);
+    transition: 0.2s;
+}
+
+.subject-card:hover {
+    border-color: #C5D6E8;
+}
+
+.subject-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 17px 19px;
+    gap: 12px;
+}
+
+.subject-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.subject-info h3 {
+    font-size: 15px;
+    color: var(--navy);
+    margin-bottom: 5px;
+}
+
+.subject-info p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.expand-btn {
+    border: 1px solid #DCE8F5;
+    background: #F0F5FB;
+    color: var(--ocean);
+    padding: 9px 13px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 650;
+    min-width: 88px;
+}
+
+.expand-btn:hover {
+    background: #E3EDF8;
+}
+
+.chapter-area {
+    padding: 0 19px 17px;
+    animation: appear 0.2s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.chapter-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid #EDF1F6;
+    padding: 13px 0;
+    flex-wrap: wrap;
+}
+
+.chapter-name {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text);
+}
+
+.chapter-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-select {
+    border: 1px solid var(--silver);
+    background: #FAFCFF;
+    color: var(--ocean);
+    padding: 9px;
+    border-radius: 9px;
+    font-size: 12px;
+    cursor: pointer;
+    outline: none;
+}
+
+.delete-chapter {
+    border: none;
+    background: #F9EEF0;
+    color: #B45E72;
+    width: 31px;
+    height: 31px;
+    border-radius: 8px;
+    font-size: 17px;
+}
+
+.delete-chapter:hover {
+    background: #F5DDE3;
+}
+
+.add-chapter {
+    width: 100%;
+    border: 1px dashed #B8CDE2;
+    background: #F4F8FC;
+    color: var(--ocean);
+    padding: 11px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 9px;
+    transition: 0.2s;
+}
+
+.add-chapter:hover {
+    background: #EAF2FA;
+}
+
+.empty-message {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 13px 0;
+}
+
+.footer-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 30px 0 10px;
+}
+
+@media(max-width: 550px) {
+    body {
+        padding: 18px 13px;
+    }
+
+    .page-heading h1 {
+        font-size: 25px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    .subject-top {
+        padding: 15px;
+    }
+
+    .chapter-area {
+        padding: 0 15px 15px;
+    }
+
+    .chapter-row {
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div class="logo">Prep<span>IQ</span> ✦</div>
+        <a class="back-link" href="dashboard.html">← Dashboard</a>
+    </header>
+
+    <div class="page-heading">
+        <h1>My Syllabus</h1>
+        <p>Your goals, your pace. Keep moving forward.</p>
+    </div>
+
+    <!-- Progress -->
+    <div class="card">
+        <div class="progress-top">
+            <h3>Overall Progress</h3>
+            <span class="progress-percent" id="progressPercent">0%</span>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <p class="progress-caption" id="completedText">
+            0 of 0 chapters completed
+        </p>
+    </div>
+
+    <!-- Exam -->
+    <div class="card">
+        <h3 class="section-label">Your Target Exam</h3>
+
+        <select class="exam-select" id="examSelect">
+            <option value="">Select your exam</option>
+            <option value="UPSC">UPSC</option>
+            <option value="MPSC">MPSC</option>
+            <option value="SSC CGL">SSC CGL</option>
+            <option value="SSC CHSL">SSC CHSL</option>
+            <option value="Banking">Banking</option>
+            <option value="Railway">Railway</option>
+            <option value="NDA">NDA</option>
+            <option value="CDS">CDS</option>
+            <option value="JEE Mains">JEE Mains</option>
+            <option value="JEE Advanced">JEE Advanced</option>
+            <option value="NEET">NEET</option>
+            <option value="MHT CET">MHT CET</option>
+            <option value="CUET">CUET</option>
+            <option value="GATE">GATE</option>
+            <option value="CAT">CAT</option>
+        </select>
+    </div>
+
+    <!-- Subjects -->
+    <div class="subject-heading">
+        <h2>My Subjects</h2>
+        <button class="add-subject" onclick="addSubject()">
+            + Add Subject
+        </button>
+    </div>
+
+    <div id="subjectsContainer"></div>
+
+    <p class="footer-note">
+        ✦ Consistency is the key to success. Keep going!
+    </p>
+
+</div>
+
+<script>
+
+// LOGIN PROTECTION
+if (localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "auth.html";
+}
+
+const examSelect = document.getElementById("examSelect");
+const subjectsContainer = document.getElementById("subjectsContainer");
+
+const studentEmail =
+    localStorage.getItem("studentEmail") || "guest";
+
+// DEFAULT SUBJECTS
+const defaultSubjects = [
+    {
+        name: "History",
+        chapters: [
+            { name: "Ancient History", status: "Not Started" },
+            { name: "Medieval History", status: "Not Started" },
+            { name: "Modern History", status: "Not Started" }
+        ]
+    },
+    {
+        name: "Geography",
+        chapters: [
+            { name: "Physical Geography", status: "Not Started" },
+            { name: "Indian Geography", status: "Not Started" },
+            { name: "World Geography", status: "Not Started" }
+        ]
+    },
+    {
+        name: "Polity",
+        chapters: [
+            { name: "Constitution", status: "Not Started" },
+            { name: "Fundamental Rights", status: "Not Started" },
+            { name: "Parliament", status: "Not Started" }
+        ]
+    },
+    {
+        name: "Economics",
+        chapters: [
+            { name: "Basic Economics", status: "Not Started" },
+            { name: "Indian Economy", status: "Not Started" },
+            { name: "Budget", status: "Not Started" }
+        ]
+    }
+];
+
+let subjects = [];
+let currentExam = "";
+let expandedSubjects = {};
+
+// UNIQUE STORAGE KEY
+function getStorageKey() {
+    return "syllabus_" + studentEmail + "_" + currentExam;
+}
+
+// NORMALIZE OLD SAVED DATA
+function normalizeSubjects(data) {
+    return data.map(subject => ({
+        name: subject.name,
+        chapters: (subject.chapters || []).map(chapter => {
+            if (typeof chapter === "string") {
+                return {
+                    name: chapter,
+                    status: "Not Started"
+                };
+            }
+
+            return {
+                name: chapter.name,
+                status: ["Not Started", "In Progress", "Completed"]
+                    .includes(chapter.status)
+                    ? chapter.status
+                    : "Not Started"
+            };
+        })
+    }));
+}
+
+// LOAD SAVED SUBJECTS
+function loadSubjects() {
+    const saved = localStorage.getItem(getStorageKey());
+
+    if (saved) {
+        try {
+            return normalizeSubjects(JSON.parse(saved));
+        } catch (error) {
+            console.error("Error loading syllabus:", error);
+        }
+    }
+
+    return JSON.parse(JSON.stringify(defaultSubjects));
+}
+
+// SAVE SUBJECTS
+function saveSubjects() {
+    localStorage.setItem(
+        getStorageKey(),
+        JSON.stringify(subjects)
+    );
+}
+
+// UPDATE PROGRESS
+function updateProgress() {
+    let total = 0;
+    let completed = 0;
+
+    subjects.forEach(subject => {
+        subject.chapters.forEach(chapter => {
+            total++;
+
+            if (chapter.status === "Completed") {
+                completed++;
+            }
+        });
+    });
+
+    const percentage = total === 0
+        ? 0
+        : Math.round((completed / total) * 100);
+
+    document.getElementById("progressPercent").textContent =
+        percentage + "%";
+
+    document.getElementById("completedText").textContent =
+        completed + " of " + total + " chapters completed";
+
+    document.getElementById("progressFill").style.width =
+        percentage + "%";
+}
+
+// EXPAND / COLLAPSE
+function toggleSubject(index) {
+    expandedSubjects[index] = !expandedSubjects[index];
+    renderSubjects();
+}
+
+// RENDER SUBJECTS
+function renderSubjects() {
+    subjectsContainer.innerHTML = "";
+
+    subjects.forEach((subject, index) => {
+
+        const expanded = !!expandedSubjects[index];
+
+        const completed = subject.chapters.filter(
+            chapter => chapter.status === "Completed"
+        ).length;
+
+        const card = document.createElement("div");
+        card.className = "subject-card";
+
+        // SUBJECT HEADER
+        const top = document.createElement("div");
+        top.className = "subject-top";
+
+        const info = document.createElement("div");
+        info.className = "subject-info";
+
+        const heading = document.createElement("h3");
+        heading.textContent = subject.name;
+
+        const detail = document.createElement("p");
+        detail.textContent =
+            completed + " of " + subject.chapters.length +
+            " chapters completed";
+
+        info.appendChild(heading);
+        info.appendChild(detail);
+
+        const expandButton = document.createElement("button");
+        expandButton.className = "expand-btn";
+        expandButton.textContent = expanded ? "⌃ Hide" : "⌄ View";
+
+        expandButton.addEventListener("click", function() {
+            toggleSubject(index);
+        });
+
+        top.appendChild(info);
+        top.appendChild(expandButton);
+
+        card.appendChild(top);
+
+        // CHAPTERS APPEAR ONLY WHEN EXPANDED
+        if (expanded) {
+
+            const area = document.createElement("div");
+            area.className = "chapter-area";
+
+            if (subject.chapters.length === 0) {
+                const empty = document.createElement("p");
+                empty.className = "empty-message";
+                empty.textContent =
+                    "No chapters yet. Add your first chapter!";
+                area.appendChild(empty);
+            }
+
+            subject.chapters.forEach((chapter, chapterIndex) => {
+
+                const row = document.createElement("div");
+                row.className = "chapter-row";
+
+                const name = document.createElement("span");
+                name.className = "chapter-name";
+                name.textContent = chapter.name;
+
+                const actions = document.createElement("div");
+                actions.className = "chapter-actions";
+
+                // STATUS DROPDOWN
+                const select = document.createElement("select");
+                select.className = "status-select";
+
+                ["Not Started", "In Progress", "Completed"].forEach(status => {
+                    const option = document.createElement("option");
+                    option.value = status;
+                    option.textContent = status;
+                    select.appendChild(option);
+                });
+
+                select.value = chapter.status;
+
+                select.addEventListener("change", function() {
+                    subjects[index].chapters[chapterIndex].status =
+                        this.value;
+
+                    saveSubjects();
+                    renderSubjects();
+                });
+
+                // DELETE CHAPTER
+                const deleteButton = document.createElement("button");
+                deleteButton.className = "delete-chapter";
+                deleteButton.textContent = "×";
+                deleteButton.title = "Delete chapter";
+
+                deleteButton.addEventListener("click", function() {
+                    if (confirm("Do you want to delete this chapter?")) {
+                        subjects[index].chapters.splice(chapterIndex, 1);
+                        saveSubjects();
+                        renderSubjects();
+                    }
+                });
+
+                actions.appendChild(select);
+                actions.appendChild(deleteButton);
+
+                row.appendChild(name);
+                row.appendChild(actions);
+
+                area.appendChild(row);
+            });
+
+            // ADD CHAPTER BUTTON
+            const addButton = document.createElement("button");
+            addButton.className = "add-chapter";
+            addButton.textContent = "+ Add Chapter";
+
+            addButton.addEventListener("click", function() {
+                addChapter(index);
+            });
+
+            area.appendChild(addButton);
+            card.appendChild(area);
+        }
+
+        subjectsContainer.appendChild(card);
+    });
+
+    updateProgress();
+}
+
+// ADD SUBJECT
+function addSubject() {
+    const name = prompt("Enter your subject name:");
+
+    if (!name || !name.trim()) {
+        return;
+    }
+
+    const cleanName = name.trim();
+
+    const exists = subjects.some(subject =>
+        subject.name.toLowerCase() === cleanName.toLowerCase()
+    );
+
+    if (exists) {
+        alert("This subject already exists!");
+        return;
+    }
+
+    subjects.push({
+        name: cleanName,
+        chapters: []
+    });
+
+    expandedSubjects[subjects.length - 1] = true;
+
+    saveSubjects();
+    renderSubjects();
+}
+
+// ADD CHAPTER TO EXISTING SUBJECT
+function addChapter(subjectIndex) {
+    const name = prompt(
+        "Enter chapter name for " + subjects[subjectIndex].name
+    );
+
+    if (!name || !name.trim()) {
+        return;
+    }
+
+    const cleanName = name.trim();
+
+    const exists = subjects[subjectIndex].chapters.some(chapter =>
+        chapter.name.toLowerCase() === cleanName.toLowerCase()
+    );
+
+    if (exists) {
+        alert("This chapter already exists!");
+        return;
+    }
+
+    subjects[subjectIndex].chapters.push({
+        name: cleanName,
+        status: "Not Started"
+    });
+
+    saveSubjects();
+    renderSubjects();
+}
+
+// CHANGE EXAM
+function changeExam(exam) {
+    currentExam = exam;
+    expandedSubjects = {};
+
+    if (!exam) {
+        subjects = [];
+
+        subjectsContainer.innerHTML =
+            '<p class="empty-message">Please select your exam first.</p>';
+
+        updateProgress();
+        return;
+    }
+
+    subjects = loadSubjects();
+
+    // Save normalized data
+    saveSubjects();
+
+    renderSubjects();
+}
+
+// EXAM SELECTION
+// EXAM NAME MATCHING
+const dashboardToSyllabus = {
+    "UPSC CSE": "UPSC",
+    "Banking Exams": "Banking",
+    "Railway Exams": "Railway"
+};
+
+const syllabusToDashboard = {
+    "UPSC": "UPSC CSE",
+    "Banking": "Banking Exams",
+    "Railway": "Railway Exams"
+};
+
+// RESTORE PREVIOUS EXAM
+const savedExam =
+    localStorage.getItem("selectedExam_" + studentEmail) ||
+    localStorage.getItem("selectedExam");
+
+if (savedExam) {
+    const matchingExam =
+        dashboardToSyllabus[savedExam] || savedExam;
+
+    examSelect.value = matchingExam;
+}
+
+// SAVE EXAM SELECTION
+examSelect.addEventListener("change", function() {
+
+    const selected = this.value;
+
+    const dashboardExam =
+        syllabusToDashboard[selected] || selected;
+
+    localStorage.setItem("selectedExam", dashboardExam);
+
+    localStorage.setItem(
+        "selectedExam_" + studentEmail,
+        dashboardExam
+    );
+
+    changeExam(selected);
+});
+
+// LOAD SUBJECTS
+changeExam(examSelect.value);
+
+// 
+
+</script>
+
+</body>
+</html>

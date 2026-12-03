@@ -1,0 +1,585 @@
+
+/* =====================================
+   PREPIQ - COMPLETE WEBSITE DESIGN
+   Baby Blue + Lavender Theme
+===================================== */
+
+/* 1. BASIC RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #F8FAFF;
+    color: #263653;
+    overflow-x: hidden;
+}
+
+/* 2. NAVIGATION BAR */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 8%;
+    background: white;
+    box-shadow: 0 2px 12px rgba(38, 54, 83, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: #397EDB;
+    text-decoration: none;
+}
+
+.logo span {
+    margin-left: 5px;
+}
+
+.navbar nav {
+    display: flex;
+    gap: 40px;
+}
+
+.navbar nav a {
+    color: #526078;
+    text-decoration: none;
+    font-size: 17px;
+    transition: color 0.3s;
+}
+
+.navbar nav a:hover {
+    color: #397EDB;
+}
+
+.nav-button {
+    background: #397EDB;
+    color: white;
+    border: none;
+    padding: 15px 28px;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.nav-button:hover,
+.primary-button:hover {
+    background: #2868C4;
+    transform: translateY(-3px);
+}
+
+/* 3. HERO SECTION */
+.hero {
+    min-height: 570px;
+    padding: 75px 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 50px;
+    background: linear-gradient(
+        115deg,
+        #DCEBFF,
+        #EAE3FF
+    );
+}
+
+.hero-content {
+    flex: 1;
+    max-width: 700px;
+}
+
+.tag {
+    color: #397EDB;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    display: inline-block;
+    margin-bottom: 25px;
+}
+
+.hero-content h1 {
+    font-size: clamp(38px, 5vw, 68px);
+    line-height: 1.25;
+    color: #263653;
+    margin-bottom: 30px;
+}
+
+.hero-content p {
+    color: #58677E;
+    font-size: 20px;
+    line-height: 1.8;
+    margin-bottom: 35px;
+}
+
+
+.primary-button {
+    background: #397EDB;
+    color: white;
+    border: none;
+    padding: 20px 32px;
+    border-radius: 15px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-block;
+    transition: 0.3s;
+}
+
+
+.hero-note {
+    margin-top: 28px;
+    color: #64748B;
+    font-size: 16px;
+}
+
+/* 4. PIXIE HERO CARD */
+.hero-art {
+    flex: 0 0 350px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.study-card {
+    width: 100%;
+    min-height: 390px;
+    background: white;
+    border-radius: 30px;
+    padding: 30px 22px;
+    text-align: center;
+    box-shadow: 0 20px 55px rgba(64, 75, 120, 0.12);
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 5. PIXIE ROBOT CONTAINER */
+.pixie-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 15px;
+}
+
+/* Soft light behind Pixie */
+.pixie-container::before {
+    content: "";
+    position: absolute;
+    width: 155px;
+    height: 155px;
+    background: #C9E5FF;
+    border-radius: 50%;
+    filter: blur(35px);
+    opacity: 0.65;
+    z-index: 0;
+    animation: pixieGlow 2.5s ease-in-out infinite;
+}
+
+/* PIXIE AVATAR */
+.pixie-avatar {
+    width: 175px;
+    height: 175px;
+    object-fit: contain;
+    display: block;
+    position: relative;
+    z-index: 2;
+    transform-origin: center bottom;
+
+    /* First greeting, then continuous idle movement */
+    animation:
+        pixieGreeting 1.8s ease-in-out 1,
+        pixieIdle 3s ease-in-out 1.8s infinite;
+}
+
+/* 6. PIXIE ROBOT GREETING ANIMATION */
+@keyframes pixieGreeting {
+    0% {
+        opacity: 0;
+        transform: scale(0.5) translateY(30px) rotate(0deg);
+    }
+
+    25% {
+        opacity: 1;
+        transform: scale(1.12) translateY(-12px) rotate(8deg);
+    }
+
+    45% {
+        transform: scale(1) translateY(0) rotate(-10deg);
+    }
+
+    60% {
+        transform: translateY(-5px) rotate(8deg);
+    }
+
+    75% {
+        transform: translateY(0) rotate(-5deg);
+    }
+
+    90% {
+        transform: translateY(-3px) rotate(3deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0) rotate(0deg);
+    }
+}
+
+/* Pixie's gentle robot idle movement */
+@keyframes pixieIdle {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    25% {
+        transform: translateY(-6px) rotate(3deg);
+    }
+
+    50% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    75% {
+        transform: translateY(-4px) rotate(-3deg);
+    }
+}
+
+/* Pixie's background glow */
+@keyframes pixieGlow {
+    0%, 100% {
+        opacity: 0.35;
+        transform: scale(0.9);
+    }
+
+    50% {
+        opacity: 0.75;
+        transform: scale(1.15);
+    }
+}
+
+/* 7. PIXIE SPEECH BUBBLE */
+.pixie-speech {
+    background: #EAE3FF;
+    color: #263653;
+    padding: 12px 18px;
+    border-radius: 18px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: bold;
+    position: relative;
+    z-index: 3;
+    margin-top: 5px;
+
+    animation: pixieSpeech 0.8s ease-out 1s both;
+}
+
+.pixie-speech span {
+    display: block;
+    font-size: 12px;
+    font-weight: normal;
+    margin-top: 5px;
+    color: #64748B;
+}
+
+@keyframes pixieSpeech {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* 8. PIXIE CARD TEXT */
+.study-card h2 {
+    font-size: 27px;
+    margin-top: 8px;
+    margin-bottom: 15px;
+    color: #263653;
+}
+
+.study-card p {
+    font-size: 17px;
+    color: #64748B;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.small-pill {
+    background: #EAE3FF;
+    color: #7565A5;
+    padding: 13px 25px;
+    border-radius: 30px;
+    font-size: 15px;
+    width: 100%;
+}
+
+/* 9. FLOATING DECORATIONS */
+.floating-star {
+    position: absolute;
+    top: 40px;
+    right: -5px;
+    color: #397EDB;
+    font-size: 45px;
+    animation: starTwinkle 2s ease-in-out infinite;
+    z-index: 3;
+}
+
+.floating-heart {
+    position: absolute;
+    bottom: 35px;
+    left: -5px;
+    color: #B58BCF;
+    font-size: 40px;
+    animation: heartBeat 2s ease-in-out infinite;
+    z-index: 3;
+}
+
+@keyframes starTwinkle {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+
+    50% {
+        transform: scale(1.3);
+        opacity: 1;
+    }
+}
+
+@keyframes heartBeat {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.2);
+    }
+}
+
+/* 10. FEATURES SECTION */
+.features {
+    padding: 90px 8%;
+    background: #F8FAFF;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 55px;
+}
+
+.section-heading h2 {
+    font-size: 38px;
+    color: #263653;
+    margin-bottom: 15px;
+}
+
+.section-heading p {
+    font-size: 18px;
+    color: #64748B;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.feature-card {
+    background: white;
+    padding: 35px 25px;
+    border-radius: 22px;
+    box-shadow: 0 8px 25px rgba(38, 54, 83, 0.05);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(57, 126, 219, 0.12);
+}
+
+.feature-card span {
+    font-size: 38px;
+    display: block;
+    margin-bottom: 20px;
+}
+
+.feature-card h3 {
+    color: #263653;
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.feature-card p {
+    color: #64748B;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* 11. ABOUT SECTION */
+.about {
+    padding: 75px 20px;
+    text-align: center;
+    background: linear-gradient(
+        120deg,
+        #EAE3FF,
+        #DCEBFF
+    );
+}
+
+.about h2 {
+    font-size: 35px;
+    color: #263653;
+    margin-bottom: 15px;
+}
+
+.about p {
+    color: #64748B;
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+
+/* 12. FOOTER */
+footer {
+    padding: 25px;
+    background: white;
+    color: #64748B;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* 13. TABLET RESPONSIVENESS */
+@media (max-width: 900px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 60px 6%;
+    }
+
+    .hero-content {
+        max-width: 100%;
+    }
+
+    .hero-art {
+        flex-basis: auto;
+        width: 100%;
+        max-width: 380px;
+    }
+
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* 14. MOBILE RESPONSIVENESS */
+@media (max-width: 600px) {
+    .navbar {
+        padding: 15px 5%;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .logo {
+        font-size: 23px;
+    }
+
+    .navbar nav {
+        gap: 15px;
+    }
+
+    .navbar nav a {
+        font-size: 14px;
+    }
+
+    .nav-button {
+        padding: 11px 16px;
+        font-size: 13px;
+    }
+
+    .hero {
+        padding: 50px 6%;
+        gap: 35px;
+    }
+
+    .hero-content h1 {
+        font-size: 38px;
+    }
+
+    .hero-content p {
+        font-size: 16px;
+    }
+
+    .primary-button {
+        padding: 16px 23px;
+        font-size: 16px;
+    }
+
+    .hero-art {
+        padding: 10px;
+    }
+
+    .study-card {
+        min-height: 350px;
+        padding: 25px 18px;
+    }
+
+    .pixie-avatar {
+        width: 145px;
+        height: 145px;
+    }
+
+    .study-card h2 {
+        font-size: 23px;
+    }
+
+    .features {
+        padding: 60px 6%;
+    }
+
+    .section-heading h2 {
+        font-size: 28px;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .about h2 {
+        font-size: 27px;
+    }
+}
+
+/* 15. ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

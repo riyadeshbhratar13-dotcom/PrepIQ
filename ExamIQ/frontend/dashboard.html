@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrepIQ | Dashboard</title>
+
+<style>
+:root {
+    --navy: #142B4A;
+    --ocean: #315C85;
+    --blue: #5B8CC0;
+    --powder: #A9C7E8;
+    --icy: #EAF2FA;
+    --lavender: #EAE3FF;
+    --lavender-text: #5E4B9E;
+    --silver: #DCE5EF;
+    --white: #FFFFFF;
+    --muted: #6F8299;
+    --green: #DDF1E7;
+    --green-text: #276749;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(160deg, #EAF2FA 0%, #F2EEFF 100%);
+    color: var(--navy);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Sticky Top Navbar */
+header.navbar {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    padding: 14px 4%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    box-shadow: 0 3px 16px rgba(20, 43, 74, 0.06);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ocean);
+    text-decoration: none;
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #3B5473;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 13px;
+    border-radius: 10px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.nav-links a:hover {
+    background: var(--icy);
+    color: var(--navy);
+}
+
+.nav-links a.active {
+    background: var(--ocean);
+    color: var(--white);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.profile-pill {
+    background: var(--icy);
+    color: var(--navy);
+    padding: 8px 14px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--silver);
+    white-space: nowrap;
+}
+
+.logout-btn {
+    background: var(--navy);
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.logout-btn:hover {
+    background: var(--ocean);
+}
+
+/* Dashboard Two-Column Grid */
+.dashboard-layout {
+    max-width: 1320px;
+    margin: 28px auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+/* Left Sidebar */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 86px;
+}
+
+.side-card {
+    background: var(--white);
+    border: 1px solid var(--silver);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 6px 20px rgba(20, 43, 74, 0.04);
+}
+
+.user-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.avatar-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--ocean), #6B5CE7);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.user-summary h3 {
+    font-size: 16px;
+    color: var(--navy);
+    margin-bottom: 2px;
+}
+
+.user-summary p {
+    font-size: 12px;
+    color: var(--muted);
+    word-break: break-word;
+}
+
+.target-badge {
+    display: inline-block;
+    background: var(--lavender);
+    color: var(--lavender-text);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.progress-card h4 {
+    font-size: 14px;
+    color: var(--navy);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.progress-bar {
+    height: 10px;
+    width: 100%;
+    background: #E8EFF7;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #719AC2, #315C85);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.progress-caption {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.pixie-side {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F4F0FF 100%);
+}
+
+.pixie-side img {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.pixie-side h4 {
+    font-size: 15px;
+    color: var(--navy);
+    margin-bottom: 4px;
+}
+
+.pixie-side p {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.45;
+}
+
+/* Main Content */
+.main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+.welcome-banner {
+    background: linear-gradient(125deg, #1E3E63 0%, #315C85 60%, #4A6FA5 100%);
+    color: white;
+    padding: 30px 32px;
+    border-radius: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    box-shadow: 0 12px 30px rgba(20, 43, 74, 0.14);
+}
+
+.welcome-banner h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.welcome-banner p {
+    color: #DCE8F5;
+    font-size: 15px;
+}
+
+.banner-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-hero {
+    background: white;
+    color: var(--navy);
+    border: none;
+    padding: 11px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.15s;
+}
+
+.btn-hero:hover {
+    transform: translateY(-2px);
+}
+
+.btn-hero-outline {
+    background: rgba(255, 255, 255, 0.16);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 11px 18px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+/* Quick Stats */
+.quick-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.stat-card {
+    background: var(--white);
+    border: 1px solid var(--silver);
+    border-top: 4px solid var(--ocean);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 4px 16px rgba(20, 43, 74, 0.04);
+}
+
+.stat-card:nth-child(2) { border-top-color: #6B5CE7; }
+.stat-card:nth-child(3) { border-top-color: #2E9B72; }
+.stat-card:nth-child(4) { border-top-color: #E09F3E; }
+
+.stat-card h4 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+.stat-card span {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+/* Exam Selector Card */
+.exam-box {
+    background: var(--white);
+    border: 1px solid var(--silver);
+    padding: 22px;
+    border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(20, 43, 74, 0.04);
+}
+
+.exam-box-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.exam-box label {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--navy);
+}
+
+.exam-box select {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--silver);
+    border-radius: 11px;
+    background: #F8FBFE;
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+}
+
+.exam-box select:focus {
+    border-color: var(--ocean);
+}
+
+/* Study Space Grid */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.section-header h2 {
+    font-size: 20px;
+    color: var(--navy);
+}
+
+.quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.quick-card {
+    background: var(--white);
+    border: 1px solid var(--silver);
+    padding: 22px;
+    border-radius: 18px;
+    min-height: 168px;
+    box-shadow: 0 5px 18px rgba(20, 43, 74, 0.04);
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none;
+    color: inherit;
+}
+
+.quick-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px rgba(49, 92, 133, 0.12);
+    border-color: var(--powder);
+}
+
+.card-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: var(--icy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    margin-bottom: 14px;
+}
+
+.quick-card:nth-child(even) .card-icon {
+    background: var(--lavender);
+}
+
+.quick-card h3 {
+    font-size: 17px;
+    color: var(--navy);
+    margin-bottom: 6px;
+}
+
+.quick-card p {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.card-cta {
+    margin-top: 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ocean);
+}
+
+/* Recent Activity */
+.activity-card {
+    background: var(--white);
+    border: 1px solid var(--silver);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 5px 18px rgba(20, 43, 74, 0.04);
+}
+
+.activity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.activity-header a {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ocean);
+    text-decoration: none;
+}
+
+.activity-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 1px solid #EDF2F7;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.activity-row:first-child {
+    border-top: none;
+}
+
+.score-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: var(--green);
+    color: var(--green-text);
+}
+
+.score-badge.low {
+    background: #FDECEF;
+    color: #A63446;
+}
+
+footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@media (max-width: 1024px) {
+    .dashboard-layout {
+        grid-template-columns: 1fr;
+    }
+    .sidebar {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+    .quick-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 720px) {
+    .quick-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .quick-grid, .quick-stats {
+        grid-template-columns: 1fr;
+    }
+    .dashboard-layout {
+        padding: 0 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="dashboard.html" class="logo">PrepIQ 🩵</a>
+
+    <nav class="nav-links">
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="syllabus.html">Syllabus</a>
+        <a href="pyq.html">PYQ Centre</a>
+        <a href="mock-test.html">Mock Tests</a>
+        <a href="test-result.html">Results</a>
+        <a href="study-planner.html">Study Planner</a>
+        <a href="profile.html">Profile</a>
+    </nav>
+
+    <div class="header-right">
+        <a href="profile.html" class="profile-pill" id="studentProfile">👤 Student</a>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<div class="dashboard-layout">
+    <!-- Left Sidebar (Old Dashboard Progress + Profile + Pixie) -->
+    <aside class="sidebar">
+        <div class="side-card">
+            <div class="user-summary">
+                <div class="avatar-circle" id="avatarInitial">S</div>
+                <div>
+                    <h3 id="sidebarName">Student</h3>
+                    <p id="sidebarEmail">student@examiq.com</p>
+                </div>
+            </div>
+            <span class="target-badge" id="sidebarExamBadge">Target: JEE Mains</span>
+            <div style="margin-top:12px;">
+                <a href="profile.html" style="font-size:13px; font-weight:700; color:#315C85; text-decoration:none;">Manage Profile →</a>
+            </div>
+        </div>
+
+        <div class="side-card progress-card">
+            <h4>
+                <span>Overall Progress</span>
+                <span id="progressPercentLabel" style="color:#315C85;">0%</span>
+            </h4>
+            <div class="progress-bar">
+                <div class="progress-fill" id="overallProgress"></div>
+            </div>
+            <p class="progress-caption" id="progressText">0% Complete across syllabus chapters</p>
+        </div>
+
+        <div class="side-card pixie-side">
+            <img src="images/pixie.webp" alt="Pixie assistant">
+            <div>
+                <h4>Meet Pixie! ✨</h4>
+                <p id="pixieTip">Select your target exam and try a 20-question AI mock test today!</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="main-content">
+        <section class="welcome-banner">
+            <div>
+                <h1 id="welcomeMessage">Welcome back! 👋</h1>
+                <p>Your preparation journey starts here. Track chapters, practice PYQs, and master weak topics.</p>
+            </div>
+            <div class="banner-actions">
+                <a href="mock-test.html" class="btn-hero">Start Mock Test →</a>
+                <a href="syllabus.html" class="btn-hero-outline">Syllabus Tracker</a>
+            </div>
+        </section>
+
+        <section class="quick-stats">
+            <div class="stat-card">
+                <h4>Exams Taken</h4>
+                <span id="examsTaken">0</span>
+            </div>
+            <div class="stat-card">
+                <h4>Average Score</h4>
+                <span id="avgScore">0%</span>
+            </div>
+            <div class="stat-card">
+                <h4>Chapters Done</h4>
+                <span id="chaptersCompleted">0</span>
+            </div>
+            <div class="stat-card">
+                <h4>Syllabus Progress</h4>
+                <span id="syllabusPercentStat">0%</span>
+            </div>
+        </section>
+
+        <section class="exam-box">
+            <div class="exam-box-top">
+                <label for="examSelect">🎯 Select your target examination</label>
+                <span style="font-size:12.5px; color:#6F8299;">Syncs with Syllabus, PYQs, Mock Tests &amp; Planner</span>
+            </div>
+            <select id="examSelect">
+                <option value="">Choose your exam</option>
+                <optgroup label="Government Exams">
+                    <option>UPSC CSE</option>
+                    <option>MPSC</option>
+                    <option>SSC CGL</option>
+                    <option>SSC CHSL</option>
+                    <option>Banking Exams</option>
+                    <option>Railway Exams</option>
+                    <option>NDA</option>
+                    <option>CDS</option>
+                </optgroup>
+                <optgroup label="Entrance Exams">
+                    <option>JEE Mains</option>
+                    <option>JEE Advanced</option>
+                    <option>NEET</option>
+                    <option>MHT CET</option>
+                    <option>CUET</option>
+                    <option>GATE</option>
+                    <option>CAT</option>
+                </optgroup>
+            </select>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <h2>Your Study Space 📚</h2>
+            </div>
+            <div class="quick-grid">
+                <a href="syllabus.html" class="quick-card">
+                    <div>
+                        <div class="card-icon">📚</div>
+                        <h3>Syllabus Tracker</h3>
+                        <p>Manage subjects, chapters, and completion progress.</p>
+                    </div>
+                    <span class="card-cta">Open Tracker →</span>
+                </a>
+
+                <a href="pyq.html" class="quick-card">
+                    <div>
+                        <div class="card-icon">📄</div>
+                        <h3>PYQ Analysis</h3>
+                        <p>Explore previous-year questions and topic trends.</p>
+                    </div>
+                    <span class="card-cta">Explore PYQs →</span>
+                </a>
+
+                <a href="mock-test.html" class="quick-card">
+                    <div>
+                        <div class="card-icon">📝</div>
+                        <h3>AI Mock Tests</h3>
+                        <p>Attempt 20-question mixed-difficulty mock tests.</p>
+                    </div>
+                    <span class="card-cta">Take Test →</span>
+                </a>
+
+                <a href="answer-evaluation.html" class="quick-card">
+                    <div>
+                        <div class="card-icon">✍️</div>
+                        <h3>Answer Evaluation</h3>
+                        <p>Check written answers with AI similarity &amp; topic scoring.</p>
+                    </div>
+                    <span class="card-cta">Evaluate Answer →</span>
+                </a>
+
+                <a href="current-affairs.html" class="quick-card">
+                    <div>
+                        <div class="card-icon">📰</div>
+                        <h3>Current Affairs</h3>
+                        <p>Review important daily exam updates and quick quizzes.</p>
+                    </div>
+                    <span class="card-cta">Read Updates →</span>
+                </a>
+
+                <a href="study-planner.html" class="quick-card">
+                    <div>
+                        <div class="card-icon">📅</div>
+                        <h3>Study Planner</h3>
+                        <p>Follow an AI 5-day schedule targeting weak areas.</p>
+                    </div>
+                    <span class="card-cta">View Plan →</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="activity-card">
+            <div class="activity-header">
+                <h2>Recent Activity &amp; Mock Test History</h2>
+                <a href="test-result.html">View All Results →</a>
+            </div>
+            <div id="activityList">
+                <p style="color:#6F8299; font-size:14px;">No recent activity yet. Take an AI Mock Test to see your scores and weak topics here!</p>
+            </div>
+        </section>
+    </main>
+</div>
+
+<footer>
+    © 2026 PrepIQ · Powered by ExamIQ Java &amp; Python AI Backend 🩵
+</footer>
+
+<script>
+if (localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "auth.html";
+}
+
+const studentName = localStorage.getItem("studentName") || "Student";
+const studentEmail = localStorage.getItem("studentEmail") || "guest";
+
+document.getElementById("welcomeMessage").textContent = "Welcome, " + studentName + "! 👋";
+document.getElementById("studentProfile").textContent = "👤 " + studentName;
+document.getElementById("sidebarName").textContent = studentName;
+document.getElementById("sidebarEmail").textContent = studentEmail;
+document.getElementById("avatarInitial").textContent = studentName.trim().charAt(0).toUpperCase() || "S";
+
+const examSelect = document.getElementById("examSelect");
+const examStorageKey = "selectedExam_" + studentEmail;
+
+function mapExamToId(examName) {
+    const name = (examName || "").toLowerCase();
+    if (name.includes("jee")) return 1;
+    if (name.includes("neet")) return 2;
+    if (name.includes("ssc") || name.includes("banking") || name.includes("railway")) return 3;
+    return 4;
+}
+
+function updateSelectedExamUI(examName) {
+    const label = examName || "Not Selected";
+    document.getElementById("sidebarExamBadge").textContent = "Target: " + label;
+    document.getElementById("pixieTip").textContent = examName
+        ? `Focusing on ${examName}! Complete chapters in Syllabus Tracker and test yourself with AI Mock Tests.`
+        : "Choose your target exam to unlock personalized mock tests and study plans!";
+    localStorage.setItem("examiq_selected_exam", JSON.stringify({
+        id: mapExamToId(examName),
+        name: examName || "JEE Mains"
+    }));
+}
+
+const savedExam = localStorage.getItem(examStorageKey) || localStorage.getItem("selectedExam") || "JEE Mains";
+if (savedExam) {
+    examSelect.value = savedExam;
+    localStorage.setItem(examStorageKey, savedExam);
+    updateSelectedExamUI(savedExam);
+}
+
+examSelect.addEventListener("change", function () {
+    localStorage.setItem(examStorageKey, this.value);
+    localStorage.setItem("selectedExam", this.value);
+    updateSelectedExamUI(this.value);
+});
+
+function computeLocalProgress() {
+    const results = JSON.parse(localStorage.getItem("examiq_results") || "[]");
+    const examsTaken = results.length;
+    const avgScore = examsTaken > 0
+        ? Math.round(results.reduce((sum, r) => sum + (Number(r.score) || 0), 0) / examsTaken)
+        : 0;
+
+    let completedChapters = 0;
+    let totalChapters = 0;
+    const prefix = "syllabus_" + studentEmail + "_";
+    for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(prefix)) {
+            try {
+                const subjects = JSON.parse(localStorage.getItem(k) || "[]");
+                subjects.forEach(sub => {
+                    (sub.chapters || []).forEach(ch => {
+                        totalChapters++;
+                        if (ch.status === "Completed") completedChapters++;
+                    });
+                });
+            } catch (_) {}
+        }
+    }
+
+    const progress = totalChapters > 0
+        ? Math.round((completedChapters / totalChapters) * 100)
+        : Math.min(100, Math.round((completedChapters / 12) * 100));
+
+    return { examsTaken, avgScore, chaptersCompleted: completedChapters, progress, results };
+}
+
+function renderRecentActivity(remoteActivity, localResults) {
+    const container = document.getElementById("activityList");
+    const items = (localResults && localResults.length > 0)
+        ? localResults.slice().reverse().slice(0, 5).map(r => ({
+            title: `${r.exam} Mock Test`,
+            detail: `${r.correct ?? 0} correct · ${r.wrong ?? 0} wrong · ${r.unattempted ?? 0} skipped`,
+            score: r.score,
+            date: r.date
+        }))
+        : (remoteActivity || []).slice(0, 5).map(t => ({
+            title: `Exam #${t.examId} Mock Test`,
+            detail: `${t.correctAnswers ?? 0} correct · ${t.wrongAnswers ?? 0} wrong`,
+            score: t.score,
+            date: t.takenAt
+        }));
+
+    if (!items.length) {
+        container.innerHTML = '<p style="color:#6F8299; font-size:14px;">No recent activity yet. Take an AI Mock Test to see your scores and weak topics here!</p>';
+        return;
+    }
+
+    container.innerHTML = "";
+    items.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "activity-row";
+
+        const left = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = item.title;
+        const sub = document.createElement("div");
+        sub.style.fontSize = "12.5px";
+        sub.style.color = "#6F8299";
+        sub.textContent = `${item.detail} · ${item.date ? new Date(item.date).toLocaleDateString() : "Recent"}`;
+        left.appendChild(strong);
+        left.appendChild(sub);
+
+        const badge = document.createElement("span");
+        badge.className = "score-badge" + (Number(item.score) < 60 ? " low" : "");
+        badge.textContent = `${item.score}%`;
+
+        row.appendChild(left);
+        row.appendChild(badge);
+        container.appendChild(row);
+    });
+}
+
+async function loadDashboard() {
+    const local = computeLocalProgress();
+    let stats = { ...local, recentActivity: [] };
+    const user = JSON.parse(localStorage.getItem("examiq_user") || "null");
+
+    try {
+        const query = user && user.id ? `?userId=${encodeURIComponent(user.id)}` : "";
+        const res = await fetch("http://localhost:8080/api/dashboard/stats" + query);
+        if (res.ok) {
+            const data = await res.json();
+            stats = {
+                examsTaken: Math.max(data.examsTaken || 0, local.examsTaken),
+                avgScore: local.examsTaken > 0 ? local.avgScore : (data.avgScore || 0),
+                chaptersCompleted: Math.max(data.chaptersCompleted || 0, local.chaptersCompleted),
+                progress: local.progress > 0 ? local.progress : (data.progress || 0),
+                recentActivity: data.recentActivity || []
+            };
+        }
+    } catch (_) {}
+
+    document.getElementById("examsTaken").textContent = stats.examsTaken;
+    document.getElementById("avgScore").textContent = stats.avgScore + "%";
+    document.getElementById("chaptersCompleted").textContent = stats.chaptersCompleted;
+    document.getElementById("syllabusPercentStat").textContent = stats.progress + "%";
+    document.getElementById("overallProgress").style.width = stats.progress + "%";
+    document.getElementById("progressPercentLabel").textContent = stats.progress + "%";
+    document.getElementById("progressText").textContent = stats.progress + "% Complete across syllabus chapters";
+
+    renderRecentActivity(stats.recentActivity, local.results);
+}
+
+loadDashboard();
+
+function logout() {
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("studentEmail");
+    localStorage.removeItem("studentName");
+    localStorage.removeItem("studentId");
+    localStorage.removeItem("examiq_user");
+    localStorage.removeItem("examiq_token");
+    window.location.href = "auth.html";
+}
+</script>
+</body>
+</html>
