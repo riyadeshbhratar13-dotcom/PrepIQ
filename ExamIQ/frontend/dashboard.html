@@ -1,982 +1,1702 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PrepIQ | Dashboard</title>
+<title>PixieIQ | Mobile Dashboard</title>
 
 <style>
 :root {
-    --navy: #142B4A;
-    --ocean: #315C85;
-    --blue: #5B8CC0;
-    --powder: #A9C7E8;
-    --icy: #EAF2FA;
-    --lavender: #EAE3FF;
-    --lavender-text: #5E4B9E;
-    --silver: #DCE5EF;
-    --white: #FFFFFF;
-    --muted: #6F8299;
-    --green: #DDF1E7;
-    --green-text: #276749;
+    --navy:#142B4A;
+    --ocean:#315C85;
+    --blue:#5B8CC0;
+    --powder:#A9C7E8;
+    --icy:#EAF2FA;
+    --silver:#DCE5EF;
+    --white:#FFFFFF;
+    --muted:#6F8299;
+    --green:#DDF1E7;
+    --green-text:#276749;
+    --page:#F1F4F8;
 }
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: "Segoe UI", Arial, sans-serif;
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:"Segoe UI",Arial,sans-serif;
 }
+
+html { scroll-behavior:smooth; }
 
 body {
-    background: #F1F4F8;
-    color: var(--navy);
-    min-height: 100vh;
-    overflow-x: hidden;
+    background:var(--silver);
+    color:var(--navy);
+    min-height:0;
+    overflow-x:hidden;
 }
 
-/* Sticky Top Navbar */
-header.navbar {
-    background: #F8FAFC;
-    backdrop-filter: blur(8px);
-    padding: 14px 4%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    box-shadow: 0 3px 15px rgba(20, 43, 74, 0.08);
-    position: sticky;
-    top: 0;
-    z-index: 100;
+.app-shell {
+    width:430px;
+    max-width:100%;
+    min-height:0;
+    margin:20px auto;
+    background:var(--page);
+    border:1px solid #C7D5E4;
+    border-radius:27px;
+    box-shadow:0 15px 55px rgba(20,43,74,.17);
+    position:relative;
+    overflow:hidden;
+    padding-bottom:90px;
+}
+
+.navbar {
+    background:rgba(248,250,252,.97);
+    padding:16px 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    border-bottom:1px solid var(--silver);
+    position:sticky;
+    top:0;
+    z-index:100;
+    backdrop-filter:blur(10px);
 }
 
 .logo {
-    font-size: 24px;
-    font-weight: 800;
-    color: var(--navy);
-    text-decoration: none;
-    letter-spacing: -0.5px;
-    white-space: nowrap;
-}
-
-.side-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.side-nav-title {
-    font-size: 11.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-    color: var(--muted);
-    padding: 0 8px 6px;
-}
-
-.side-nav a {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    color: #3B5473;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 10px 13px;
-    border-radius: 11px;
-    transition: background 0.2s, color 0.2s, transform 0.15s;
-}
-
-.side-nav a:hover {
-    background: var(--icy);
-    color: var(--navy);
-    transform: translateX(3px);
-}
-
-.side-nav a.active {
-    background: linear-gradient(120deg, var(--ocean), var(--navy));
-    color: var(--white);
+    font-size:23px;
+    font-weight:800;
+    color:var(--navy);
+    text-decoration:none;
+    letter-spacing:-.6px;
 }
 
 .header-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.streak-counter {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    padding:7px 10px;
+    border:1px solid #F2D6B6;
+    border-radius:20px;
+    background:#FFF5E9;
+    color:#A95A17;
+    font-size:13px;
+    font-weight:800;
+    cursor:pointer;
+    transition:transform .2s,background .2s;
+    white-space:nowrap;
+}
+
+.streak-counter:active {
+    transform:scale(.92);
+}
+
+.streak-counter .flame {
+    font-size:17px;
+    animation:flamePulse 1.5s ease-in-out infinite;
+}
+
+@keyframes flamePulse {
+    0%,100% { transform:scale(1); }
+    50% { transform:scale(1.15); }
 }
 
 .profile-pill {
-    background: var(--icy);
-    color: var(--navy);
-    padding: 8px 14px;
-    border-radius: 25px;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    border: 1px solid var(--silver);
-    white-space: nowrap;
+    background:var(--icy);
+    color:var(--navy);
+    padding:8px 11px;
+    border-radius:22px;
+    font-size:11px;
+    font-weight:700;
+    text-decoration:none;
+    border:1px solid var(--silver);
+    max-width:95px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
 }
 
 .logout-btn {
-    background: var(--navy);
-    color: white;
-    border: none;
-    padding: 9px 16px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s;
-    white-space: nowrap;
+    background:var(--navy);
+    color:white;
+    border:none;
+    padding:9px 11px;
+    border-radius:10px;
+    font-size:11px;
+    font-weight:600;
+    cursor:pointer;
 }
 
-.logout-btn:hover {
-    background: var(--ocean);
-}
-
-/* Dashboard Two-Column Grid */
 .dashboard-layout {
-    max-width: 1320px;
-    margin: 28px auto;
-    padding: 0 24px;
-    display: grid;
-    grid-template-columns: 300px 1fr;
-    gap: 24px;
-    align-items: start;
+    display:block;
+    margin:0;
+    padding:17px 15px 15px;
 }
 
-/* Left Sidebar */
-.sidebar {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
+.sidebar { display:none!important; }
 
-.side-card {
-    background: var(--white);
-    border: 1px solid var(--silver);
-    border-radius: 20px;
-    padding: 20px;
-    box-shadow: 0 6px 20px rgba(20, 43, 74, 0.04);
-}
-
-.user-summary {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 14px;
-}
-
-.avatar-circle {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--ocean), #6B5CE7);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    font-weight: 700;
-    flex-shrink: 0;
-}
-
-.user-summary h3 {
-    font-size: 16px;
-    color: var(--navy);
-    margin-bottom: 2px;
-}
-
-.user-summary p {
-    font-size: 12px;
-    color: var(--muted);
-    word-break: break-word;
-}
-
-.target-badge {
-    display: inline-block;
-    background: var(--lavender);
-    color: var(--lavender-text);
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.progress-card h4 {
-    font-size: 14px;
-    color: var(--navy);
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-}
-
-.progress-bar {
-    height: 10px;
-    width: 100%;
-    background: #E8EFF7;
-    border-radius: 20px;
-    overflow: hidden;
-    margin-bottom: 10px;
-}
-
-.progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #719AC2, #315C85);
-    border-radius: 20px;
-    transition: width 0.4s ease;
-}
-
-.progress-caption {
-    font-size: 12px;
-    color: var(--muted);
-}
-
-.pixie-side {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: #142B4A;
-    color: #FFFFFF;
-}
-
-.pixie-side img {
-    width: 68px;
-    height: 68px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-
-.pixie-side h4 {
-    font-size: 15px;
-    color: #FFFFFF;
-    margin-bottom: 4px;
-}
-
-.pixie-side p {
-    font-size: 12.5px;
-    color: #DCE5EF;
-    line-height: 1.45;
-}
-
-.pixie-chat-btn {
-    display: inline-block;
-    margin-top: 10px;
-    padding: 8px 14px;
-    background: #B8C5D3;
-    color: #142B4A;
-    text-decoration: none;
-    border-radius: 9px;
-    font-weight: 700;
-    font-size: 12.5px;
-    transition: 0.2s;
-}
-
-.pixie-chat-btn:hover {
-    background: #E2E8F0;
-    transform: translateY(-1px);
-}
-
-/* Main Content */
 .main-content {
-    min-width: 0;
+    width:100%;
+    min-width:0;
 }
 
 .main-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
 }
 
-.hidden {
-    display: none !important;
-}
+.hidden { display:none!important; }
 
-.page-frame {
-    width: 100%;
-    min-height: 760px;
-    border: none;
-    background: transparent;
-    display: block;
-}
+/* WELCOME */
 
 .welcome-banner {
-    background: linear-gradient(120deg, #233F63, #101D35);
-    color: white;
-    padding: 30px 32px;
-    border-radius: 22px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    box-shadow: 0 12px 30px rgba(20, 43, 74, 0.14);
+    background:linear-gradient(120deg,#233F63,#101D35);
+    color:white;
+    padding:23px 19px;
+    border-radius:19px;
+    box-shadow:0 8px 20px rgba(20,43,74,.12);
 }
 
 .welcome-banner h1 {
-    font-size: 28px;
-    margin-bottom: 8px;
+    font-size:23px;
+    margin-bottom:8px;
+    line-height:1.3;
+    overflow-wrap:anywhere;
 }
 
 .welcome-banner p {
-    color: #DCE8F5;
-    font-size: 15px;
+    color:#DCE8F5;
+    font-size:12px;
+    line-height:1.6;
 }
 
-.banner-actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
+/* EXAM SELECTOR */
 
-.btn-hero {
-    background: white;
-    color: var(--navy);
-    border: none;
-    padding: 11px 18px;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 14px;
-    cursor: pointer;
-    text-decoration: none;
-    transition: transform 0.15s;
-}
-
-.btn-hero:hover {
-    transform: translateY(-2px);
-}
-
-.btn-hero-outline {
-    background: rgba(255, 255, 255, 0.16);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    padding: 11px 18px;
-    border-radius: 12px;
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-    text-decoration: none;
-}
-
-/* Quick Stats */
-.quick-stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-}
-
-.stat-card {
-    background: var(--white);
-    border: 1px solid var(--silver);
-    border-top: 4px solid var(--ocean);
-    border-radius: 16px;
-    padding: 18px;
-    box-shadow: 0 4px 16px rgba(20, 43, 74, 0.04);
-}
-
-.stat-card:nth-child(2) { border-top-color: #6B5CE7; }
-.stat-card:nth-child(3) { border-top-color: #2E9B72; }
-.stat-card:nth-child(4) { border-top-color: #E09F3E; }
-
-.stat-card h4 {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--muted);
-    margin-bottom: 8px;
-}
-
-.stat-card span {
-    font-size: 26px;
-    font-weight: 800;
-    color: var(--navy);
-}
-
-/* Exam Selector Card */
 .exam-box {
-    background: var(--white);
-    border: 1px solid var(--silver);
-    padding: 22px;
-    border-radius: 18px;
-    box-shadow: 0 4px 16px rgba(20, 43, 74, 0.04);
+    background:white;
+    border:1px solid var(--silver);
+    padding:16px;
+    border-radius:16px;
+    box-shadow:0 4px 12px rgba(20,43,74,.04);
 }
 
 .exam-box-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:7px;
+    margin-bottom:11px;
+    flex-wrap:wrap;
 }
 
 .exam-box label {
-    font-weight: 700;
-    font-size: 15px;
-    color: var(--navy);
+    font-weight:700;
+    font-size:13px;
+}
+
+.exam-hint {
+    font-size:10px;
+    color:var(--muted);
 }
 
 .exam-box select {
-    width: 100%;
-    padding: 13px 14px;
-    border: 1px solid var(--silver);
-    border-radius: 11px;
-    background: #F8FBFE;
-    color: var(--navy);
-    font-size: 15px;
-    font-weight: 600;
-    outline: none;
-    cursor: pointer;
+    width:100%;
+    padding:12px;
+    border:1px solid var(--silver);
+    border-radius:11px;
+    background:#F8FBFE;
+    color:var(--navy);
+    font-size:13px;
+    font-weight:600;
+    outline:none;
 }
 
 .exam-box select:focus {
-    border-color: var(--ocean);
+    border-color:var(--ocean);
 }
 
-/* Study Space Grid */
+.exam-notice {
+    margin-top:10px;
+    font-size:11px;
+    color:var(--muted);
+    line-height:1.5;
+}
+
+/* STUDY SPACE */
+
 .section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
 }
 
-.section-header h2 {
-    font-size: 20px;
-    color: var(--navy);
-}
+.section-header h2 { font-size:19px; }
 
 .quick-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
 }
 
 .quick-card {
-    background: #DCE7F2;
-    border: 1px solid var(--silver);
-    padding: 22px;
-    border-radius: 18px;
-    min-height: 168px;
-    box-shadow: 0 5px 18px rgba(20, 43, 74, 0.06);
-    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    text-decoration: none;
-    color: inherit;
+    border:1px solid var(--silver);
+    padding:14px 12px;
+    border-radius:15px;
+    min-height:158px;
+    box-shadow:0 4px 12px rgba(20,43,74,.05);
+    transition:transform .2s,box-shadow .2s;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    text-decoration:none;
+    color:inherit;
+    min-width:0;
 }
 
-.quick-card:nth-child(1) { background: #DCE7F2; }
-.quick-card:nth-child(2) { background: #B8C5D3; }
-.quick-card:nth-child(3) { background: #E5E1F0; }
-.quick-card:nth-child(4) { background: #DCEBE8; }
-.quick-card:nth-child(5) { background: #E9EDF3; }
-.quick-card:nth-child(6) { background: #E8E4F2; }
+.quick-card:nth-child(1) { background:#E5E1F0; }
+.quick-card:nth-child(2) { background:#DCEBE8; }
+.quick-card:nth-child(3) { background:#E9EDF3; }
+.quick-card:nth-child(4) { background:#E8E4F2; }
 
-.quick-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 26px rgba(20, 43, 74, 0.12);
-    border-color: var(--powder);
-}
+.quick-card:active { transform:scale(.97); }
 
 .card-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 13px;
-    background: rgba(255, 255, 255, 0.72);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 23px;
-    margin-bottom: 14px;
+    width:39px;
+    height:39px;
+    border-radius:12px;
+    background:rgba(255,255,255,.75);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:21px;
+    margin-bottom:10px;
 }
 
 .quick-card h3 {
-    font-size: 17px;
-    color: #142B4A;
-    margin-bottom: 6px;
+    font-size:13px;
+    color:var(--navy);
+    margin-bottom:6px;
 }
 
 .quick-card p {
-    font-size: 13.5px;
-    color: #233F63;
-    line-height: 1.5;
+    font-size:10.5px;
+    color:#34516D;
+    line-height:1.5;
 }
 
 .card-cta {
-    margin-top: 12px;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--ocean);
+    margin-top:12px;
+    font-size:10.5px;
+    font-weight:700;
+    color:var(--ocean);
 }
 
-/* Recent Activity */
+/* PIXIE */
+
+.mobile-pixie {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:15px;
+    border-radius:17px;
+    background:var(--navy);
+    color:white;
+    text-decoration:none;
+    box-shadow:0 5px 15px rgba(20,43,74,.10);
+}
+
+.mobile-pixie img {
+    width:52px;
+    height:52px;
+    object-fit:contain;
+    flex-shrink:0;
+}
+
+.mobile-pixie strong {
+    display:block;
+    font-size:14px;
+    margin-bottom:4px;
+}
+
+.mobile-pixie span {
+    color:#DCE5EF;
+    font-size:11px;
+}
+
+.mobile-pixie .pixie-arrow {
+    margin-left:auto;
+    font-size:20px;
+}
+
+/* RECENT ACTIVITY */
+
 .activity-card {
-    background: var(--white);
-    border: 1px solid var(--silver);
-    border-radius: 18px;
-    padding: 22px;
-    box-shadow: 0 5px 18px rgba(20, 43, 74, 0.04);
+    background:white;
+    border:1px solid var(--silver);
+    border-radius:17px;
+    padding:15px;
+    box-shadow:0 4px 15px rgba(20,43,74,.04);
 }
 
 .activity-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom:13px;
 }
 
+.activity-header h2 { font-size:16px; }
+
 .activity-header a {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ocean);
-    text-decoration: none;
+    font-size:10px;
+    font-weight:700;
+    color:var(--ocean);
+    text-decoration:none;
+    white-space:nowrap;
 }
 
 .activity-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 0;
-    border-top: 1px solid #EDF2F7;
-    gap: 12px;
-    flex-wrap: wrap;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 0;
+    border-top:1px solid #EDF2F7;
+    gap:8px;
 }
 
-.activity-row:first-child {
-    border-top: none;
+.activity-row > div:first-child { min-width:0; }
+
+.activity-row strong {
+    font-size:12px;
+    overflow-wrap:anywhere;
+}
+
+.activity-row small {
+    display:block;
+    font-size:10px;
+    color:var(--muted);
+    margin-top:4px;
+    line-height:1.4;
 }
 
 .score-badge {
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 12.5px;
-    font-weight: 700;
-    background: var(--green);
-    color: var(--green-text);
+    padding:5px 9px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+    background:var(--green);
+    color:var(--green-text);
+    white-space:nowrap;
 }
 
 .score-badge.low {
-    background: #FDECEF;
-    color: #A63446;
+    background:#FDECEF;
+    color:#A63446;
 }
 
-footer {
-    text-align: center;
-    padding: 24px;
-    color: var(--muted);
-    font-size: 13px;
+/* EMBEDDED PAGE */
+
+.page-frame {
+    width:100%;
+    height:0;
+    min-height:0!important;
+    border:none;
+    background:transparent;
+    display:block;
+    overflow:hidden;
 }
 
-@media (max-width: 1024px) {
+/* STREAK DETAILS AND CELEBRATION MODAL */
+
+.streak-overlay {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:2000;
+    background:rgba(10,25,45,.68);
+    backdrop-filter:blur(7px);
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+}
+
+.streak-overlay.open {
+    display:flex;
+    animation:overlayFade .25s ease;
+}
+
+@keyframes overlayFade {
+    from { opacity:0; }
+    to { opacity:1; }
+}
+
+.streak-modal {
+    width:100%;
+    max-width:390px;
+    max-height:90vh;
+    overflow-y:auto;
+    background:#F8FBFF;
+    border:1px solid #D5E3F1;
+    border-radius:25px;
+    padding:22px 19px;
+    box-shadow:0 20px 65px rgba(0,0,0,.25);
+    text-align:center;
+    position:relative;
+    animation:modalEnter .35s ease;
+}
+
+@keyframes modalEnter {
+    from {
+        opacity:0;
+        transform:translateY(25px) scale(.96);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+
+.modal-close {
+    position:absolute;
+    right:13px;
+    top:12px;
+    width:31px;
+    height:31px;
+    border:none;
+    border-radius:50%;
+    background:#EAF2FA;
+    color:var(--navy);
+    font-size:19px;
+    cursor:pointer;
+}
+
+.celebration-heading {
+    color:var(--navy);
+    font-size:24px;
+    font-weight:900;
+    margin-top:8px;
+}
+
+.celebration-subtitle {
+    color:#647B96;
+    font-size:12px;
+    line-height:1.5;
+    margin-top:6px;
+}
+
+.pixie-celebration {
+    width:145px;
+    height:145px;
+    object-fit:contain;
+    display:block;
+    margin:12px auto 8px;
+    animation:pixieJump .75s ease-in-out infinite;
+    transform-origin:center bottom;
+    filter:drop-shadow(0 9px 9px rgba(49,92,133,.18));
+}
+
+@keyframes pixieJump {
+    0%,100% {
+        transform:translateY(0) rotate(0deg) scale(1);
+    }
+    20% {
+        transform:translateY(-17px) rotate(-5deg) scale(1.04);
+    }
+    40% {
+        transform:translateY(-30px) rotate(3deg) scale(1.07);
+    }
+    60% {
+        transform:translateY(-13px) rotate(-3deg) scale(1.03);
+    }
+    80% {
+        transform:translateY(-3px) rotate(2deg) scale(1.01);
+    }
+}
+
+.celebration-flame {
+    color:#E77925;
+    font-size:43px;
+    font-weight:900;
+    line-height:1.2;
+}
+
+.celebration-flame small {
+    display:block;
+    color:#A95A17;
+    font-size:11px;
+    letter-spacing:2px;
+    margin-top:3px;
+}
+
+.streak-exam-label {
+    display:inline-block;
+    background:#E3EDF8;
+    color:#315C85;
+    padding:7px 13px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+    margin-top:12px;
+    max-width:100%;
+    overflow-wrap:anywhere;
+}
+
+.modal-stats {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:19px;
+}
+
+.modal-stat {
+    background:#EAF2FA;
+    border:1px solid #D5E3F1;
+    border-radius:14px;
+    padding:13px 8px;
+}
+
+.modal-stat span {
+    display:block;
+    font-size:10px;
+    color:#527497;
+    font-weight:700;
+    margin-bottom:6px;
+}
+
+.modal-stat strong {
+    display:block;
+    font-size:25px;
+    color:var(--navy);
+}
+
+.modal-week-title {
+    text-align:left;
+    font-size:12px;
+    font-weight:800;
+    color:var(--navy);
+    margin:19px 0 11px;
+}
+
+.modal-week {
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:5px;
+}
+
+.modal-day {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:7px;
+}
+
+.modal-day-name {
+    font-size:9px;
+    color:#64809D;
+    font-weight:700;
+}
+
+.modal-day-circle {
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:white;
+    border:1px solid #D5E3F1;
+    color:#8A9BAE;
+    font-size:13px;
+}
+
+.modal-day.completed .modal-day-circle {
+    background:#DDF1E7;
+    border-color:#B9DEC9;
+    color:#276749;
+    font-weight:800;
+}
+
+.modal-day.today .modal-day-circle {
+    outline:2px solid #5B8CC0;
+    outline-offset:2px;
+}
+
+.modal-day.today .modal-day-name {
+    color:#315C85;
+}
+
+.modal-message {
+    background:#E3EDF8;
+    border-radius:12px;
+    padding:12px;
+    margin-top:16px;
+    color:#315C85;
+    font-size:11px;
+    line-height:1.6;
+}
+
+.modal-unfreeze {
+    margin-top:13px;
+    padding:13px;
+    background:white;
+    border:1px solid #D5E3F1;
+    border-radius:13px;
+    text-align:left;
+}
+
+.modal-unfreeze-top {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:9px;
+}
+
+.modal-unfreeze-top strong {
+    font-size:12px;
+}
+
+.modal-unfreeze-top span {
+    font-size:10px;
+    color:#527497;
+    font-weight:700;
+}
+
+.modal-unfreeze p {
+    color:#6F8299;
+    font-size:10px;
+    line-height:1.5;
+    margin-top:8px;
+}
+
+.unfreeze-btn {
+    width:100%;
+    padding:11px;
+    border:none;
+    border-radius:10px;
+    background:var(--navy);
+    color:white;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .2s,transform .2s;
+}
+
+.unfreeze-btn:hover {
+    background:var(--ocean);
+}
+
+.unfreeze-btn:active {
+    transform:scale(.98);
+}
+
+.continue-btn {
+    width:100%;
+    padding:14px;
+    margin-top:16px;
+    border:none;
+    border-radius:13px;
+    background:linear-gradient(120deg,#315C85,#142B4A);
+    color:white;
+    font-size:13px;
+    font-weight:800;
+    cursor:pointer;
+    box-shadow:0 5px 13px rgba(20,43,74,.16);
+}
+
+.continue-btn:active {
+    transform:scale(.98);
+}
+
+/* BOTTOM NAVIGATION */
+
+.mobile-nav {
+    display:flex;
+    position:fixed;
+    bottom:0;
+    left:50%;
+    transform:translateX(-50%);
+    width:430px;
+    max-width:100%;
+    min-height:70px;
+    padding:8px 5px;
+    padding-bottom:calc(8px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.98);
+    border:1px solid var(--silver);
+    border-bottom:none;
+    border-radius:17px 17px 0 0;
+    box-shadow:0 -4px 18px rgba(20,43,74,.10);
+    justify-content:space-around;
+    align-items:center;
+    z-index:500;
+    backdrop-filter:blur(12px);
+    margin:0;
+}
+
+.mobile-nav a,
+.mobile-nav button {
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    gap:4px;
+    border:none;
+    background:transparent;
+    color:#718096;
+    text-decoration:none;
+    font-size:10px;
+    font-weight:600;
+    cursor:pointer;
+    min-width:0;
+    padding:5px 1px;
+}
+
+.mobile-nav .nav-icon {
+    font-size:20px;
+    line-height:1.2;
+}
+
+.mobile-nav a.active,
+.mobile-nav button.active {
+    color:#397EDB;
+}
+
+.mobile-nav a.active .nav-icon,
+.mobile-nav button.active .nav-icon {
+    transform:scale(1.1);
+}
+
+/* MORE MENU */
+
+.more-menu {
+    display:none;
+    position:fixed;
+    bottom:96px;
+    left:50%;
+    transform:translateX(-50%);
+    width:406px;
+    max-width:calc(100% - 24px);
+    background:white;
+    border:1px solid var(--silver);
+    border-radius:17px;
+    padding:12px;
+    box-shadow:0 8px 30px rgba(20,43,74,.17);
+    z-index:499;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+}
+
+.more-menu.open { display:grid; }
+
+.more-menu a {
+    text-decoration:none;
+    background:#F0F5FB;
+    color:var(--navy);
+    padding:13px 10px;
+    border-radius:11px;
+    font-size:12px;
+    font-weight:600;
+}
+
+.more-menu a:active { background:var(--icy); }
+
+/* MOBILE */
+
+@media(max-width:480px) {
+    body { background:var(--page); }
+
+    .app-shell {
+        width:100%;
+        min-height:0;
+        margin:0;
+        border:none;
+        border-radius:0;
+        box-shadow:none;
+        padding-bottom:calc(90px + env(safe-area-inset-bottom));
+    }
+
+    .mobile-nav {
+        position:fixed;
+        bottom:0;
+        left:0;
+        right:0;
+        transform:none;
+        width:100%;
+        max-width:100%;
+        min-height:70px;
+        margin:0;
+        border-radius:16px 16px 0 0;
+        border-left:none;
+        border-right:none;
+        border-bottom:none;
+        padding:8px 5px;
+        padding-bottom:calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .more-menu {
+        bottom:calc(83px + env(safe-area-inset-bottom));
+    }
+}
+
+@media(max-width:360px) {
+    .navbar { padding:13px 9px; }
+    .logo { font-size:19px; }
+    .profile-pill { max-width:70px; }
+    .streak-counter { padding:7px 8px; }
+
     .dashboard-layout {
-        grid-template-columns: 1fr;
+        padding-left:11px;
+        padding-right:11px;
     }
-    .sidebar {
-        position: static;
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    }
-    .quick-stats {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
 
-@media (max-width: 720px) {
-    .quick-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
+    .quick-card { padding:11px 10px; }
+    .quick-card h3 { font-size:12px; }
+    .quick-card p { font-size:10px; }
 
-@media (max-width: 500px) {
-    .quick-grid, .quick-stats {
-        grid-template-columns: 1fr;
-    }
-    .dashboard-layout {
-        padding: 0 14px;
-    }
+    .streak-modal { padding:20px 14px; }
 }
 </style>
 </head>
 
 <body>
 
+<div class="app-shell">
+
 <header class="navbar">
-    <a href="dashboard.html" class="logo">PrepIQ 🩵</a>
+    <a href="dashboard.html" class="logo">PixieIQ 🩵</a>
 
     <div class="header-right">
-        <a href="profile.html" class="profile-pill" id="studentProfile">👤 Student</a>
+
+        <button
+            type="button"
+            class="streak-counter"
+            id="streakCounter"
+            onclick="openStreakDetails()"
+            aria-label="Open study streak details">
+            <span class="flame">🔥</span>
+            <span id="headerStreakCount">0</span>
+        </button>
+
+        <a href="profile.html" class="profile-pill" id="studentProfile">
+            👤 Student
+        </a>
+
         <button class="logout-btn" onclick="logout()">Logout</button>
+
     </div>
 </header>
 
 <div class="dashboard-layout">
-    <!-- Left Sidebar (Vertical Nav + Profile + Progress + Pixie) -->
-    <aside class="sidebar">
-        <div class="side-card">
-            <div class="user-summary">
-                <div class="avatar-circle" id="avatarInitial">S</div>
+<main class="main-content">
+
+<div id="dashboardHome" class="main-stack">
+
+    <section class="welcome-banner">
+        <h1 id="welcomeMessage">Welcome back! 👋</h1>
+        <p id="welcomeDescription">
+            Your preparation journey starts here.
+            Track chapters, practice PYQs, and master weak topics.
+        </p>
+    </section>
+
+    <!-- TARGET EXAM -->
+
+    <section class="exam-box">
+
+        <div class="exam-box-top">
+            <label for="examSelect">🎯 Your Target Examination</label>
+            <span class="exam-hint">One active exam at a time</span>
+        </div>
+
+        <select id="examSelect">
+            <option value="">Choose your exam</option>
+
+            <optgroup label="Government Exams">
+                <option>UPSC CSE</option>
+                <option>MPSC</option>
+                <option>SSC CGL</option>
+                <option>SSC CHSL</option>
+                <option>Banking Exams</option>
+                <option>Railway Exams</option>
+                <option>NDA</option>
+                <option>CDS</option>
+            </optgroup>
+
+            <optgroup label="Entrance Exams">
+                <option>JEE Mains</option>
+                <option>JEE Advanced</option>
+                <option>NEET</option>
+                <option>MHT CET</option>
+                <option>CUET</option>
+                <option>GATE</option>
+                <option>CAT</option>
+            </optgroup>
+
+        </select>
+
+        <p class="exam-notice" id="examNotice">
+            Select your target exam to personalize your preparation dashboard.
+        </p>
+
+    </section>
+
+    <!-- STUDY SPACE -->
+
+    <section>
+
+        <div class="section-header">
+            <h2 id="studySpaceTitle">Your Study Space 📚</h2>
+        </div>
+
+        <div class="quick-grid">
+
+            <!-- Syllabus Tracker and PYQ Analysis cards removed.
+                 Both features remain accessible from bottom navigation. -->
+
+            <a href="mock-test.html" class="quick-card">
                 <div>
-                    <h3 id="sidebarName">Student</h3>
-                    <p id="sidebarEmail">student@examiq.com</p>
+                    <div class="card-icon">📝</div>
+                    <h3>AI Mock Tests</h3>
+                    <p>Attempt exam-specific mock tests and practice questions.</p>
                 </div>
-            </div>
-            <span class="target-badge" id="sidebarExamBadge">Target: JEE Mains</span>
-            <span class="target-badge" id="sidebarLangBadge" style="margin-top:6px; background:#DCE7F2; color:#142B4A;">🇬🇧 English</span>
-            <div style="margin-top:12px;">
-                <a href="profile.html" style="font-size:13px; font-weight:700; color:#315C85; text-decoration:none;">Manage Profile →</a>
-            </div>
+                <span class="card-cta">Take Test →</span>
+            </a>
+
+            <a href="answer-evaluation.html"
+               class="quick-card"
+               data-feature="answerEvaluation">
+                <div>
+                    <div class="card-icon">✍️</div>
+                    <h3>Answer Evaluation</h3>
+                    <p>Get AI feedback on descriptive answers and writing practice.</p>
+                </div>
+                <span class="card-cta">Evaluate Answer →</span>
+            </a>
+
+            <a href="current-affairs.html"
+               class="quick-card"
+               data-feature="currentAffairs">
+                <div>
+                    <div class="card-icon">📰</div>
+                    <h3>Current Affairs</h3>
+                    <p>Review important daily exam updates and quick quizzes.</p>
+                </div>
+                <span class="card-cta">Read Updates →</span>
+            </a>
+
+            <a href="study-planner.html" class="quick-card">
+                <div>
+                    <div class="card-icon">📅</div>
+                    <h3>Study Planner</h3>
+                    <p>Follow a study schedule targeting your weak areas.</p>
+                </div>
+                <span class="card-cta">View Plan →</span>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- PIXIE -->
+
+    <a href="pixie.html" class="mobile-pixie">
+        <img src="images/pixie.webp" alt="Pixie">
+
+        <div>
+            <strong>Chat with Pixie ✨</strong>
+            <span>Your personal AI study companion</span>
         </div>
 
-        <nav class="side-card side-nav" aria-label="Dashboard Navigation">
-            <div class="side-nav-title">Menu</div>
-            <a href="dashboard.html" class="active"><span>🏠</span> Dashboard</a>
-            <a href="syllabus.html"><span>📚</span> Syllabus Tracker</a>
-            <a href="pyq.html"><span>📄</span> PYQ Centre</a>
-            <a href="mock-test.html"><span>📝</span> AI Mock Tests</a>
-            <a href="test-result.html"><span>📊</span> Test Results</a>
-            <a href="study-planner.html"><span>📅</span> Study Planner</a>
-            <a href="answer-evaluation.html"><span>✍️</span> Answer Evaluation</a>
-            <a href="current-affairs.html"><span>📰</span> Current Affairs</a>
-            <a href="pixie.html"><span>🦋</span> Chat with Pixie</a>
-            <a href="profile.html"><span>👤</span> My Profile</a>
-        </nav>
+        <span class="pixie-arrow">→</span>
+    </a>
 
-        <div class="side-card progress-card">
-            <h4>
-                <span>Overall Progress</span>
-                <span id="progressPercentLabel" style="color:#315C85;">0%</span>
-            </h4>
-            <div class="progress-bar">
-                <div class="progress-fill" id="overallProgress"></div>
-            </div>
-            <p class="progress-caption" id="progressText">0% Complete across syllabus chapters</p>
+    <!-- RECENT ACTIVITY -->
+
+    <section class="activity-card">
+
+        <div class="activity-header">
+            <h2>Recent Activity</h2>
+            <a href="test-result.html">View All Results →</a>
         </div>
 
-        <div class="side-card pixie-side">
-            <img src="images/pixie.webp" alt="Pixie assistant">
-            <div>
-                <h4>Meet Pixie! ✨</h4>
-                <p id="pixieTip">Your little study companion is here to motivate you.</p>
-                <a href="pixie.html" class="pixie-chat-btn">Chat with Pixie ✨</a>
-            </div>
-        </div>
-    </aside>
-
-    <!-- Main Dashboard Content -->
-    <main class="main-content">
-        <div id="dashboardHome" class="main-stack">
-        <section class="welcome-banner">
-            <div>
-                <h1 id="welcomeMessage">Welcome back! 👋</h1>
-                <p>Your preparation journey starts here. Track chapters, practice PYQs, and master weak topics.</p>
-            </div>
-            <div class="banner-actions">
-                <a href="mock-test.html" class="btn-hero">Start Mock Test →</a>
-                <a href="syllabus.html" class="btn-hero-outline">Syllabus Tracker</a>
-            </div>
-        </section>
-
-        <section class="quick-stats">
-            <div class="stat-card">
-                <h4>Exams Taken</h4>
-                <span id="examsTaken">0</span>
-            </div>
-            <div class="stat-card">
-                <h4>Average Score</h4>
-                <span id="avgScore">0%</span>
-            </div>
-            <div class="stat-card">
-                <h4>Chapters Done</h4>
-                <span id="chaptersCompleted">0</span>
-            </div>
-            <div class="stat-card">
-                <h4>Syllabus Progress</h4>
-                <span id="syllabusPercentStat">0%</span>
-            </div>
-        </section>
-
-        <section class="exam-box">
-            <div class="exam-box-top">
-                <label for="examSelect">🎯 Select your target examination</label>
-                <span style="font-size:12.5px; color:#6F8299;">Syncs with Syllabus, PYQs, Mock Tests &amp; Planner</span>
-            </div>
-            <select id="examSelect">
-                <option value="">Choose your exam</option>
-                <optgroup label="Government Exams">
-                    <option>UPSC CSE</option>
-                    <option>MPSC</option>
-                    <option>SSC CGL</option>
-                    <option>SSC CHSL</option>
-                    <option>Banking Exams</option>
-                    <option>Railway Exams</option>
-                    <option>NDA</option>
-                    <option>CDS</option>
-                </optgroup>
-                <optgroup label="Entrance Exams">
-                    <option>JEE Mains</option>
-                    <option>JEE Advanced</option>
-                    <option>NEET</option>
-                    <option>MHT CET</option>
-                    <option>CUET</option>
-                    <option>GATE</option>
-                    <option>CAT</option>
-                </optgroup>
-            </select>
-        </section>
-
-        <section>
-            <div class="section-header">
-                <h2>Your Study Space 📚</h2>
-            </div>
-            <div class="quick-grid">
-                <a href="syllabus.html" class="quick-card">
-                    <div>
-                        <div class="card-icon">📚</div>
-                        <h3>Syllabus Tracker</h3>
-                        <p>Manage subjects, chapters, and completion progress.</p>
-                    </div>
-                    <span class="card-cta">Open Tracker →</span>
-                </a>
-
-                <a href="pyq.html" class="quick-card">
-                    <div>
-                        <div class="card-icon">📄</div>
-                        <h3>PYQ Analysis</h3>
-                        <p>Explore previous-year questions and topic trends.</p>
-                    </div>
-                    <span class="card-cta">Explore PYQs →</span>
-                </a>
-
-                <a href="mock-test.html" class="quick-card">
-                    <div>
-                        <div class="card-icon">📝</div>
-                        <h3>AI Mock Tests</h3>
-                        <p>Attempt 20-question mixed-difficulty mock tests.</p>
-                    </div>
-                    <span class="card-cta">Take Test →</span>
-                </a>
-
-                <a href="answer-evaluation.html" class="quick-card">
-                    <div>
-                        <div class="card-icon">✍️</div>
-                        <h3>Answer Evaluation</h3>
-                        <p>Check written answers with AI similarity &amp; topic scoring.</p>
-                    </div>
-                    <span class="card-cta">Evaluate Answer →</span>
-                </a>
-
-                <a href="current-affairs.html" class="quick-card">
-                    <div>
-                        <div class="card-icon">📰</div>
-                        <h3>Current Affairs</h3>
-                        <p>Review important daily exam updates and quick quizzes.</p>
-                    </div>
-                    <span class="card-cta">Read Updates →</span>
-                </a>
-
-                <a href="study-planner.html" class="quick-card">
-                    <div>
-                        <div class="card-icon">📅</div>
-                        <h3>Study Planner</h3>
-                        <p>Follow an AI 5-day schedule targeting weak areas.</p>
-                    </div>
-                    <span class="card-cta">View Plan →</span>
-                </a>
-            </div>
-        </section>
-
-        <section class="activity-card">
-            <div class="activity-header">
-                <h2>Recent Activity &amp; Mock Test History</h2>
-                <a href="test-result.html">View All Results →</a>
-            </div>
-            <div id="activityList">
-                <p style="color:#6F8299; font-size:14px;">No recent activity yet. Take an AI Mock Test to see your scores and weak topics here!</p>
-            </div>
-        </section>
+        <div id="activityList">
+            <p style="color:#6F8299;font-size:13px;">
+                No recent activity yet. Take an AI Mock Test to see your scores here!
+            </p>
         </div>
 
-        <iframe id="pageFrame" class="page-frame hidden" title="PrepIQ Workspace"></iframe>
-    </main>
+    </section>
+
 </div>
 
-<footer>
-    © 2026 PrepIQ · Powered by ExamIQ Java &amp; Python AI Backend 🩵
-</footer>
+<iframe id="pageFrame"
+        class="page-frame hidden"
+        title="PixieIQ Workspace"></iframe>
+
+</main>
+</div>
+
+<!-- STREAK DETAILS / PIXIE CELEBRATION -->
+
+<div class="streak-overlay" id="streakOverlay">
+
+    <section
+        class="streak-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="celebrationHeading">
+
+        <button
+            type="button"
+            class="modal-close"
+            onclick="closeStreakModal()"
+            aria-label="Close streak details">
+            ×
+        </button>
+
+        <h2 class="celebration-heading" id="celebrationHeading">
+            YOU DID IT! 🎉
+        </h2>
+
+        <p class="celebration-subtitle" id="celebrationSubtitle">
+            Every step takes you closer to your goal!
+        </p>
+
+        <img
+            src="images/pixie.webp"
+            alt="Pixie celebrating"
+            class="pixie-celebration"
+            id="celebrationPixie">
+
+        <div class="celebration-flame">
+            🔥 <span id="modalCurrentStreak">0</span>
+            <small>DAY STREAK</small>
+        </div>
+
+        <div class="streak-exam-label" id="modalExamName">
+            Your selected exam
+        </div>
+
+        <div class="modal-stats">
+
+            <div class="modal-stat">
+                <span>CURRENT STREAK</span>
+                <strong id="modalCurrentStat">0</strong>
+            </div>
+
+            <div class="modal-stat">
+                <span>BEST STREAK 🏆</span>
+                <strong id="modalBestStat">0</strong>
+            </div>
+
+        </div>
+
+        <h3 class="modal-week-title">Your Weekly Activity 📅</h3>
+
+        <div class="modal-week" id="modalWeekTracker"></div>
+
+        <div class="modal-message" id="modalStreakMessage">
+            Keep learning. Your progress matters! 🩵
+        </div>
+
+        <div class="modal-unfreeze">
+
+            <div class="modal-unfreeze-top">
+                <strong>❄️ Streak Unfreeze</strong>
+                <span>Used: <span id="modalUnfreezeCount">0</span> times</span>
+            </div>
+
+            <button
+                type="button"
+                class="unfreeze-btn"
+                id="unfreezeButton"
+                onclick="handleStreakUnfreeze()">
+                ❄️ Use Streak Unfreeze
+            </button>
+
+            <p>
+                Missed an extra day after your grace period?
+                Restore your streak using Unfreeze when eligible.
+            </p>
+
+        </div>
+
+        <button
+            type="button"
+            class="continue-btn"
+            onclick="closeStreakModal()">
+            Continue →
+        </button>
+
+    </section>
+
+</div>
+
+<!-- MORE MENU -->
+
+<div class="more-menu" id="moreMenu">
+
+    <a href="mock-test.html">📝 AI Mock Tests</a>
+    <a href="test-result.html">📊 Test Results</a>
+    <a href="study-planner.html">📅 Study Planner</a>
+
+    <a href="answer-evaluation.html" data-feature="answerEvaluation">
+        ✍️ Answer Evaluation
+    </a>
+
+    <a href="current-affairs.html" data-feature="currentAffairs">
+        📰 Current Affairs
+    </a>
+
+    <a href="profile.html">👤 My Profile</a>
+
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+
+<nav class="mobile-nav" aria-label="Mobile Navigation">
+
+    <a href="dashboard.html"
+       class="active"
+       data-page="dashboard.html">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+    </a>
+
+    <a href="syllabus.html" data-page="syllabus.html">
+        <span class="nav-icon">📚</span>
+        <span>Syllabus</span>
+    </a>
+
+    <a href="pyq.html" data-page="pyq.html">
+        <span class="nav-icon">📄</span>
+        <span>PYQs</span>
+    </a>
+
+    <a href="pixie.html" data-page="pixie.html">
+        <span class="nav-icon">✨</span>
+        <span>Pixie</span>
+    </a>
+
+    <button type="button" id="moreToggle" aria-expanded="false">
+        <span class="nav-icon">☰</span>
+        <span>More</span>
+    </button>
+
+</nav>
+
+</div>
+
+<script src="streak.js"></script>
 
 <script>
+
+/* LOGIN CHECK */
+
 if (localStorage.getItem("isLoggedIn") !== "true") {
-    window.location.href = "auth.html";
+    window.location.replace("auth.html");
 }
+
+/* STUDENT DETAILS */
 
 const studentName = localStorage.getItem("studentName") || "Student";
 const studentEmail = localStorage.getItem("studentEmail") || "guest";
-const studentLang = localStorage.getItem("studentLanguage") || "English";
-const langBadgeMap = { "English": "🇬🇧 English", "Hindi": "🇮🇳 हिंदी", "Marathi": "🇮🇳 मराठी" };
 
-document.getElementById("welcomeMessage").textContent = "Welcome back, " + studentName + "! 👋";
-document.getElementById("studentProfile").textContent = "👤 " + studentName;
-document.getElementById("sidebarName").textContent = studentName;
-document.getElementById("sidebarEmail").textContent = studentEmail;
-document.getElementById("sidebarLangBadge").textContent = langBadgeMap[studentLang] || studentLang;
-document.getElementById("avatarInitial").textContent = studentName.trim().charAt(0).toUpperCase() || "S";
+document.getElementById("welcomeMessage").textContent =
+    "Welcome back, " + studentName + "! 👋";
+
+document.getElementById("studentProfile").textContent =
+    "👤 " + studentName;
+
+/* EXAM CONFIGURATION */
 
 const examSelect = document.getElementById("examSelect");
-const examStorageKey = "selectedExam_" + studentEmail;
+
+const examStorageKey =
+    "selectedExam_" + studentEmail.trim().toLowerCase();
+
+const examFeatureRules = {
+    "UPSC CSE": {answerEvaluation:true,currentAffairs:true},
+    "MPSC": {answerEvaluation:true,currentAffairs:true},
+    "SSC CGL": {answerEvaluation:false,currentAffairs:true},
+    "SSC CHSL": {answerEvaluation:false,currentAffairs:true},
+    "Banking Exams": {answerEvaluation:true,currentAffairs:true},
+    "Railway Exams": {answerEvaluation:false,currentAffairs:true},
+    "NDA": {answerEvaluation:false,currentAffairs:true},
+    "CDS": {answerEvaluation:false,currentAffairs:true},
+    "JEE Mains": {answerEvaluation:false,currentAffairs:false},
+    "JEE Advanced": {answerEvaluation:false,currentAffairs:false},
+    "NEET": {answerEvaluation:false,currentAffairs:false},
+    "MHT CET": {answerEvaluation:false,currentAffairs:false},
+    "CUET": {answerEvaluation:false,currentAffairs:true},
+    "GATE": {answerEvaluation:false,currentAffairs:false},
+    "CAT": {answerEvaluation:false,currentAffairs:false}
+};
 
 function mapExamToId(examName) {
     const name = (examName || "").toLowerCase();
+
     if (name.includes("jee")) return 1;
     if (name.includes("neet")) return 2;
-    if (name.includes("ssc") || name.includes("banking") || name.includes("railway")) return 3;
+
+    if (
+        name.includes("ssc") ||
+        name.includes("banking") ||
+        name.includes("railway")
+    ) return 3;
+
     return 4;
 }
 
+function getActiveExam() {
+    return examSelect.value || "JEE Mains";
+}
+
+function getExamRules(examName) {
+    return examFeatureRules[examName] || {
+        answerEvaluation:false,
+        currentAffairs:false
+    };
+}
+
 function updateSelectedExamUI(examName) {
-    const label = examName || "Not Selected";
-    document.getElementById("sidebarExamBadge").textContent = "Target: " + label;
-    document.getElementById("pixieTip").textContent = examName
-        ? `Focusing on ${examName}! Complete chapters in Syllabus Tracker and test yourself with AI Mock Tests.`
-        : "Choose your target exam to unlock personalized mock tests and study plans!";
-    localStorage.setItem("examiq_selected_exam", JSON.stringify({
-        id: mapExamToId(examName),
-        name: examName || "JEE Mains"
-    }));
+
+    const examData = {
+        id:mapExamToId(examName),
+        name:examName
+    };
+
+    localStorage.setItem(
+        "examiq_selected_exam",
+        JSON.stringify(examData)
+    );
+
+    localStorage.setItem("activePrepIQExam",examName);
+    localStorage.setItem("selectedExam",examName);
+    localStorage.setItem(examStorageKey,examName);
 }
 
-const savedExam = localStorage.getItem(examStorageKey) || localStorage.getItem("selectedExam") || "JEE Mains";
-if (savedExam) {
-    examSelect.value = savedExam;
-    localStorage.setItem(examStorageKey, savedExam);
-    updateSelectedExamUI(savedExam);
+function applyExamFeatures(examName) {
+
+    const rules = getExamRules(examName);
+
+    document.querySelectorAll("[data-feature]").forEach(element => {
+
+        const feature = element.dataset.feature;
+
+        element.classList.toggle(
+            "hidden",
+            rules[feature] !== true
+        );
+
+    });
+
+    document.getElementById("examNotice").textContent =
+        "Your dashboard is now configured for " + examName + ".";
+
+    document.getElementById("studySpaceTitle").textContent =
+        examName + " Study Space 📚";
+
+    updateSelectedExamUI(examName);
+
+    renderStreak();
 }
 
-examSelect.addEventListener("change", function () {
-    localStorage.setItem(examStorageKey, this.value);
-    localStorage.setItem("selectedExam", this.value);
-    updateSelectedExamUI(this.value);
+function restoreSelectedExam() {
+
+    const savedExam =
+        localStorage.getItem(examStorageKey) ||
+        localStorage.getItem("selectedExam") ||
+        "JEE Mains";
+
+    const availableExams = Array.from(examSelect.options)
+        .map(option => option.value);
+
+    const validExam = availableExams.includes(savedExam)
+        ? savedExam
+        : "JEE Mains";
+
+    examSelect.value = validExam;
+
+    applyExamFeatures(validExam);
+}
+
+restoreSelectedExam();
+
+examSelect.addEventListener("change",function() {
+
+    if (!this.value) return;
+
+    applyExamFeatures(this.value);
+    loadDashboard();
+
 });
 
-function computeLocalProgress() {
-    const results = JSON.parse(localStorage.getItem("examiq_results") || "[]");
-    const examsTaken = results.length;
-    const avgScore = examsTaken > 0
-        ? Math.round(results.reduce((sum, r) => sum + (Number(r.score) || 0), 0) / examsTaken)
-        : 0;
+/* =====================================
+   STREAK DISPLAY
+   ===================================== */
 
-    let completedChapters = 0;
-    let totalChapters = 0;
-    const prefixV4 = "syllabus_v4_" + encodeURIComponent(studentEmail.trim().toLowerCase()) + "_";
-    const prefixLegacy = "syllabus_" + studentEmail + "_";
-    for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && (k.startsWith(prefixV4) || k.startsWith(prefixLegacy))) {
-            try {
-                const subjects = JSON.parse(localStorage.getItem(k) || "[]");
-                subjects.forEach(sub => {
-                    (sub.chapters || []).forEach(ch => {
-                        totalChapters++;
-                        if (ch.status === "Completed") completedChapters++;
-                    });
-                });
-            } catch (_) {}
-        }
+function renderStreak() {
+
+    const activeExam = getActiveExam();
+
+    const counter = document.getElementById("headerStreakCount");
+
+    if (typeof window.getPrepIQStreak !== "function") {
+        counter.textContent = "0";
+        return;
     }
 
-    const progress = totalChapters > 0
-        ? Math.round((completedChapters / totalChapters) * 100)
-        : Math.min(100, Math.round((completedChapters / 12) * 100));
+    const streak = window.getPrepIQStreak(activeExam);
 
-    return { examsTaken, avgScore, chaptersCompleted: completedChapters, progress, results };
+    counter.textContent = streak.currentStreak || 0;
+
+    if (document.getElementById("streakOverlay").classList.contains("open")) {
+        renderStreakDetails();
+    }
 }
 
-function renderRecentActivity(remoteActivity, localResults) {
+/* BUILD WEEKLY CALENDAR */
+
+function renderModalWeek(dates) {
+
+    const tracker = document.getElementById("modalWeekTracker");
+
+    tracker.innerHTML = "";
+
+    const today = new Date();
+    const mondayOffset = (today.getDay() + 6) % 7;
+
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - mondayOffset);
+
+    const dayNames = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+    const todayString =
+        `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+
+    for (let i = 0; i < 7; i++) {
+
+        const date = new Date(monday);
+        date.setDate(monday.getDate() + i);
+
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2,"0");
+        const day = String(date.getDate()).padStart(2,"0");
+
+        const dateString = `${year}-${month}-${day}`;
+
+        const isStudied = dates.includes(dateString);
+        const isToday = dateString === todayString;
+
+        const dayElement = document.createElement("div");
+        dayElement.className = "modal-day";
+
+        if (isStudied) dayElement.classList.add("completed");
+        if (isToday) dayElement.classList.add("today");
+
+        const nameElement = document.createElement("span");
+        nameElement.className = "modal-day-name";
+        nameElement.textContent = dayNames[i];
+
+        const circle = document.createElement("div");
+        circle.className = "modal-day-circle";
+        circle.textContent = isStudied ? "✓" : "·";
+
+        dayElement.appendChild(nameElement);
+        dayElement.appendChild(circle);
+
+        tracker.appendChild(dayElement);
+    }
+}
+
+/* RENDER FULL STREAK DETAILS */
+
+function renderStreakDetails() {
+
+    if (typeof window.getPrepIQStreak !== "function") return;
+
+    const activeExam = getActiveExam();
+    const streak = window.getPrepIQStreak(activeExam);
+
+    const current = streak.currentStreak || 0;
+    const best = streak.bestStreak || 0;
+    const dates = streak.activityDates || [];
+
+    document.getElementById("modalCurrentStreak").textContent = current;
+    document.getElementById("modalCurrentStat").textContent = current;
+    document.getElementById("modalBestStat").textContent = best;
+    document.getElementById("modalExamName").textContent = activeExam;
+    document.getElementById("modalUnfreezeCount").textContent =
+        streak.unfreezeCount || 0;
+
+    renderModalWeek(dates);
+
+    const message = document.getElementById("modalStreakMessage");
+
+    if (streak.studiedToday) {
+
+        message.textContent =
+            "Amazing! You've already studied today. Keep your momentum going! 🩵";
+
+    } else if (current > 0) {
+
+        message.textContent =
+            "Your streak is active. Complete a study activity today to keep it going!";
+
+    } else {
+
+        message.textContent =
+            "Every great journey starts with one step. Complete a study activity to begin!";
+
+    }
+
+    if (document.getElementById("streakOverlay").dataset.mode !== "celebration") {
+        document.getElementById("celebrationHeading").textContent =
+            "Your Study Streak 🔥";
+
+        document.getElementById("celebrationSubtitle").textContent =
+            "Small steps every day create big achievements.";
+    }
+}
+
+/* OPEN STREAK DETAILS */
+
+function openStreakDetails() {
+
+    const overlay = document.getElementById("streakOverlay");
+
+    overlay.dataset.mode = "details";
+
+    renderStreakDetails();
+
+    overlay.classList.add("open");
+
+    document.body.style.overflow = "hidden";
+}
+
+/* SHOW PIXIE CELEBRATION */
+
+function showStreakCelebration(eventData) {
+
+    const overlay = document.getElementById("streakOverlay");
+
+    overlay.dataset.mode = "celebration";
+
+    document.getElementById("celebrationHeading").textContent =
+        "YOU DID IT! 🎉";
+
+    document.getElementById("celebrationSubtitle").textContent =
+        eventData.newStudyDay
+            ? "Another day of learning completed. Pixie is proud of you!"
+            : "You completed another activity today. Keep shining!";
+
+    document.getElementById("modalStreakMessage").textContent =
+        eventData.newStudyDay
+            ? "Your study streak has been updated. Keep showing up for your goals! 🩵"
+            : "Your streak is safe! More than one activity in a day still counts as one study day.";
+
+    const pixie = document.getElementById("celebrationPixie");
+
+    pixie.style.animation = "none";
+
+    void pixie.offsetWidth;
+
+    pixie.style.animation = "pixieJump .75s ease-in-out infinite";
+
+    renderStreakDetails();
+
+    overlay.classList.add("open");
+
+    document.body.style.overflow = "hidden";
+}
+
+/* LISTEN FOR COMPLETED STUDY ACTIVITIES */
+
+window.addEventListener("pixieiq:streak-updated",function(event) {
+
+    const data = event.detail || {};
+
+    renderStreak();
+
+    if (!data.streak || !data.activityType) return;
+
+    showStreakCelebration(data);
+
+});
+
+/* CLOSE MODAL */
+
+function closeStreakModal() {
+
+    const overlay = document.getElementById("streakOverlay");
+
+    overlay.classList.remove("open");
+
+    document.body.style.overflow = "";
+
+    overlay.dataset.mode = "details";
+}
+
+document.getElementById("streakOverlay").addEventListener("click",function(event) {
+
+    if (event.target === this) {
+        closeStreakModal();
+    }
+
+});
+
+document.addEventListener("keydown",function(event) {
+
+    if (event.key === "Escape") {
+        closeStreakModal();
+    }
+
+});
+
+/* HANDLE STREAK UNFREEZE */
+
+function handleStreakUnfreeze() {
+
+    if (typeof window.usePrepIQStreakUnfreeze !== "function") {
+
+        alert("Streak Unfreeze is not available. Please check streak.js.");
+
+        return;
+    }
+
+    const activeExam = getActiveExam();
+
+    const confirmation = confirm(
+        "Do you want to use Streak Unfreeze for " +
+        activeExam +
+        "?\n\nThis action will restore your streak if you are eligible."
+    );
+
+    if (!confirmation) return;
+
+    const result = window.usePrepIQStreakUnfreeze(activeExam);
+
+    if (result && result.success) {
+
+        renderStreak();
+
+        renderStreakDetails();
+
+        document.getElementById("modalStreakMessage").textContent =
+            "❄️ Your streak has been restored successfully! Keep going! 🩵";
+
+        alert(
+            "❄️ " + result.message +
+            "\n\nYour " + activeExam + " streak has been restored!"
+        );
+
+    } else {
+
+        alert(
+            "❄️ " +
+            (result?.message || "Unfreeze could not be completed.")
+        );
+
+        renderStreak();
+        renderStreakDetails();
+    }
+}
+
+/* RECENT ACTIVITY */
+
+function renderRecentActivity(remoteActivity,localResults) {
+
     const container = document.getElementById("activityList");
-    const items = (localResults && localResults.length > 0)
-        ? localResults.slice().reverse().slice(0, 5).map(r => ({
-            title: `${r.exam} Mock Test`,
-            detail: `${r.correct ?? 0} correct · ${r.wrong ?? 0} wrong · ${r.unattempted ?? 0} skipped`,
-            score: r.score,
-            date: r.date
+    const activeExam = getActiveExam();
+
+    const matchingResults = (localResults || []).filter(result => {
+        return !result.exam || result.exam === activeExam;
+    });
+
+    const items = matchingResults.length > 0
+        ? matchingResults.slice().reverse().slice(0,5).map(r => ({
+
+            title:`${r.exam || activeExam} Mock Test`,
+
+            detail:`${r.correct ?? 0} correct · ${r.wrong ?? 0} wrong · ${r.unattempted ?? 0} skipped`,
+
+            score:Number(r.score) || 0,
+
+            date:r.date
+
         }))
-        : (remoteActivity || []).slice(0, 5).map(t => ({
-            title: `Exam #${t.examId} Mock Test`,
-            detail: `${t.correctAnswers ?? 0} correct · ${t.wrongAnswers ?? 0} wrong`,
-            score: t.score,
-            date: t.takenAt
-        }));
+        : [];
 
     if (!items.length) {
-        container.innerHTML = '<p style="color:#6F8299; font-size:14px;">No recent activity yet. Take an AI Mock Test to see your scores and weak topics here!</p>';
+
+        container.innerHTML =
+            '<p style="color:#6F8299;font-size:13px;">No recent activity for this exam yet. Start practising!</p>';
+
         return;
     }
 
     container.innerHTML = "";
+
     items.forEach(item => {
+
         const row = document.createElement("div");
         row.className = "activity-row";
 
         const left = document.createElement("div");
+
         const strong = document.createElement("strong");
         strong.textContent = item.title;
-        const sub = document.createElement("div");
-        sub.style.fontSize = "12.5px";
-        sub.style.color = "#6F8299";
-        sub.textContent = `${item.detail} · ${item.date ? new Date(item.date).toLocaleDateString() : "Recent"}`;
+
+        const sub = document.createElement("small");
+
+        sub.textContent =
+            `${item.detail} · ${item.date ? new Date(item.date).toLocaleDateString() : "Recent"}`;
+
         left.appendChild(strong);
         left.appendChild(sub);
 
         const badge = document.createElement("span");
-        badge.className = "score-badge" + (Number(item.score) < 60 ? " low" : "");
+
+        badge.className =
+            "score-badge" + (item.score < 60 ? " low" : "");
+
         badge.textContent = `${item.score}%`;
 
         row.appendChild(left);
         row.appendChild(badge);
+
         container.appendChild(row);
     });
+
 }
+
+/* LOAD DASHBOARD */
 
 async function loadDashboard() {
-    const curLang = localStorage.getItem("studentLanguage") || "English";
-    const langMap = { "English": "🇬🇧 English", "Hindi": "🇮🇳 हिंदी", "Marathi": "🇮🇳 मराठी" };
-    const langBadgeEl = document.getElementById("sidebarLangBadge");
-    if (langBadgeEl) langBadgeEl.textContent = langMap[curLang] || curLang;
 
-    const local = computeLocalProgress();
-    let stats = { ...local, recentActivity: [] };
-    const user = JSON.parse(localStorage.getItem("examiq_user") || "null");
+    const localResults = JSON.parse(
+        localStorage.getItem("examiq_results") || "[]"
+    );
 
-    try {
-        const query = user && user.id ? `?userId=${encodeURIComponent(user.id)}` : "";
-        const res = await fetch("http://localhost:8080/api/dashboard/stats" + query);
-        if (res.ok) {
-            const data = await res.json();
-            stats = {
-                examsTaken: Math.max(data.examsTaken || 0, local.examsTaken),
-                avgScore: local.examsTaken > 0 ? local.avgScore : (data.avgScore || 0),
-                chaptersCompleted: Math.max(data.chaptersCompleted || 0, local.chaptersCompleted),
-                progress: local.progress > 0 ? local.progress : (data.progress || 0),
-                recentActivity: data.recentActivity || []
-            };
-        }
-    } catch (_) {}
-
-    document.getElementById("examsTaken").textContent = stats.examsTaken;
-    document.getElementById("avgScore").textContent = stats.avgScore + "%";
-    document.getElementById("chaptersCompleted").textContent = stats.chaptersCompleted;
-    document.getElementById("syllabusPercentStat").textContent = stats.progress + "%";
-    document.getElementById("overallProgress").style.width = stats.progress + "%";
-    document.getElementById("progressPercentLabel").textContent = stats.progress + "%";
-    document.getElementById("progressText").textContent = stats.progress + "% Complete across syllabus chapters";
-
-    renderRecentActivity(stats.recentActivity, local.results);
+    renderRecentActivity([],localResults);
+    renderStreak();
 }
 
-loadDashboard();
+/* EMBEDDED PAGE NAVIGATION */
 
 const embeddedPages = new Set([
     "syllabus.html",
@@ -992,155 +1712,443 @@ const embeddedPages = new Set([
 
 const dashboardHome = document.getElementById("dashboardHome");
 const pageFrame = document.getElementById("pageFrame");
+const moreMenu = document.getElementById("moreMenu");
+const moreToggle = document.getElementById("moreToggle");
+
 let frameResizeObserver = null;
 let frameMutationObserver = null;
+let frameHeightTimer = null;
+
+function canOpenPage(pageFile) {
+
+    const rules = getExamRules(getActiveExam());
+
+    if (
+        pageFile === "answer-evaluation.html" &&
+        !rules.answerEvaluation
+    ) {
+
+        alert(
+            "Answer Evaluation is not included in the regular preparation pattern for " +
+            getActiveExam() + "."
+        );
+
+        return false;
+    }
+
+    if (
+        pageFile === "current-affairs.html" &&
+        !rules.currentAffairs
+    ) {
+
+        alert(
+            "Current Affairs is not required for the selected " +
+            getActiveExam() + " preparation pattern."
+        );
+
+        return false;
+    }
+
+    return true;
+}
+
+function closeMoreMenu() {
+
+    moreMenu.classList.remove("open");
+    moreToggle.classList.remove("active");
+    moreToggle.setAttribute("aria-expanded","false");
+}
 
 function setActiveNav(pageFile) {
-    document.querySelectorAll(".side-nav a").forEach(link => {
-        const href = link.getAttribute("href");
-        link.classList.toggle("active", href === pageFile);
+
+    document.querySelectorAll(".mobile-nav a").forEach(link => {
+
+        link.classList.toggle(
+            "active",
+            link.dataset.page === pageFile
+        );
     });
+
+    const morePages = [
+        "mock-test.html",
+        "test-result.html",
+        "study-planner.html",
+        "answer-evaluation.html",
+        "current-affairs.html",
+        "profile.html"
+    ];
+
+    moreToggle.classList.toggle(
+        "active",
+        morePages.includes(pageFile)
+    );
+}
+
+function stopFrameObservers() {
+
+    if (frameResizeObserver) {
+        frameResizeObserver.disconnect();
+        frameResizeObserver = null;
+    }
+
+    if (frameMutationObserver) {
+        frameMutationObserver.disconnect();
+        frameMutationObserver = null;
+    }
+
+    if (frameHeightTimer) {
+        clearTimeout(frameHeightTimer);
+        frameHeightTimer = null;
+    }
 }
 
 function syncFrameHeight() {
-    if (pageFrame.classList.contains("hidden")) return;
+
+    if (
+        pageFrame.classList.contains("hidden") ||
+        !pageFrame.contentDocument
+    ) return;
+
     try {
+
         const doc = pageFrame.contentDocument;
-        if (!doc || !doc.body) return;
-        const height = Math.max(
-            doc.body.scrollHeight || 0,
-            doc.documentElement ? doc.documentElement.scrollHeight : 0,
-            720
-        );
-        pageFrame.style.height = (height + 24) + "px";
-    } catch (_) {}
+
+        if (!doc.body) return;
+
+        const body = doc.body;
+
+        const height = Math.ceil(Math.max(
+            body.scrollHeight,
+            body.offsetHeight,
+            body.getBoundingClientRect().height
+        ));
+
+        pageFrame.style.height = Math.max(height,1) + "px";
+
+    } catch(error) {
+
+        console.log("Could not measure embedded page height.");
+
+    }
 }
 
-function openPage(targetHref, pushHash = true) {
-    const cleanFile = (targetHref || "dashboard.html").split("?")[0].split("#")[0].split("/").pop();
+function scheduleFrameHeight() {
 
-    if (!cleanFile || cleanFile === "dashboard.html" || !embeddedPages.has(cleanFile)) {
+    clearTimeout(frameHeightTimer);
+
+    frameHeightTimer = setTimeout(() => {
+        syncFrameHeight();
+    },100);
+}
+
+function openPage(targetHref,pushHash=true) {
+
+    const cleanFile = (targetHref || "dashboard.html")
+        .split("?")[0]
+        .split("#")[0]
+        .split("/")
+        .pop();
+
+    closeMoreMenu();
+
+    if (
+        !cleanFile ||
+        cleanFile === "dashboard.html" ||
+        !embeddedPages.has(cleanFile)
+    ) {
+
+        stopFrameObservers();
+
         pageFrame.classList.add("hidden");
+        pageFrame.style.height = "0px";
         pageFrame.src = "about:blank";
+
         dashboardHome.classList.remove("hidden");
+
         setActiveNav("dashboard.html");
+
         if (pushHash && window.location.hash) {
-            history.pushState(null, "", "dashboard.html");
+            history.pushState(null,"","dashboard.html");
         }
+
         loadDashboard();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        window.scrollTo({top:0,behavior:"smooth"});
+
+        return;
+    }
+
+    if (!canOpenPage(cleanFile)) {
+
+        dashboardHome.classList.remove("hidden");
+        pageFrame.classList.add("hidden");
+        pageFrame.style.height = "0px";
+
+        setActiveNav("dashboard.html");
+
         return;
     }
 
     dashboardHome.classList.add("hidden");
     pageFrame.classList.remove("hidden");
+
     setActiveNav(cleanFile);
 
     const targetSrc = cleanFile + "?embed=1";
-    if (!pageFrame.getAttribute("src") || !pageFrame.getAttribute("src").endsWith(targetSrc)) {
-        pageFrame.style.height = "760px";
+    const currentSrc = pageFrame.getAttribute("src") || "";
+
+    if (!currentSrc.endsWith(targetSrc)) {
+
+        stopFrameObservers();
+
+        pageFrame.style.height = "0px";
         pageFrame.src = targetSrc;
+
     } else {
+
         syncFrameHeight();
+
     }
 
-    const hashName = "#" + cleanFile.replace(".html", "");
+    const hashName = "#" + cleanFile.replace(".html","");
+
     if (pushHash && window.location.hash !== hashName) {
-        history.pushState(null, "", hashName);
+        history.pushState(null,"",hashName);
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    window.scrollTo({top:0,behavior:"smooth"});
 }
 
-pageFrame.addEventListener("load", () => {
+/* FRAME LOAD */
+
+pageFrame.addEventListener("load",() => {
+
+    stopFrameObservers();
+
     try {
+
         const doc = pageFrame.contentDocument;
-        if (!doc || !doc.head || pageFrame.src === "about:blank") return;
+
+        if (
+            !doc ||
+            !doc.head ||
+            pageFrame.src === "about:blank"
+        ) return;
 
         const style = doc.createElement("style");
+
         style.textContent = `
-            header, .header { display: none !important; }
-            body { background: transparent !important; padding: 0 !important; margin: 0 !important; min-height: auto !important; }
-            .container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            html,
+            body {
+                min-height:0 !important;
+                height:auto !important;
+                overflow-y:hidden !important;
+            }
+
+            body {
+                background:transparent !important;
+                padding:0 !important;
+                margin:0 !important;
+            }
+
+            header,
+            .header {
+                display:none !important;
+            }
+
+            .container {
+                max-width:100% !important;
+                margin:0 !important;
+                padding:0 !important;
+            }
         `;
+
         doc.head.appendChild(style);
 
-        doc.addEventListener("click", (e) => {
-            setTimeout(() => {
-                syncFrameHeight();
-                loadDashboard();
-            }, 150);
+        doc.addEventListener("click",e => {
+
             const anchor = e.target.closest("a[href]");
+
             if (!anchor) return;
+
             const href = anchor.getAttribute("href");
-            if (!href || href.startsWith("http") || href.startsWith("#")) return;
-            const file = href.split("?")[0].split("#")[0].split("/").pop();
-            if (file === "dashboard.html" || embeddedPages.has(file)) {
+
+            if (
+                !href ||
+                href.startsWith("http") ||
+                href.startsWith("#")
+            ) return;
+
+            const file = href
+                .split("?")[0]
+                .split("#")[0]
+                .split("/")
+                .pop();
+
+            if (
+                file === "dashboard.html" ||
+                embeddedPages.has(file)
+            ) {
+
                 e.preventDefault();
                 openPage(file);
             }
         });
 
-        doc.addEventListener("change", () => {
+        doc.addEventListener("click",() => {
+
             setTimeout(() => {
                 syncFrameHeight();
                 loadDashboard();
-            }, 80);
+            },150);
         });
 
-        if (frameResizeObserver) frameResizeObserver.disconnect();
+        doc.addEventListener("change",() => {
+
+            setTimeout(() => {
+                syncFrameHeight();
+                loadDashboard();
+            },100);
+        });
+
         if (window.ResizeObserver && doc.body) {
-            frameResizeObserver = new ResizeObserver(syncFrameHeight);
+
+            frameResizeObserver = new ResizeObserver(() => {
+                scheduleFrameHeight();
+            });
+
             frameResizeObserver.observe(doc.body);
         }
 
-        if (frameMutationObserver) frameMutationObserver.disconnect();
         if (window.MutationObserver && doc.body) {
-            frameMutationObserver = new MutationObserver(() => setTimeout(syncFrameHeight, 30));
-            frameMutationObserver.observe(doc.body, { childList: true, subtree: true, attributes: true });
+
+            frameMutationObserver = new MutationObserver(() => {
+                scheduleFrameHeight();
+            });
+
+            frameMutationObserver.observe(doc.body,{
+                childList:true,
+                subtree:true,
+                attributes:true,
+                characterData:true
+            });
         }
 
         syncFrameHeight();
-    } catch (_) {}
+
+        setTimeout(syncFrameHeight,200);
+        setTimeout(syncFrameHeight,600);
+        setTimeout(syncFrameHeight,1200);
+
+    } catch(error) {
+
+        console.log("Workspace loaded.");
+    }
 });
 
-document.addEventListener("click", (e) => {
+/* DASHBOARD LINK CLICKS */
+
+document.addEventListener("click",e => {
+
     const anchor = e.target.closest("a[href]");
+
     if (!anchor) return;
+
     const href = anchor.getAttribute("href");
-    if (!href || href.startsWith("http") || href.startsWith("#")) return;
-    const file = href.split("?")[0].split("#")[0].split("/").pop();
-    if (file === "dashboard.html" || embeddedPages.has(file)) {
+
+    if (
+        !href ||
+        href.startsWith("http") ||
+        href.startsWith("#")
+    ) return;
+
+    const file = href
+        .split("?")[0]
+        .split("#")[0]
+        .split("/")
+        .pop();
+
+    if (
+        file === "dashboard.html" ||
+        embeddedPages.has(file)
+    ) {
+
         e.preventDefault();
         openPage(file);
     }
 });
 
+/* MORE MENU */
+
+moreToggle.addEventListener("click",e => {
+
+    e.stopPropagation();
+
+    const isOpen = moreMenu.classList.toggle("open");
+
+    moreToggle.classList.toggle("active",isOpen);
+
+    moreToggle.setAttribute(
+        "aria-expanded",
+        String(isOpen)
+    );
+});
+
+document.addEventListener("click",e => {
+
+    if (
+        !moreMenu.contains(e.target) &&
+        !moreToggle.contains(e.target)
+    ) {
+
+        closeMoreMenu();
+    }
+});
+
+/* HASH NAVIGATION */
+
 function syncFromHash() {
-    const hash = window.location.hash.replace("#", "").trim();
+
+    const hash = window.location.hash.replace("#","").trim();
+
     if (!hash) {
-        openPage("dashboard.html", false);
+        openPage("dashboard.html",false);
         return;
     }
+
     const candidate = hash + ".html";
+
     if (embeddedPages.has(candidate)) {
-        openPage(candidate, false);
+        openPage(candidate,false);
     }
 }
 
-window.addEventListener("hashchange", syncFromHash);
+window.addEventListener("hashchange",syncFromHash);
+window.addEventListener("popstate",syncFromHash);
+
 if (window.location.hash) {
     syncFromHash();
 }
 
+/* LOGOUT */
+
 function logout() {
+
     localStorage.removeItem("isLoggedIn");
     localStorage.removeItem("studentEmail");
     localStorage.removeItem("studentName");
     localStorage.removeItem("studentId");
     localStorage.removeItem("examiq_user");
     localStorage.removeItem("examiq_token");
+
     window.location.href = "auth.html";
 }
+
+/* INITIAL LOAD */
+
+loadDashboard();
+
 </script>
+
 </body>
 </html>

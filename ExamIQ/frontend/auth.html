@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PrepIQ | Login</title>
+    <meta name="theme-color" content="#dceaff">
+    <title>PixieIQ | Login & Sign Up</title>
 
     <style>
         * {
@@ -81,7 +82,7 @@
             font-size: 14px;
         }
 
-        input, select {
+        input {
             width: 100%;
             padding: 13px;
             border: 1px solid #d6deec;
@@ -91,7 +92,7 @@
             background: white;
         }
 
-        input:focus, select:focus {
+        input:focus {
             border-color: #397edb;
         }
 
@@ -157,10 +158,10 @@
             font-size: 14px;
         }
 
-        .language-note {
-            color: #8293a7;
-            font-size: 12px;
-            margin-top: 6px;
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 25px 20px;
+            }
         }
     </style>
 </head>
@@ -169,7 +170,7 @@
 
 <div class="auth-container">
 
-    <div class="logo">PrepIQ 🩵</div>
+    <div class="logo">PixieIQ 🩵</div>
     <p class="subtitle">Your personal AI study companion</p>
 
     <div class="tabs">
@@ -185,17 +186,19 @@
     <form id="loginForm">
 
         <div class="form-group">
-            <label>Email Address</label>
+            <label for="loginEmail">Email Address</label>
             <input type="email" id="loginEmail"
-                placeholder="Enter your email" required>
+                placeholder="Enter your email"
+                autocomplete="email" required>
         </div>
 
         <div class="form-group">
-            <label>Password</label>
+            <label for="loginPassword">Password</label>
 
             <div class="password-wrapper">
                 <input type="password" id="loginPassword"
-                    placeholder="Enter your password" required>
+                    placeholder="Enter your password"
+                    autocomplete="current-password" required>
 
                 <button type="button" class="toggle-password"
                     onclick="togglePassword('loginPassword', this)">
@@ -215,40 +218,27 @@
     <form id="signupForm" class="hidden">
 
         <div class="form-group">
-            <label>Full Name</label>
+            <label for="signupName">Full Name</label>
             <input type="text" id="signupName"
-                placeholder="Enter your full name" required>
+                placeholder="Enter your full name"
+                autocomplete="name" required>
         </div>
 
         <div class="form-group">
-            <label>Email Address</label>
+            <label for="signupEmail">Email Address</label>
             <input type="email" id="signupEmail"
-                placeholder="Enter your email" required>
-        </div>
-
-        <!-- LANGUAGE SELECTION -->
-
-        <div class="form-group">
-            <label for="signupLanguage">Preferred Language</label>
-
-            <select id="signupLanguage" required>
-                <option value="English" selected>🇬🇧 English</option>
-                <option value="Hindi">🇮🇳 हिंदी (Hindi)</option>
-                <option value="Marathi">🇮🇳 मराठी (Marathi)</option>
-            </select>
-
-            <p class="language-note">
-                You can change your language later in Settings.
-            </p>
+                placeholder="Enter your email"
+                autocomplete="email" required>
         </div>
 
         <div class="form-group">
-            <label>Password</label>
+            <label for="signupPassword">Password</label>
 
             <div class="password-wrapper">
                 <input type="password" id="signupPassword"
                     placeholder="Create a password"
-                    minlength="6" required>
+                    minlength="6"
+                    autocomplete="new-password" required>
 
                 <button type="button" class="toggle-password"
                     onclick="togglePassword('signupPassword', this)">
@@ -258,9 +248,10 @@
         </div>
 
         <div class="form-group">
-            <label>Confirm Password</label>
+            <label for="confirmPassword">Confirm Password</label>
             <input type="password" id="confirmPassword"
-                placeholder="Confirm your password" required>
+                placeholder="Confirm your password"
+                autocomplete="new-password" required>
         </div>
 
         <button type="submit" class="submit-btn" id="signupButton">
@@ -284,6 +275,11 @@
     const signupTab = document.getElementById("signupTab");
 
     const message = document.getElementById("message");
+
+    const API_URL = "http://localhost:8080/api/users";
+
+    // Remove obsolete language preference
+    localStorage.removeItem("studentLanguage");
 
     // Check existing login session
     if (localStorage.getItem("isLoggedIn") === "true") {
@@ -331,10 +327,13 @@
         }
     }
 
-    // Password hashing for this temporary demo
+    // Password hashing
     async function hashPassword(password) {
-        const data = new TextEncoder().encode(password);
+        if (!window.crypto || !crypto.subtle) {
+            throw new Error("Secure password hashing is unavailable. Open PixieIQ using localhost or HTTPS.");
+        }
 
+        const data = new TextEncoder().encode(password);
         const hash = await crypto.subtle.digest("SHA-256", data);
 
         return Array.from(new Uint8Array(hash))
@@ -342,24 +341,61 @@
             .join("");
     }
 
-    // Get registered users
+    // Get registered users safely
     function getUsers() {
-        return JSON.parse(localStorage.getItem("prepiqUsers") || "{}");
+        try {
+            return JSON.parse(
+                localStorage.getItem("prepiqUsers") || "{}"
+            );
+        } catch (error) {
+            return {};
+        }
+    }
+
+    // Save registered users
+    function saveUsers(users) {
+        localStorage.setItem("prepiqUsers", JSON.stringify(users));
+    }
+
+    // Save login session
+    function createSession(name, email, userData = {}) {
+
+        localStorage.setItem("isLoggedIn", "true");
+        localStorage.setItem("studentEmail", email);
+        localStorage.setItem("studentName", name);
+
+        localStorage.setItem(
+            "examiq_user",
+            JSON.stringify({
+                ...userData,
+                fullName: name,
+                email: email
+            })
+        );
+
     }
 
     // SIGNUP
     signupForm.addEventListener("submit", async function(event) {
+
         event.preventDefault();
 
         const button = document.getElementById("signupButton");
         button.disabled = true;
 
         try {
-            const name = document.getElementById("signupName").value.trim();
-            const email = document.getElementById("signupEmail").value.trim().toLowerCase();
-            const password = document.getElementById("signupPassword").value;
-            const confirmPassword = document.getElementById("confirmPassword").value;
-            const language = document.getElementById("signupLanguage").value || "English";
+
+            const name = document.getElementById("signupName")
+                .value.trim();
+
+            const email = document.getElementById("signupEmail")
+                .value.trim().toLowerCase();
+
+            const password = document.getElementById("signupPassword")
+                .value;
+
+            const confirmPassword = document.getElementById("confirmPassword")
+                .value;
 
             if (!name) {
                 showMessage("Please enter your name!", "red");
@@ -367,7 +403,10 @@
             }
 
             if (password.length < 6) {
-                showMessage("Password must be at least 6 characters long!", "red");
+                showMessage(
+                    "Password must be at least 6 characters long!",
+                    "red"
+                );
                 return;
             }
 
@@ -378,121 +417,206 @@
 
             const users = getUsers();
 
-            let registeredViaBackend = false;
-            try {
-                const res = await fetch("http://localhost:8080/api/users/register", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ fullName: name, email, password })
-                });
-                const data = await res.json();
-                if (!res.ok) {
-                    showMessage(data.message || "Registration failed!", "red");
-                    return;
-                }
-                registeredViaBackend = true;
-            } catch (networkErr) {
-                // Backend offline: fall back to localStorage demo auth
-                if (users[email]) {
-                    showMessage("This email is already registered!", "red");
-                    return;
-                }
+            if (users[email]) {
+                showMessage(
+                    "This email is already registered! Please login.",
+                    "red"
+                );
+                return;
             }
 
-            if (!registeredViaBackend || !users[email]) {
-                const passwordHash = await hashPassword(password);
-                users[email] = {
-                    name: name,
-                    passwordHash: passwordHash,
-                    language: language
-                };
-                localStorage.setItem("prepiqUsers", JSON.stringify(users));
-            } else {
-                users[email].language = language;
-                localStorage.setItem("prepiqUsers", JSON.stringify(users));
+            const passwordHash = await hashPassword(password);
+
+            let backendAvailable = false;
+
+            try {
+
+                const response = await fetch(
+                    API_URL + "/register",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            fullName: name,
+                            email: email,
+                            password: password
+                        })
+                    }
+                );
+
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    showMessage(
+                        data.message || "Registration failed. Please check your details.",
+                        "red"
+                    );
+                    return;
+                }
+
+                backendAvailable = true;
+
+            } catch (error) {
+                console.log("Backend unavailable. Using local registration.");
             }
-            localStorage.setItem("studentLanguage", language);
+
+            users[email] = {
+                name: name,
+                passwordHash: passwordHash
+            };
+
+            saveUsers(users);
 
             signupForm.reset();
             showLogin();
 
             document.getElementById("loginEmail").value = email;
 
-            showMessage("Account created successfully! Please login.", "green");
+            showMessage(
+                backendAvailable
+                    ? "Account created successfully! Please login."
+                    : "Account created successfully! Please login. (Local mode)",
+                "green"
+            );
 
         } catch (error) {
-            showMessage("Something went wrong. Please try again.", "red");
+
+            console.error("Signup error:", error);
+
+            showMessage(
+                error.message || "Something went wrong. Please try again.",
+                "red"
+            );
+
         } finally {
             button.disabled = false;
         }
+
     });
 
     // LOGIN
     loginForm.addEventListener("submit", async function(event) {
+
         event.preventDefault();
 
         const button = document.getElementById("loginButton");
         button.disabled = true;
 
         try {
-            const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-            const password = document.getElementById("loginPassword").value;
 
+            const email = document.getElementById("loginEmail")
+                .value.trim().toLowerCase();
+
+            const password = document.getElementById("loginPassword")
+                .value;
+
+            // First attempt: Backend login
             try {
-                const res = await fetch("http://localhost:8080/api/users/login", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email, password })
-                });
-                const data = await res.json();
-                if (res.ok && data.user) {
-                    const localUsers = getUsers();
-                    const savedLang = (localUsers[email] && localUsers[email].language) || localStorage.getItem("studentLanguage") || "English";
-                    localStorage.setItem("examiq_user", JSON.stringify(data.user));
-                    localStorage.setItem("examiq_token", data.token || "");
-                    localStorage.setItem("isLoggedIn", "true");
-                    localStorage.setItem("studentEmail", data.user.email || email);
-                    localStorage.setItem("studentName", data.user.fullName || "Student");
-                    localStorage.setItem("studentId", String(data.user.id || ""));
-                    localStorage.setItem("studentLanguage", savedLang);
-                    window.location.href = "dashboard.html";
-                    return;
-                } else if (res.status === 401 || res.status === 400) {
-                    showMessage(data.message || "Invalid email or password!", "red");
+
+                const response = await fetch(
+                    API_URL + "/login",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            email: email,
+                            password: password
+                        })
+                    }
+                );
+
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok && data.user) {
+
+                    const userName =
+                        data.user.fullName ||
+                        data.user.name ||
+                        "Student";
+
+                    createSession(
+                        userName,
+                        data.user.email || email,
+                        data.user
+                    );
+
+                    localStorage.setItem(
+                        "examiq_token",
+                        data.token || ""
+                    );
+
+                    if (data.user.id) {
+                        localStorage.setItem(
+                            "studentId",
+                            String(data.user.id)
+                        );
+                    }
+
+                    window.location.replace("dashboard.html");
                     return;
                 }
-            } catch (networkErr) {
-                // Backend offline: fall back to localStorage demo auth
+
+                console.log(
+                    "Backend login unsuccessful. Checking local account."
+                );
+
+            } catch (networkError) {
+
+                console.log(
+                    "Backend unavailable. Checking local account."
+                );
+
             }
 
+            // Second attempt: Local account login
             const users = getUsers();
             const user = users[email];
 
             if (!user) {
-                showMessage("Account not found! Please sign up first.", "red");
+                showMessage(
+                    "Account not found! Please sign up first.",
+                    "red"
+                );
                 return;
             }
 
             const enteredHash = await hashPassword(password);
 
             if (enteredHash !== user.passwordHash) {
-                showMessage("Incorrect password! Please try again.", "red");
+                showMessage(
+                    "Incorrect password! Please try again.",
+                    "red"
+                );
                 return;
             }
 
-            localStorage.setItem("isLoggedIn", "true");
-            localStorage.setItem("studentEmail", email);
-            localStorage.setItem("studentName", user.name);
-            localStorage.setItem("studentLanguage", user.language || "English");
-            localStorage.setItem("examiq_user", JSON.stringify({ fullName: user.name, email }));
+            createSession(
+                user.name || "Student",
+                email
+            );
 
-            window.location.href = "dashboard.html";
+            localStorage.removeItem("examiq_token");
+            localStorage.removeItem("studentId");
+
+            window.location.replace("dashboard.html");
 
         } catch (error) {
-            showMessage("Login failed. Please try again.", "red");
+
+            console.error("Login error:", error);
+
+            showMessage(
+                error.message || "Login failed. Please try again.",
+                "red"
+            );
+
         } finally {
             button.disabled = false;
         }
+
     });
 
 </script>

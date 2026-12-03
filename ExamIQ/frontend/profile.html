@@ -1,112 +1,281 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PrepIQ | Profile</title>
+
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
-body { background: linear-gradient(160deg, #EAF2FA 0%, #F2EEFF 100%); color: #142B4A; min-height: 100vh; padding: 28px 18px; }
-.container { max-width: 820px; margin: auto; }
-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
-.logo { font-size: 24px; font-weight: 800; color: #315C85; text-decoration: none; }
-.back { text-decoration: none; color: #315C85; font-weight: 700; font-size: 14px; }
-.card { background: white; border: 1px solid #DCE5EF; border-radius: 18px; padding: 26px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(20,43,74,0.04); }
-.profile-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-.avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #315C85, #6B5CE7); color: white; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; }
-.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
-.stat-box { background: #EAF2FA; padding: 16px; border-radius: 12px; text-align: center; }
-.stat-box strong { display: block; font-size: 22px; color: #315C85; margin-top: 4px; }
-.btn { padding: 11px 20px; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; font-size: 14px; }
-.btn-primary { background: #315C85; color: white; }
-.btn-secondary { background: #DCE5EF; color: #142B4A; margin-left: 8px; }
-@media (max-width: 560px) { .stats-grid { grid-template-columns: 1fr; } }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(160deg, #EAF2FA 0%, #F2EEFF 100%);
+    color: #142B4A;
+    min-height: 100vh;
+    padding: 28px 18px;
+}
+
+.container {
+    max-width: 820px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    color: #315C85;
+    text-decoration: none;
+}
+
+.back {
+    text-decoration: none;
+    color: #315C85;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #DCE5EF;
+    border-radius: 18px;
+    padding: 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 20px rgba(20,43,74,0.04);
+}
+
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #315C85, #6B5CE7);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.stat-box {
+    background: #EAF2FA;
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.stat-box strong {
+    display: block;
+    font-size: 22px;
+    color: #315C85;
+    margin-top: 4px;
+}
+
+.btn {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 14px;
+}
+
+.btn-primary {
+    background: #315C85;
+    color: white;
+}
+
+.btn-secondary {
+    background: #DCE5EF;
+    color: #142B4A;
+    margin-left: 8px;
+}
+
+@media (max-width: 560px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
 </head>
+
 <body>
+
 <div class="container">
+
     <header>
         <a href="dashboard.html" class="logo">PrepIQ 🩵</a>
         <a href="dashboard.html" class="back">← Back to Dashboard</a>
     </header>
 
+    <!-- Profile Information -->
     <div class="card">
+
         <div class="profile-top">
+
             <div class="avatar" id="avatarCircle">S</div>
+
             <div>
                 <h1 id="profileName">Student</h1>
-                <p id="profileEmail" style="color:#6F8299; margin-top:4px;">student@examiq.com</p>
-                <p style="margin-top:6px; font-size:13px;"><strong>Role:</strong> <span id="profileRole">STUDENT</span> · <strong>Target Exam:</strong> <span id="profileExam">-</span></p>
+
+                <p id="profileEmail" style="color:#6F8299; margin-top:4px;">
+                    student@examiq.com
+                </p>
+
+                <p style="margin-top:6px; font-size:13px;">
+                    <strong>Role:</strong>
+                    <span id="profileRole">STUDENT</span>
+                    ·
+                    <strong>Target Exam:</strong>
+                    <span id="profileExam">-</span>
+                </p>
             </div>
+
         </div>
 
+        <!-- Performance Statistics -->
         <div class="stats-grid">
-            <div class="stat-box"><span>Tests Taken</span><strong id="statTests">0</strong></div>
-            <div class="stat-box"><span>Average Score</span><strong id="statAvg">0%</strong></div>
-            <div class="stat-box"><span>Best Score</span><strong id="statBest">0%</strong></div>
+
+            <div class="stat-box">
+                <span>Tests Taken</span>
+                <strong id="statTests">0</strong>
+            </div>
+
+            <div class="stat-box">
+                <span>Average Score</span>
+                <strong id="statAvg">0%</strong>
+            </div>
+
+            <div class="stat-box">
+                <span>Best Score</span>
+                <strong id="statBest">0%</strong>
+            </div>
+
         </div>
+
     </div>
 
+    <!-- Account Settings -->
     <div class="card">
-        <h2 style="margin-bottom:10px;">Account Settings &amp; Language</h2>
-        <p style="color:#6F8299; margin-bottom:12px; font-size:14px;">Update your preferred language or review your mock test performance.</p>
-        <div style="margin-bottom:16px; max-width:280px;">
-            <label for="langSelect" style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Preferred Language</label>
-            <select id="langSelect" onchange="saveLanguage()" style="width:100%; padding:10px; border:1px solid #DCE5EF; border-radius:9px; font-size:14px;">
-                <option value="English">🇬🇧 English</option>
-                <option value="Hindi">🇮🇳 हिंदी (Hindi)</option>
-                <option value="Marathi">🇮🇳 मराठी (Marathi)</option>
-            </select>
-        </div>
-        <a href="test-result.html" class="btn btn-primary">View All Test Results</a>
-        <button class="btn btn-secondary" onclick="logout()">Logout</button>
+
+        <h2 style="margin-bottom:16px;">
+            Account Settings
+        </h2>
+
+        <a href="test-result.html" class="btn btn-primary">
+            View All Test Results
+        </a>
+
+        <button class="btn btn-secondary" onclick="logout()">
+            Logout
+        </button>
+
     </div>
+
 </div>
 
 <script>
+
+// Check login status
 if (localStorage.getItem("isLoggedIn") !== "true") {
     window.location.href = "auth.html";
 }
+
+// Get student information
 const name = localStorage.getItem("studentName") || "Student";
 const email = localStorage.getItem("studentEmail") || "guest";
-const user = JSON.parse(localStorage.getItem("examiq_user") || "null");
-const exam = localStorage.getItem("selectedExam_" + email) || localStorage.getItem("selectedExam") || "Not Selected";
 
-document.getElementById("avatarCircle").textContent = name.trim().charAt(0).toUpperCase() || "S";
+const user = JSON.parse(
+    localStorage.getItem("examiq_user") || "null"
+);
+
+const exam =
+    localStorage.getItem("selectedExam_" + email) ||
+    localStorage.getItem("selectedExam") ||
+    "Not Selected";
+
+// Display profile information
+document.getElementById("avatarCircle").textContent =
+    name.trim().charAt(0).toUpperCase() || "S";
+
 document.getElementById("profileName").textContent = name;
 document.getElementById("profileEmail").textContent = email;
-document.getElementById("profileRole").textContent = (user && user.role) ? user.role : "STUDENT";
+
+document.getElementById("profileRole").textContent =
+    (user && user.role) ? user.role : "STUDENT";
+
 document.getElementById("profileExam").textContent = exam;
 
-const results = JSON.parse(localStorage.getItem("examiq_results") || "[]");
-const avg = results.length ? Math.round(results.reduce((s, r) => s + (Number(r.score) || 0), 0) / results.length) : 0;
-const best = results.length ? Math.max(...results.map(r => Number(r.score) || 0)) : 0;
-document.getElementById("statTests").textContent = results.length;
-document.getElementById("statAvg").textContent = avg + "%";
-document.getElementById("statBest").textContent = best + "%";
+// Get test results
+const results = JSON.parse(
+    localStorage.getItem("examiq_results") || "[]"
+);
 
-const langSelect = document.getElementById("langSelect");
-langSelect.value = localStorage.getItem("studentLanguage") || "English";
+// Calculate performance
+const avg = results.length
+    ? Math.round(
+        results.reduce(
+            (s, r) => s + (Number(r.score) || 0), 0
+        ) / results.length
+      )
+    : 0;
 
-function saveLanguage() {
-    const lang = langSelect.value;
-    localStorage.setItem("studentLanguage", lang);
-    const users = JSON.parse(localStorage.getItem("prepiqUsers") || "{}");
-    if (users[email]) {
-        users[email].language = lang;
-        localStorage.setItem("prepiqUsers", JSON.stringify(users));
-    }
-}
+const best = results.length
+    ? Math.max(...results.map(r => Number(r.score) || 0))
+    : 0;
 
+// Display statistics
+document.getElementById("statTests").textContent =
+    results.length;
+
+document.getElementById("statAvg").textContent =
+    avg + "%";
+
+document.getElementById("statBest").textContent =
+    best + "%";
+
+// Logout function
 function logout() {
+
     localStorage.removeItem("isLoggedIn");
     localStorage.removeItem("studentEmail");
     localStorage.removeItem("studentName");
     localStorage.removeItem("studentId");
     localStorage.removeItem("examiq_user");
     localStorage.removeItem("examiq_token");
+
     (window.top || window).location.href = "auth.html";
 }
+
 </script>
+
 </body>
 </html>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -212,6 +213,14 @@ select {
     .result-grid {
         grid-template-columns: repeat(2, 1fr);
     }
+
+    .card {
+        padding: 20px;
+    }
+
+    .nav-row {
+        flex-wrap: wrap;
+    }
 }
 </style>
 </head>
@@ -244,6 +253,7 @@ select {
             <span class="pill" id="questionCounter">Question 1 of 20</span>
             <span class="pill" id="timerBadge">20:00</span>
         </div>
+
         <div class="progress-track">
             <div class="progress-fill" id="progressFill"></div>
         </div>
@@ -261,6 +271,7 @@ select {
 
     <div id="resultScreen" class="card hidden">
         <h1>Test Result 🎯</h1>
+
         <div class="result-grid">
             <div class="result-box"><span>Score</span><strong id="finalScore">0%</strong></div>
             <div class="result-box"><span>Correct</span><strong id="correctCount">0</strong></div>
@@ -286,7 +297,11 @@ if (localStorage.getItem("isLoggedIn") !== "true") {
 
 const studentEmail = localStorage.getItem("studentEmail") || "guest";
 const examSelect = document.getElementById("examSelect");
-const savedExam = localStorage.getItem("selectedExam_" + studentEmail) || localStorage.getItem("selectedExam");
+
+const savedExam =
+    localStorage.getItem("selectedExam_" + studentEmail) ||
+    localStorage.getItem("selectedExam");
+
 if (savedExam) {
     for (const opt of examSelect.options) {
         if (opt.value === savedExam) {
@@ -298,9 +313,11 @@ if (savedExam) {
 
 function mapExamToId(name) {
     const n = (name || "").toLowerCase();
+
     if (n.includes("jee")) return 1;
     if (n.includes("neet")) return 2;
     if (n.includes("ssc") || n.includes("banking") || n.includes("railway")) return 3;
+
     return 4;
 }
 
@@ -315,6 +332,7 @@ function normalizeQuestion(q, idx) {
     const options = Array.isArray(q.options) && q.options.length > 0
         ? q.options
         : [q.optionA, q.optionB, q.optionC, q.optionD].filter(Boolean);
+
     return {
         id: q.id ?? (idx + 1),
         question: q.question || q.questionText || "Question",
@@ -327,6 +345,7 @@ function normalizeQuestion(q, idx) {
 
 function fallbackQuestions(examId) {
     const list = [];
+
     for (let i = 1; i <= 20; i++) {
         list.push({
             id: i,
@@ -337,6 +356,7 @@ function fallbackQuestions(examId) {
             difficulty: i <= 7 ? "EASY" : (i <= 14 ? "MEDIUM" : "HARD")
         });
     }
+
     return list;
 }
 
@@ -351,6 +371,7 @@ async function startTest() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ examId, questionCount: 20 })
         });
+
         if (res.ok) {
             const data = await res.json();
             raw = Array.isArray(data) ? data : (data.questions || []);
@@ -362,8 +383,13 @@ async function startTest() {
             const aiRes = await fetch("http://localhost:5000/api/ai/generate-mock-test", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ examId, questionCount: 20, studentLevel: "medium" })
+                body: JSON.stringify({
+                    examId,
+                    questionCount: 20,
+                    studentLevel: "medium"
+                })
             });
+
             if (aiRes.ok) {
                 const aiData = await aiRes.json();
                 raw = Array.isArray(aiData) ? aiData : (aiData.questions || []);
@@ -371,7 +397,10 @@ async function startTest() {
         } catch (_) {}
     }
 
-    questions = raw.length ? raw.map(normalizeQuestion) : fallbackQuestions(examId);
+    questions = raw.length
+        ? raw.map(normalizeQuestion)
+        : fallbackQuestions(examId);
+
     currentIndex = 0;
     answers = {};
     submitted = false;
@@ -383,11 +412,16 @@ async function startTest() {
     document.getElementById("questionScreen").classList.remove("hidden");
 
     updateTimer();
+
     if (timerInterval) clearInterval(timerInterval);
+
     timerInterval = setInterval(() => {
         timeLeft--;
         updateTimer();
-        if (timeLeft <= 0) submitTest();
+
+        if (timeLeft <= 0) {
+            submitTest();
+        }
     }, 1000);
 
     renderQuestion();
@@ -396,14 +430,19 @@ async function startTest() {
 function updateTimer() {
     const m = Math.floor(Math.max(0, timeLeft) / 60);
     const s = Math.max(0, timeLeft) % 60;
+
     document.getElementById("timerBadge").textContent =
         String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
 }
 
 function renderQuestion() {
     const q = questions[currentIndex];
-    document.getElementById("questionCounter").textContent = `Question ${currentIndex + 1} of ${questions.length}`;
-    document.getElementById("progressFill").style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+
+    document.getElementById("questionCounter").textContent =
+        `Question ${currentIndex + 1} of ${questions.length}`;
+
+    document.getElementById("progressFill").style.width =
+        `${((currentIndex + 1) / questions.length) * 100}%`;
 
     const area = document.getElementById("questionArea");
     area.innerHTML = "";
@@ -411,27 +450,37 @@ function renderQuestion() {
     const qEl = document.createElement("div");
     qEl.className = "question-text";
     qEl.textContent = `${currentIndex + 1}. ${q.question}`;
+
     area.appendChild(qEl);
 
     const ul = document.createElement("ul");
     ul.className = "options-list";
+
     q.options.forEach((opt, idx) => {
         const li = document.createElement("li");
         const label = document.createElement("label");
         const input = document.createElement("input");
+
         input.type = "radio";
         input.name = `q_${currentIndex}`;
         input.checked = answers[q.id] === idx;
-        input.addEventListener("change", () => { answers[q.id] = idx; });
+
+        input.addEventListener("change", () => {
+            answers[q.id] = idx;
+        });
+
         label.appendChild(input);
         label.appendChild(document.createTextNode(opt));
         li.appendChild(label);
         ul.appendChild(li);
     });
+
     area.appendChild(ul);
 
     document.getElementById("prevBtn").disabled = currentIndex === 0;
+
     const isLast = currentIndex === questions.length - 1;
+
     document.getElementById("nextBtn").classList.toggle("hidden", isLast);
     document.getElementById("submitBtn").classList.toggle("hidden", !isLast);
 }
@@ -452,45 +501,64 @@ function nextQuestion() {
 
 async function submitTest() {
     if (submitted || !questions.length) return;
+
     submitted = true;
+
     if (timerInterval) {
         clearInterval(timerInterval);
         timerInterval = null;
     }
 
-    let correct = 0, wrong = 0, unattempted = 0;
+    let correct = 0;
+    let wrong = 0;
+    let unattempted = 0;
+
     const topicStats = {};
 
     questions.forEach(q => {
         const topic = q.topic || "General";
-        if (!topicStats[topic]) topicStats[topic] = { correct: 0, total: 0 };
+
+        if (!topicStats[topic]) {
+            topicStats[topic] = { correct: 0, total: 0 };
+        }
+
         topicStats[topic].total++;
 
-        if (answers[q.id] === undefined) unattempted++;
-        else if (answers[q.id] === q.correctAnswer) {
+        if (answers[q.id] === undefined) {
+            unattempted++;
+        } else if (answers[q.id] === q.correctAnswer) {
             correct++;
             topicStats[topic].correct++;
-        } else wrong++;
+        } else {
+            wrong++;
+        }
     });
 
     const score = Math.round((correct / questions.length) * 100);
+
     document.getElementById("finalScore").textContent = score + "%";
     document.getElementById("correctCount").textContent = correct;
     document.getElementById("wrongCount").textContent = wrong;
     document.getElementById("unattemptedCount").textContent = unattempted;
 
     const weakTopics = Object.entries(topicStats)
-        .map(([topic, s]) => ({ topic, pct: Math.round((s.correct / s.total) * 100) }))
+        .map(([topic, s]) => ({
+            topic,
+            pct: Math.round((s.correct / s.total) * 100)
+        }))
         .filter(item => item.pct < 60)
         .sort((a, b) => a.pct - b.pct);
 
     const weakList = document.getElementById("weakTopicsList");
     weakList.innerHTML = "";
+
     if (!weakTopics.length) {
         const li = document.createElement("li");
+
         li.style.background = "#DDF1E7";
         li.style.color = "#39785C";
         li.textContent = "Awesome! No weak topics detected in this test.";
+
         weakList.appendChild(li);
     } else {
         weakTopics.forEach(w => {
@@ -505,7 +573,11 @@ async function submitTest() {
 
     const examName = examSelect.value;
     const examId = mapExamToId(examName);
-    const results = JSON.parse(localStorage.getItem("examiq_results") || "[]");
+
+    const results = JSON.parse(
+        localStorage.getItem("examiq_results") || "[]"
+    );
+
     results.push({
         exam: examName,
         examId,
@@ -516,9 +588,27 @@ async function submitTest() {
         weakTopics: weakTopics.map(w => w.topic),
         date: new Date().toISOString()
     });
+
     localStorage.setItem("examiq_results", JSON.stringify(results));
 
-    const user = JSON.parse(localStorage.getItem("examiq_user") || "null");
+    // Update the study streak only after the test result is saved.
+    try {
+        if (
+            window.parent !== window &&
+            typeof window.parent.trackStudyActivity === "function"
+        ) {
+            window.parent.trackStudyActivity("mock-test");
+        } else if (typeof window.trackStudyActivity === "function") {
+            window.trackStudyActivity("mock-test");
+        }
+    } catch (error) {
+        console.error("Could not update study streak:", error);
+    }
+
+    const user = JSON.parse(
+        localStorage.getItem("examiq_user") || "null"
+    );
+
     if (user && user.id) {
         fetch("http://localhost:8080/api/mock-test/submit", {
             method: "POST",

@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PrepIQ | Syllabus Tracker</title>
+<title>PixieIQ | Syllabus Tracker</title>
 
 <style>
 :root {
@@ -278,7 +278,7 @@ select:focus,input:focus {
 <body>
 
 <header>
-    <h2>PrepIQ 📘</h2>
+    <h2>PixieIQ 🩵</h2>
     <a href="dashboard.html">← Dashboard</a>
 </header>
 
@@ -339,9 +339,6 @@ select:focus,input:focus {
 <script>
 /* -----------------------------------------
    EXAM SYLLABUS DATA
-   Official structure where available.
-   Preparation topics are used where exams
-   do not publish a fixed chapter-wise list.
 ------------------------------------------ */
 
 const syllabusData = {
@@ -1155,516 +1152,107 @@ const syllabusData = {
 
 "GATE": {
 "CS": [
-["General Aptitude",[
-"Verbal Aptitude",
-"Quantitative Aptitude",
-"Analytical Aptitude",
-"Spatial Aptitude"
-]],
-["Engineering Mathematics",[
-"Discrete Mathematics",
-"Linear Algebra",
-"Calculus",
-"Probability and Statistics"
-]],
-["Digital Logic",[
-"Boolean Algebra",
-"Combinational Circuits",
-"Sequential Circuits",
-"Number Representation"
-]],
-["Computer Organization and Architecture",[
-"Machine Instructions",
-"Addressing Modes",
-"Processor Organization",
-"Memory Hierarchy",
-"I/O Interface"
-]],
-["Programming and Data Structures",[
-"C Programming",
-"Recursion",
-"Arrays",
-"Stacks and Queues",
-"Linked Lists",
-"Trees",
-"Graphs",
-"Hashing"
-]],
-["Algorithms",[
-"Searching",
-"Sorting",
-"Divide and Conquer",
-"Greedy Algorithms",
-"Dynamic Programming",
-"Graph Algorithms"
-]],
-["Theory of Computation",[
-"Regular Languages",
-"Finite Automata",
-"Context Free Grammars",
-"Pushdown Automata",
-"Turing Machines",
-"Decidability"
-]],
-["Compiler Design",[
-"Lexical Analysis",
-"Parsing",
-"Syntax Directed Translation",
-"Runtime Environments",
-"Code Generation"
-]],
-["Operating Systems",[
-"Processes and Threads",
-"CPU Scheduling",
-"Synchronization",
-"Deadlocks",
-"Memory Management",
-"File Systems"
-]],
-["Databases",[
-"ER Model",
-"Relational Model",
-"SQL",
-"Normalization",
-"Transactions",
-"Indexing"
-]],
-["Computer Networks",[
-"Network Architecture",
-"Data Link Layer",
-"Network Layer",
-"Transport Layer",
-"Application Layer"
-]]
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Discrete Mathematics","Linear Algebra","Calculus","Probability and Statistics"]],
+["Digital Logic",["Boolean Algebra","Combinational Circuits","Sequential Circuits","Number Representation"]],
+["Computer Organization and Architecture",["Machine Instructions","Addressing Modes","Processor Organization","Memory Hierarchy","I/O Interface"]],
+["Programming and Data Structures",["C Programming","Recursion","Arrays","Stacks and Queues","Linked Lists","Trees","Graphs","Hashing"]],
+["Algorithms",["Searching","Sorting","Divide and Conquer","Greedy Algorithms","Dynamic Programming","Graph Algorithms"]],
+["Theory of Computation",["Regular Languages","Finite Automata","Context Free Grammars","Pushdown Automata","Turing Machines","Decidability"]],
+["Compiler Design",["Lexical Analysis","Parsing","Syntax Directed Translation","Runtime Environments","Code Generation"]],
+["Operating Systems",["Processes and Threads","CPU Scheduling","Synchronization","Deadlocks","Memory Management","File Systems"]],
+["Databases",["ER Model","Relational Model","SQL","Normalization","Transactions","Indexing"]],
+["Computer Networks",["Network Architecture","Data Link Layer","Network Layer","Transport Layer","Application Layer"]]
 ],
 "DA": [
-["General Aptitude",[
-"Verbal Aptitude",
-"Quantitative Aptitude",
-"Analytical Aptitude",
-"Spatial Aptitude"
-]],
-["Probability and Statistics",[
-"Counting",
-"Probability",
-"Random Variables",
-"Common Distributions",
-"Descriptive Statistics",
-"Sampling",
-"Hypothesis Testing"
-]],
-["Linear Algebra",[
-"Vector Spaces",
-"Matrices",
-"Linear Transformations",
-"Eigenvalues and Eigenvectors",
-"Matrix Factorization"
-]],
-["Calculus and Optimization",[
-"Limits",
-"Continuity",
-"Differentiation",
-"Integration",
-"Optimization"
-]],
-["Programming and Data Structures",[
-"Python Programming",
-"Basic Data Structures",
-"Stacks and Queues",
-"Trees and Graphs",
-"Searching and Sorting"
-]],
-["Database Management and Warehousing",[
-"Relational Databases",
-"SQL",
-"Normalization",
-"Data Warehousing",
-"OLAP"
-]],
-["Machine Learning",[
-"Regression",
-"Classification",
-"Clustering",
-"Decision Trees",
-"Support Vector Machines",
-"Neural Networks",
-"Model Evaluation"
-]],
-["Artificial Intelligence",[
-"Search Algorithms",
-"Logic and Reasoning",
-"Knowledge Representation",
-"Planning",
-"Uncertainty"
-]]
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Probability and Statistics",["Counting","Probability","Random Variables","Common Distributions","Descriptive Statistics","Sampling","Hypothesis Testing"]],
+["Linear Algebra",["Vector Spaces","Matrices","Linear Transformations","Eigenvalues and Eigenvectors","Matrix Factorization"]],
+["Calculus and Optimization",["Limits","Continuity","Differentiation","Integration","Optimization"]],
+["Programming and Data Structures",["Python Programming","Basic Data Structures","Stacks and Queues","Trees and Graphs","Searching and Sorting"]],
+["Database Management and Warehousing",["Relational Databases","SQL","Normalization","Data Warehousing","OLAP"]],
+["Machine Learning",["Regression","Classification","Clustering","Decision Trees","Support Vector Machines","Neural Networks","Model Evaluation"]],
+["Artificial Intelligence",["Search Algorithms","Logic and Reasoning","Knowledge Representation","Planning","Uncertainty"]]
 ],
 "EC": [
-["General Aptitude",[
-"Verbal Aptitude",
-"Quantitative Aptitude",
-"Analytical Aptitude"
-]],
-["Engineering Mathematics",[
-"Linear Algebra",
-"Calculus",
-"Differential Equations",
-"Probability and Statistics"
-]],
-["Networks",[
-"Network Graphs",
-"Network Theorems",
-"AC and DC Circuits",
-"Transient Analysis"
-]],
-["Electronic Devices",[
-"Semiconductor Physics",
-"Diodes",
-"Bipolar Junction Transistors",
-"MOSFETs"
-]],
-["Analog Circuits",[
-"Amplifiers",
-"Operational Amplifiers",
-"Feedback",
-"Oscillators"
-]],
-["Digital Circuits",[
-"Boolean Algebra",
-"Combinational Circuits",
-"Sequential Circuits",
-"Converters"
-]],
-["Signals and Systems",[
-"Continuous-Time Signals",
-"Discrete-Time Signals",
-"Fourier Transform",
-"Laplace Transform",
-"Z Transform"
-]],
-["Control Systems",[
-"System Representation",
-"Block Diagrams",
-"Stability",
-"Frequency Response"
-]],
-["Communications",[
-"Analog Communication",
-"Digital Communication",
-"Modulation",
-"Noise"
-]],
-["Electromagnetics",[
-"Electrostatics",
-"Magnetostatics",
-"Maxwell Equations",
-"Wave Propagation"
-]]
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
+["Networks",["Network Graphs","Network Theorems","AC and DC Circuits","Transient Analysis"]],
+["Electronic Devices",["Semiconductor Physics","Diodes","Bipolar Junction Transistors","MOSFETs"]],
+["Analog Circuits",["Amplifiers","Operational Amplifiers","Feedback","Oscillators"]],
+["Digital Circuits",["Boolean Algebra","Combinational Circuits","Sequential Circuits","Converters"]],
+["Signals and Systems",["Continuous-Time Signals","Discrete-Time Signals","Fourier Transform","Laplace Transform","Z Transform"]],
+["Control Systems",["System Representation","Block Diagrams","Stability","Frequency Response"]],
+["Communications",["Analog Communication","Digital Communication","Modulation","Noise"]],
+["Electromagnetics",["Electrostatics","Magnetostatics","Maxwell Equations","Wave Propagation"]]
 ],
 "EE": [
-["General Aptitude",[
-"Verbal Aptitude",
-"Quantitative Aptitude",
-"Analytical Aptitude"
-]],
-["Engineering Mathematics",[
-"Linear Algebra",
-"Calculus",
-"Differential Equations",
-"Probability and Statistics"
-]],
-["Electric Circuits",[
-"Circuit Laws",
-"Network Theorems",
-"AC Circuits",
-"Transient Analysis"
-]],
-["Electromagnetic Fields",[
-"Electrostatics",
-"Magnetostatics",
-"Maxwell Equations"
-]],
-["Electrical Machines",[
-"Transformers",
-"DC Machines",
-"Induction Machines",
-"Synchronous Machines"
-]],
-["Power Systems",[
-"Generation",
-"Transmission",
-"Distribution",
-"Protection",
-"Power System Analysis"
-]],
-["Control Systems",[
-"System Modelling",
-"Stability",
-"Frequency Response",
-"Controllers"
-]],
-["Electrical and Electronic Measurements",[
-"Measurement Instruments",
-"Errors",
-"Bridges",
-"Transducers"
-]],
-["Analog and Digital Electronics",[
-"Diodes",
-"Transistors",
-"Operational Amplifiers",
-"Digital Logic"
-]],
-["Power Electronics",[
-"Power Semiconductor Devices",
-"Converters",
-"Inverters",
-"Choppers"
-]]
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
+["Electric Circuits",["Circuit Laws","Network Theorems","AC Circuits","Transient Analysis"]],
+["Electromagnetic Fields",["Electrostatics","Magnetostatics","Maxwell Equations"]],
+["Electrical Machines",["Transformers","DC Machines","Induction Machines","Synchronous Machines"]],
+["Power Systems",["Generation","Transmission","Distribution","Protection","Power System Analysis"]],
+["Control Systems",["System Modelling","Stability","Frequency Response","Controllers"]],
+["Electrical and Electronic Measurements",["Measurement Instruments","Errors","Bridges","Transducers"]],
+["Analog and Digital Electronics",["Diodes","Transistors","Operational Amplifiers","Digital Logic"]],
+["Power Electronics",["Power Semiconductor Devices","Converters","Inverters","Choppers"]]
 ],
 "ME": [
-["General Aptitude",[
-"Verbal Aptitude",
-"Quantitative Aptitude",
-"Analytical Aptitude"
-]],
-["Engineering Mathematics",[
-"Linear Algebra",
-"Calculus",
-"Differential Equations",
-"Probability and Statistics"
-]],
-["Applied Mechanics and Design",[
-"Engineering Mechanics",
-"Mechanics of Materials",
-"Theory of Machines",
-"Vibrations",
-"Machine Design"
-]],
-["Fluid Mechanics and Thermal Sciences",[
-"Fluid Mechanics",
-"Heat Transfer",
-"Thermodynamics",
-"Applications"
-]],
-["Materials, Manufacturing and Industrial Engineering",[
-"Engineering Materials",
-"Casting",
-"Forming",
-"Machining",
-"Welding",
-"Metrology",
-"Industrial Engineering"
-]]
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
+["Applied Mechanics and Design",["Engineering Mechanics","Mechanics of Materials","Theory of Machines","Vibrations","Machine Design"]],
+["Fluid Mechanics and Thermal Sciences",["Fluid Mechanics","Heat Transfer","Thermodynamics","Applications"]],
+["Materials, Manufacturing and Industrial Engineering",["Engineering Materials","Casting","Forming","Machining","Welding","Metrology","Industrial Engineering"]]
 ],
 "CE": [
-["General Aptitude",[
-"Verbal Aptitude",
-"Quantitative Aptitude",
-"Analytical Aptitude"
-]],
-["Engineering Mathematics",[
-"Linear Algebra",
-"Calculus",
-"Differential Equations",
-"Probability and Statistics"
-]],
-["Structural Engineering",[
-"Engineering Mechanics",
-"Strength of Materials",
-"Structural Analysis",
-"Concrete Structures",
-"Steel Structures"
-]],
-["Geotechnical Engineering",[
-"Soil Mechanics",
-"Foundation Engineering"
-]],
-["Water Resources Engineering",[
-"Fluid Mechanics",
-"Hydraulics",
-"Hydrology",
-"Irrigation"
-]],
-["Environmental Engineering",[
-"Water Quality",
-"Water Treatment",
-"Wastewater",
-"Air Pollution",
-"Solid Waste"
-]],
-["Transportation Engineering",[
-"Highway Engineering",
-"Traffic Engineering"
-]],
-["Geomatics Engineering",[
-"Surveying",
-"Levelling",
-"Photogrammetry"
-]]
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
+["Structural Engineering",["Engineering Mechanics","Strength of Materials","Structural Analysis","Concrete Structures","Steel Structures"]],
+["Geotechnical Engineering",["Soil Mechanics","Foundation Engineering"]],
+["Water Resources Engineering",["Fluid Mechanics","Hydraulics","Hydrology","Irrigation"]],
+["Environmental Engineering",["Water Quality","Water Treatment","Wastewater","Air Pollution","Solid Waste"]],
+["Transportation Engineering",["Highway Engineering","Traffic Engineering"]],
+["Geomatics Engineering",["Surveying","Levelling","Photogrammetry"]]
 ],
 "MA": [
-["General Aptitude",[
-"Verbal Aptitude",
-"Quantitative Aptitude",
-"Analytical Aptitude"
-]],
-["Calculus",[
-"Limits",
-"Continuity",
-"Differentiability",
-"Integration",
-"Sequences and Series"
-]],
-["Linear Algebra",[
-"Vector Spaces",
-"Linear Transformations",
-"Matrices",
-"Eigenvalues",
-"Inner Product Spaces"
-]],
-["Real Analysis",[
-"Sequences",
-"Series",
-"Continuity",
-"Differentiability",
-"Riemann Integration"
-]],
-["Complex Analysis",[
-"Analytic Functions",
-"Cauchy Theorem",
-"Residue Calculus"
-]],
-["Abstract Algebra",[
-"Groups",
-"Rings",
-"Fields"
-]],
-["Differential Equations",[
-"Ordinary Differential Equations",
-"Partial Differential Equations"
-]],
-["Numerical Analysis",[
-"Numerical Methods",
-"Interpolation",
-"Numerical Integration"
-]]
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Calculus",["Limits","Continuity","Differentiability","Integration","Sequences and Series"]],
+["Linear Algebra",["Vector Spaces","Linear Transformations","Matrices","Eigenvalues","Inner Product Spaces"]],
+["Real Analysis",["Sequences","Series","Continuity","Differentiability","Riemann Integration"]],
+["Complex Analysis",["Analytic Functions","Cauchy Theorem","Residue Calculus"]],
+["Abstract Algebra",["Groups","Rings","Fields"]],
+["Differential Equations",["Ordinary Differential Equations","Partial Differential Equations"]],
+["Numerical Analysis",["Numerical Methods","Interpolation","Numerical Integration"]]
 ],
 "CY": [
-["General Aptitude",[
-"Verbal Aptitude",
-"Quantitative Aptitude",
-"Analytical Aptitude"
-]],
-["Physical Chemistry",[
-"Atomic Structure",
-"Chemical Thermodynamics",
-"Chemical Equilibrium",
-"Electrochemistry",
-"Chemical Kinetics",
-"Quantum Chemistry"
-]],
-["Inorganic Chemistry",[
-"Periodic Table",
-"Chemical Bonding",
-"Coordination Chemistry",
-"Main Group Elements",
-"Transition Metals"
-]],
-["Organic Chemistry",[
-"Reaction Mechanisms",
-"Stereochemistry",
-"Organic Synthesis",
-"Spectroscopy",
-"Named Reactions"
-]]
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Physical Chemistry",["Atomic Structure","Chemical Thermodynamics","Chemical Equilibrium","Electrochemistry","Chemical Kinetics","Quantum Chemistry"]],
+["Inorganic Chemistry",["Periodic Table","Chemical Bonding","Coordination Chemistry","Main Group Elements","Transition Metals"]],
+["Organic Chemistry",["Reaction Mechanisms","Stereochemistry","Organic Synthesis","Spectroscopy","Named Reactions"]]
 ],
 "PH": [
-["General Aptitude",[
-"Verbal Aptitude",
-"Quantitative Aptitude",
-"Analytical Aptitude"
-]],
-["Mathematical Physics",[
-"Vector Calculus",
-"Linear Algebra",
-"Differential Equations",
-"Complex Analysis"
-]],
-["Classical Mechanics",[
-"Newtonian Mechanics",
-"Lagrangian Mechanics",
-"Hamiltonian Mechanics"
-]],
-["Electromagnetic Theory",[
-"Electrostatics",
-"Magnetostatics",
-"Maxwell Equations",
-"Electromagnetic Waves"
-]],
-["Quantum Mechanics",[
-"Wave Functions",
-"Schrodinger Equation",
-"Angular Momentum",
-"Perturbation Theory"
-]],
-["Thermodynamics and Statistical Physics",[
-"Laws of Thermodynamics",
-"Statistical Ensembles",
-"Quantum Statistics"
-]],
-["Atomic and Molecular Physics",[
-"Atomic Spectra",
-"Molecular Spectra",
-"Lasers"
-]],
-["Solid State Physics",[
-"Crystal Structure",
-"Band Theory",
-"Semiconductors"
-]],
-["Electronics",[
-"Semiconductor Devices",
-"Digital Electronics",
-"Operational Amplifiers"
-]]
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Mathematical Physics",["Vector Calculus","Linear Algebra","Differential Equations","Complex Analysis"]],
+["Classical Mechanics",["Newtonian Mechanics","Lagrangian Mechanics","Hamiltonian Mechanics"]],
+["Electromagnetic Theory",["Electrostatics","Magnetostatics","Maxwell Equations","Electromagnetic Waves"]],
+["Quantum Mechanics",["Wave Functions","Schrodinger Equation","Angular Momentum","Perturbation Theory"]],
+["Thermodynamics and Statistical Physics",["Laws of Thermodynamics","Statistical Ensembles","Quantum Statistics"]],
+["Atomic and Molecular Physics",["Atomic Spectra","Molecular Spectra","Lasers"]],
+["Solid State Physics",["Crystal Structure","Band Theory","Semiconductors"]],
+["Electronics",["Semiconductor Devices","Digital Electronics","Operational Amplifiers"]]
 ]
 },
 
 "CAT": [
 ["VARC - Verbal Ability and Reading Comprehension",[
-"Reading Comprehension",
-"Para Jumbles",
-"Para Summary",
-"Odd Sentence Out",
-"Sentence Completion",
-"Vocabulary in Context"
+"Reading Comprehension","Para Jumbles","Para Summary","Odd Sentence Out","Sentence Completion","Vocabulary in Context"
 ]],
 ["DILR - Data Interpretation and Logical Reasoning",[
-"Tables",
-"Bar Graphs",
-"Line Graphs",
-"Pie Charts",
-"Caselets",
-"Seating Arrangements",
-"Grouping and Selection",
-"Games and Tournaments",
-"Routes and Networks",
-"Venn Diagrams",
-"Logical Puzzles"
+"Tables","Bar Graphs","Line Graphs","Pie Charts","Caselets","Seating Arrangements","Grouping and Selection","Games and Tournaments","Routes and Networks","Venn Diagrams","Logical Puzzles"
 ]],
 ["QA - Quantitative Ability",[
-"Number System",
-"Arithmetic",
-"Percentages",
-"Ratio and Proportion",
-"Profit and Loss",
-"Simple and Compound Interest",
-"Time and Work",
-"Time Speed and Distance",
-"Algebra",
-"Geometry",
-"Mensuration",
-"Modern Mathematics"
+"Number System","Arithmetic","Percentages","Ratio and Proportion","Profit and Loss","Simple and Compound Interest","Time and Work","Time Speed and Distance","Algebra","Geometry","Mensuration","Modern Mathematics"
 ]]
 ]
 
@@ -1944,6 +1532,10 @@ function deleteChapter(subjectId, chapterId) {
     render();
 }
 
+/* -----------------------------------------
+   UPDATE CHAPTER STATUS + STREAK
+------------------------------------------ */
+
 function updateChapterStatus(subjectId, chapterId, status) {
     const subject = subjects.find(s => s.id === subjectId);
     if (!subject) return;
@@ -1955,22 +1547,41 @@ function updateChapterStatus(subjectId, chapterId, status) {
         return;
     }
 
+    const wasAlreadyCompleted = chapter.status === "Completed";
+
     chapter.status = status;
 
     const user = JSON.parse(localStorage.getItem("examiq_user") || "null");
+
     if (user && user.id) {
         let globalIdx = 0;
+
         for (const s of subjects) {
             for (const c of s.chapters) {
                 globalIdx++;
+
                 if (s.id === subjectId && c.id === chapterId) {
                     const name = (currentExam || "").toLowerCase();
-                    const examId = name.includes("jee") ? 1 : name.includes("neet") ? 2 : (name.includes("ssc") || name.includes("banking") || name.includes("railway")) ? 3 : 4;
+
+                    const examId = name.includes("jee") ? 1 :
+                        name.includes("neet") ? 2 :
+                        (name.includes("ssc") ||
+                         name.includes("banking") ||
+                         name.includes("railway")) ? 3 : 4;
+
                     fetch("http://localhost:8080/api/progress/update", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ userId: user.id, examId, chapterId: globalIdx, completed: status === "Completed" })
+                        method:"POST",
+                        headers:{
+                            "Content-Type":"application/json"
+                        },
+                        body:JSON.stringify({
+                            userId:user.id,
+                            examId,
+                            chapterId:globalIdx,
+                            completed:status === "Completed"
+                        })
                     }).catch(() => {});
+
                     break;
                 }
             }
@@ -1978,6 +1589,24 @@ function updateChapterStatus(subjectId, chapterId, status) {
     }
 
     saveData();
+
+    if (status === "Completed" && !wasAlreadyCompleted) {
+        try {
+            if (
+                window.parent !== window &&
+                typeof window.parent.trackStudyActivity === "function"
+            ) {
+                window.parent.trackStudyActivity("syllabus");
+            } else if (
+                typeof window.trackStudyActivity === "function"
+            ) {
+                window.trackStudyActivity("syllabus");
+            }
+        } catch(error) {
+            console.error("Could not update study streak:", error);
+        }
+    }
+
     render();
 }
 
@@ -2227,10 +1856,17 @@ examSelect.addEventListener("change", () => {
     localStorage.setItem("selectedExam_" + studentEmail, mappedBack);
 });
 
-const savedDashboardExam = localStorage.getItem("selectedExam_" + studentEmail) || localStorage.getItem("selectedExam");
-const initialSyllabusExam = dashboardExamToSyllabus[savedDashboardExam] || savedDashboardExam;
+const savedDashboardExam =
+    localStorage.getItem("selectedExam_" + studentEmail) ||
+    localStorage.getItem("selectedExam");
 
-examSelect.value = syllabusData[initialSyllabusExam] ? initialSyllabusExam : "UPSC CSE";
+const initialSyllabusExam =
+    dashboardExamToSyllabus[savedDashboardExam] || savedDashboardExam;
+
+examSelect.value = syllabusData[initialSyllabusExam]
+    ? initialSyllabusExam
+    : "UPSC CSE";
+
 changeExam();
 
 </script>
