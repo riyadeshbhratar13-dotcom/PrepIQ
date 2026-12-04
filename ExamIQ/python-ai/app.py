@@ -19,10 +19,12 @@ from performance.result_analyzer import analyze_result
 from performance.weak_topic_detector import detect_weak_topics
 from planner.study_planner import generate_study_plan
 from notes_ai import NotesValidationError, validate_and_extract, clean_and_chunk_document, generate_flashcards_from_chunks, answer_with_rag
+from rl_pixie_agent import PixieRLEnvironmentAgent
 from utils.database import get_db_connection
 
 app = Flask(__name__)
 CORS(app)
+pixie_rl = PixieRLEnvironmentAgent()
 
 AI_EVENT_KEY = os.environ.get('AI_EVENT_KEY', '')
 BACKEND_URL = os.environ.get('BACKEND_URL', 'http://localhost:8080')
@@ -67,7 +69,9 @@ def index():
             "/api/ai/weak-topics",
             "/api/ai/study-plan",
             "/api/ai/analyze-notes",
-            "/api/ai/rag-answer"
+            "/api/ai/rag-answer",
+            "/api/ai/pixie-feedback",
+            "/api/ai/pixie-rl-stats"
         ]
     })
 
@@ -210,8 +214,8 @@ def ai_analyze_notes():
 @app.route('/api/ai/rag-answer', methods=['POST'])
 def ai_rag_answer():
     """
-    RAG endpoint: retrieves top matching note chunks & flashcards and produces a strictly
-    grounded, cited answer for Pixie chat or Flashcards 'Ask Pixie'.
+    RAG + Contextual RL endpoint: selects teaching/retrieval strategy via PixieRL, retrieves top_k
+    matching note chunks & flashcards using clean student query, and records intrinsic confidence signals.
     """
     data = request.get_json(silent=True) or {}
     question = str(data.get('question') or '').strip()
@@ -220,8 +224,64 @@ def ai_rag_answer():
     chunks = data.get('chunks') or []
     flashcards = data.get('flashcards') or []
     current_card = data.get('currentCard')
-    result = answer_with_rag(question, chunks, flashcards, current_card=current_card)
+
+    rl_state = pixie_rl.get_state(question, has_current_card=bool(current_card))
+    action_id, strategy = pixie_rl.select_action(rl_state)
+
+    result = answer_with_rag(
+        question,
+        chunks,
+        flashcards,
+        current_card=current_card,
+        strategy=strategy,
+    )
+
+    confidence = float(result.get("confidence", 0.0) or 0.0)
+    if (chunks or flashcards) and (not result.get("grounded") or confidence < 0.25):
+        pixie_rl.step_reward(rl_state, action_id, reward=-0.4)
+
+    result["rlMeta"] = {
+        "state": rl_state,
+        "actionId": action_id,
+        "strategy": strategy["name"],
+        "topK": strategy["top_k"],
+    }
     return jsonify(result)
+
+
+@app.route('/api/ai/pixie-feedback', methods=['POST'])
+def ai_pixie_feedback():
+    """Train Pixie's contextual RL policy from explicit thumbs feedback or implicit user signals."""
+    data = request.get_json(silent=True) or {}
+    state = str(data.get('state') or 'general_doubt').strip() or 'general_doubt'
+    feedback_type = str(data.get('feedbackType') or 'thumbs_up').strip()
+
+    reward_map = {
+        "thumbs_up": 1.0,
+        "follow_up_positive": 0.6,
+        "re_asked_confused": -0.7,
+        "thumbs_down": -1.0,
+    }
+    if feedback_type not in reward_map:
+        return jsonify({"code": "INVALID_FEEDBACK_TYPE", "message": "Unsupported feedbackType."}), 400
+
+    try:
+        action_id = int(data.get('actionId', 0))
+    except (TypeError, ValueError):
+        return jsonify({"code": "INVALID_ACTION_ID", "message": "actionId must be an integer."}), 400
+
+    if action_id not in pixie_rl.actions:
+        return jsonify({"code": "INVALID_ACTION_ID", "message": "Unknown RL actionId."}), 400
+
+    reward = reward_map[feedback_type]
+    updated = pixie_rl.step_reward(state, action_id, reward)
+    return jsonify({"status": "learned", "rewardApplied": reward, **updated})
+
+
+@app.route('/api/ai/pixie-rl-stats', methods=['GET'])
+def ai_pixie_rl_stats():
+    """Expose Pixie's live learned Q-table and available RL strategies for demo/monitoring."""
+    return jsonify({"qTable": pixie_rl.get_q_table(), "actions": pixie_rl.actions})
 
 
 if __name__ == '__main__':

@@ -6,9 +6,10 @@
  */
 (function () {
   var existing = window.EXAMIQ_CONFIG || {};
+  var host = (window.location && window.location.hostname) ? window.location.hostname : "localhost";
   window.EXAMIQ_CONFIG = {
-    API_BASE: typeof existing.API_BASE === "string" ? existing.API_BASE : "http://localhost:8080",
-    AI_BASE: typeof existing.AI_BASE === "string" ? existing.AI_BASE : "http://localhost:5000"
+    API_BASE: typeof existing.API_BASE === "string" ? existing.API_BASE : ("http://" + host + ":8080"),
+    AI_BASE: typeof existing.AI_BASE === "string" ? existing.AI_BASE : ("http://" + host + ":5000")
   };
   window.examiqApiUrl = function (path) {
     var base = window.EXAMIQ_CONFIG.API_BASE;

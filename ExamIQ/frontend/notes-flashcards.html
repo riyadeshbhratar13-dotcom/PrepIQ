@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PixieIQ | Notes & Flashcards</title>
+<link rel="icon" type="image/png" href="images/pixie-streak-celebration.png">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
@@ -595,6 +596,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .rag-study-row input:focus{border-color:#416FA8}
 .rag-study-reply{margin-top:10px;padding:11px;border-radius:10px;background:#FFFFFF;border:1px solid #91ADD2;font-size:11px;line-height:1.65;color:#171717;white-space:pre-line}
 .rag-study-cite{margin-top:7px;font-size:10px;color:#244B7A;font-weight:700}
+.rag-feedback-row{margin-top:9px;padding-top:8px;border-top:1px dashed rgba(36,75,122,.22);display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:10px;color:#454545}
+.rag-feedback-row button{padding:4px 9px;border:1px solid #91ADD2;border-radius:8px;background:#FFFFFF;color:#244B7A;font-size:10px;font-weight:700}
+.rag-feedback-row button.picked{background:#244B7A;color:#FFFFFF;border-color:#244B7A}
 
 .hint-panel{
  border:1px solid var(--border);
@@ -908,7 +912,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <p>Upload PDF, PowerPoint or Word files.<br>Supported: PDF, PPT, PPTX, DOC, DOCX.<br>Maximum file size: 25 MB.</p>
   <input type="file" id="pdfInput" accept=".pdf,.ppt,.pptx,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
   <div class="upload-row">
-   <button class="primary-btn" id="choosePdfBtn" disabled>Choose File</button>
+   <button class="primary-btn" id="choosePdfBtn">Choose File</button>
    <button class="secondary-btn" id="uploadBtn" disabled>Analyze & Create Flashcards ✨</button>
   </div>
   <div class="file-name" id="fileName">No file selected</div>
@@ -1216,7 +1220,11 @@ async function validateFileContent(file){
 }
 
 /* STATUS AND TEST MODE */
-function showStatus(message,type="info",showUpgrade=false){
+function redirectToAuth(){
+ try{localStorage.removeItem("isLoggedIn");localStorage.removeItem("examiq_token")}catch(_){}
+ (window.top||window).location.href="auth.html?reauth=1";
+}
+function showStatus(message,type="info",showUpgrade=false,showReauth=false){
  const box=document.getElementById("uploadStatus");
  box.className="status show "+type;
  box.innerHTML="";
@@ -1228,12 +1236,17 @@ function showStatus(message,type="info",showUpgrade=false){
   upgrade.className="primary-btn";upgrade.textContent="Explore PixieIQ Premium ✨";
   upgrade.addEventListener("click",openSubscription);box.appendChild(upgrade);
  }
+ if(showReauth){
+  const authBtn=document.createElement("button");
+  authBtn.className="primary-btn";authBtn.style.marginLeft=showUpgrade?"8px":"0";
+  authBtn.textContent="Log in to Enable Uploads →";
+  authBtn.addEventListener("click",redirectToAuth);box.appendChild(authBtn);
+ }
 }
 function updateUploadButton(){
- const readyForUpload=hasBackendApi()&&hasAuthSession();
  const quotaBlocked=quota&&!isPremium()&&quota.allowed===false;
- document.getElementById("choosePdfBtn").disabled=!readyForUpload||quotaBlocked;
- document.getElementById("uploadBtn").disabled=!selectedFile||fileValidationInProgress||quotaBlocked;
+ document.getElementById("choosePdfBtn").disabled=Boolean(quotaBlocked);
+ document.getElementById("uploadBtn").disabled=!selectedFile||fileValidationInProgress||Boolean(quotaBlocked)||!hasBackendApi()||!hasAuthSession();
 }
 function openSubscription(){
  const api=window.PIXIEIQ_API;
@@ -1293,7 +1306,8 @@ function renderQuota(){
 async function refreshQuota(){
  if(!hasAuthSession()){
   quota=null;
-  document.getElementById("quotaText").textContent="Please log in to your student account to upload notes and track monthly usage.";
+  document.getElementById("quotaText").textContent="Your student session is not connected to the Notes backend yet. Log in once to upload notes.";
+  showStatus("Please log in to connect your Notes & Flashcards account before uploading files.","warning",false,true);
   updateUploadButton();
   return false;
  }
@@ -1313,7 +1327,14 @@ async function refreshQuota(){
   renderQuota();updateUploadButton();return true;
  }catch(error){
   quota=null;
-  document.getElementById("quotaText").textContent=error.message||"Unable to connect to Notes & Flashcards backend.";
+  if(error&&error.status===401){
+   try{localStorage.removeItem("examiq_token")}catch(_){}
+   document.getElementById("quotaText").textContent="Your login session expired or was created offline. Log in again to upload notes.";
+   showStatus("Session expired or backend token missing. Click below to sign in cleanly.","warning",false,true);
+  }else{
+   document.getElementById("quotaText").textContent=error.message||"Unable to connect to Notes & Flashcards backend.";
+   showStatus(error.message||"Unable to reach Notes & Flashcards backend (check port 8080).","error");
+  }
   updateUploadButton();
   return false;
  }
@@ -1352,7 +1373,7 @@ document.getElementById("exitStudyBtn").addEventListener("click",exitStudyMode);
 /* FILE SELECTION */
 document.getElementById("choosePdfBtn").addEventListener("click",()=>{
  if(!hasAuthSession()){
-  showStatus("Please log in first to upload study notes.","warning");return;
+  showStatus("Please log in first to upload study notes.","warning",false,true);return;
  }
  if(!hasBackendApi()){
   showStatus("Notes & Flashcards backend API is not connected.","error");return;
@@ -1710,6 +1731,28 @@ async function askPixieStudyRag(){
    cite.className="rag-study-cite";
    cite.textContent="Source: "+res.citations.map(x=>(x.sectionLabel||"Notes")+(x.topic?" ("+x.topic+")":"")).join(" · ");
    box.appendChild(cite);
+  }
+  if(res&&res.rlMeta&&window.PIXIEIQ_API&&typeof window.PIXIEIQ_API.sendFeedback==="function"){
+   const fb=document.createElement("div");
+   fb.className="rag-feedback-row";
+   const lbl=document.createElement("span");
+   lbl.textContent="Was this helpful?";
+   const up=document.createElement("button");
+   up.type="button";up.textContent="👍 Yes";
+   const dn=document.createElement("button");
+   dn.type="button";dn.textContent="👎 No";
+   const msg=document.createElement("span");
+   const sendFb=async(type,btnEl)=>{
+    up.disabled=true;dn.disabled=true;btnEl.classList.add("picked");
+    try{
+     await window.PIXIEIQ_API.sendFeedback(res.rlMeta.state,res.rlMeta.actionId,type);
+     msg.textContent=type==="thumbs_up"?"Learned ✨":"Pixie will adjust!";
+    }catch(_){}
+   };
+   up.addEventListener("click",()=>sendFb("thumbs_up",up));
+   dn.addEventListener("click",()=>sendFb("thumbs_down",dn));
+   fb.appendChild(lbl);fb.appendChild(up);fb.appendChild(dn);fb.appendChild(msg);
+   box.appendChild(fb);
   }
   box.scrollIntoView({behavior:"smooth",block:"nearest"});
  }catch(err){

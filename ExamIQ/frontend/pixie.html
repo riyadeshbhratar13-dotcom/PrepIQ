@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PrepIQ | Chat with Pixie</title>
+<link rel="icon" type="image/png" href="images/pixie-streak-celebration.png">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
 body { background: #F1F4F8; color: #142B4A; min-height: 100vh; padding: 28px 18px; }
@@ -133,6 +134,47 @@ function addMessage(text, sender, meta) {
         div.appendChild(citeWrap);
     }
 
+    if (sender === "bot" && meta && meta.rlMeta && (meta.grounded || indexedNotesCount > 0)) {
+        const rlMeta = meta.rlMeta;
+        const fbBar = document.createElement("div");
+        fbBar.style.cssText = "margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:11.5px;";
+        fbBar.innerHTML = `
+            <span style="color:#475569;">Was this helpful?</span>
+            <button type="button" style="border:1px solid #B8C5D3; background:white; color:#142B4A; border-radius:8px; padding:2px 8px; cursor:pointer; font-weight:600;">👍 Yes</button>
+            <button type="button" style="border:1px solid #B8C5D3; background:white; color:#142B4A; border-radius:8px; padding:2px 8px; cursor:pointer; font-weight:600;">👎 No</button>
+            <span class="rl-fb-note" style="color:#315C85; font-size:11px; display:none;"></span>
+        `;
+        const [upBtn, downBtn] = fbBar.querySelectorAll("button");
+        const noteSpan = fbBar.querySelector(".rl-fb-note");
+
+        const sendFeedback = async (type, clickedBtn) => {
+            upBtn.disabled = true;
+            downBtn.disabled = true;
+            clickedBtn.style.background = "#142B4A";
+            clickedBtn.style.color = "white";
+            try {
+                const fbUrl = typeof window.examiqAiUrl === "function"
+                    ? window.examiqAiUrl("/api/ai/pixie-feedback")
+                    : (AI_BASE + "/api/ai/pixie-feedback");
+                await fetch(fbUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        state: rlMeta.state || "general_doubt",
+                        actionId: rlMeta.actionId ?? 0,
+                        feedbackType: type
+                    })
+                });
+                noteSpan.textContent = type === "thumbs_up" ? "Thanks! Learned ✨" : "Got it — Pixie will adapt!";
+                noteSpan.style.display = "inline";
+            } catch (_) {}
+        };
+
+        upBtn.onclick = () => sendFeedback("thumbs_up", upBtn);
+        downBtn.onclick = () => sendFeedback("thumbs_down", downBtn);
+        div.appendChild(fbBar);
+    }
+
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
 }
@@ -244,7 +286,7 @@ async function handleUserMessage(text) {
                     return;
                 }
                 if (isExplicitNotesQuery && rag && rag.answer) {
-                    addMessage(rag.answer, "bot");
+                    addMessage(rag.answer, "bot", rag.rlMeta ? rag : undefined);
                     return;
                 }
             } else if (isExplicitNotesQuery) {

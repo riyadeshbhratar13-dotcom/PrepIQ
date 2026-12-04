@@ -174,7 +174,12 @@ def _pick_relevant_sentences(text: str, query: str, limit: int = 3) -> List[str]
     return picked
 
 
-def _build_llm_rag_prompt(question: str, chunks: List[Dict[str, Any]], cards: List[Dict[str, Any]]) -> str:
+def _build_llm_rag_prompt(
+    question: str,
+    chunks: List[Dict[str, Any]],
+    cards: List[Dict[str, Any]],
+    strategy: Optional[Dict[str, Any]] = None,
+) -> str:
     ctx_blocks = []
     for i, c in enumerate(chunks, start=1):
         src = f"{c.get('documentTitle', 'Notes')} · {c.get('sectionLabel', '')} ({c.get('heading', '')})"
@@ -185,6 +190,9 @@ def _build_llm_rag_prompt(question: str, chunks: List[Dict[str, Any]], cards: Li
             f"[Flashcard {i} | Source: {src}]\nQ: {f.get('question', '')}\nA: {f.get('answer', '')}"
         )
     joined_context = "\n\n".join(ctx_blocks)
+    style_rule = ""
+    if strategy and strategy.get("instruction"):
+        style_rule = f"\n5. Teaching Style Strategy ({strategy.get('name', 'adaptive')}): {strategy['instruction']}"
     return (
         "You are Pixie, a friendly academic tutor for PrepIQ/PixieIQ.\n"
         "Answer the student's question ACCURATELY using ONLY the Retrieved Notes & Flashcards below.\n"
@@ -192,15 +200,20 @@ def _build_llm_rag_prompt(question: str, chunks: List[Dict[str, Any]], cards: Li
         "1. Do NOT invent facts outside the retrieved context.\n"
         "2. Mention key definitions, formulas, or steps cleanly if present in the retrieved notes.\n"
         "3. Keep the answer concise, accurate, and exam-focused.\n"
-        "4. If the retrieved context does not answer the question, state clearly that it is not covered in the uploaded notes.\n\n"
+        f"4. If the retrieved context does not answer the question, state clearly that it is not covered in the uploaded notes.{style_rule}\n\n"
         f"STUDENT QUESTION: {question}\n\n"
         f"RETRIEVED CONTEXT:\n{joined_context}"
     )
 
 
-def _try_llm_rag(question: str, chunks: List[Dict[str, Any]], cards: List[Dict[str, Any]]) -> Tuple[Optional[str], Optional[str]]:
+def _try_llm_rag(
+    question: str,
+    chunks: List[Dict[str, Any]],
+    cards: List[Dict[str, Any]],
+    strategy: Optional[Dict[str, Any]] = None,
+) -> Tuple[Optional[str], Optional[str]]:
     now = time.time()
-    prompt = _build_llm_rag_prompt(question, chunks, cards)
+    prompt = _build_llm_rag_prompt(question, chunks, cards, strategy=strategy)
 
     openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
     if openai_key and now >= _RAG_PROVIDER_COOLDOWN.get("openai", 0):
@@ -243,14 +256,91 @@ def _try_llm_rag(question: str, chunks: List[Dict[str, Any]], cards: List[Dict[s
     return None, None
 
 
+def _format_grounded_fallback(
+    effective_query: str,
+    top_chunks: List[Dict[str, Any]],
+    top_cards: List[Dict[str, Any]],
+    strategy: Optional[Dict[str, Any]] = None,
+) -> str:
+    strategy_name = (strategy or {}).get("name", "concise_exam_bullets")
+    best_card = top_cards[0] if top_cards else None
+    best_chunk = top_chunks[0] if top_chunks else None
+    extra_sents: List[str] = []
+    if best_chunk:
+        sent_limit = 3 if strategy_name == "deep_analogy_example" else 2
+        picked = _pick_relevant_sentences(best_chunk.get("text", ""), effective_query, limit=sent_limit)
+        if best_card:
+            extra_sents = [s for s in picked if fuzz.token_set_ratio(s.lower(), best_card["answer"].lower()) < 80]
+        else:
+            extra_sents = picked
+
+    if strategy_name == "concise_exam_bullets":
+        bullets: List[str] = []
+        if best_card:
+            bullets.append(f"• Key Point ({best_card.get('topic') or best_card.get('chapter') or 'Notes'}): {best_card['answer']}")
+        for s in extra_sents[:2]:
+            bullets.append(f"• Note Evidence: {s}")
+        if bullets:
+            return "\n".join(bullets).strip()
+
+    if strategy_name == "formula_and_numerical":
+        lines: List[str] = []
+        formula_sents = [s for s in extra_sents if any(ch in s for ch in ("=", "+", "-", "*", "/", "^", "∝"))]
+        if best_card:
+            prefix = "Formula / Definition: " if not formula_sents else ""
+            lines.append(f"{prefix}{best_card['answer']}")
+        if formula_sents:
+            lines.append("Key Relation from Notes: " + " ".join(formula_sents[:2]))
+        elif extra_sents:
+            lines.append("From your notes: " + " ".join(extra_sents[:2]))
+        if lines:
+            return "\n\n".join(lines).strip()
+
+    if strategy_name == "active_recall_quiz":
+        lines = []
+        if best_card:
+            lines.append(best_card["answer"])
+        elif extra_sents:
+            lines.append(" ".join(extra_sents[:2]))
+        if extra_sents and best_card:
+            lines.append("From your notes: " + " ".join(extra_sents[:1]))
+        quiz_q = best_card.get("question") if best_card else (
+            f"Quick Active Recall: Can you explain {best_chunk.get('heading', 'this concept')} in your own words?"
+            if best_chunk else None
+        )
+        if quiz_q:
+            lines.append(f"Quick Check Question: {quiz_q}")
+        if lines:
+            return "\n\n".join(lines).strip()
+
+    # Default / deep_analogy_example: rich grounded synthesis across best card & multi-chunk notes
+    lines = []
+    if best_card and (not best_chunk or best_card["score"] >= best_chunk["score"] - 0.05):
+        lines.append(best_card["answer"])
+        if extra_sents:
+            lines.append("From your notes: " + " ".join(extra_sents[:3]))
+        if strategy_name == "deep_analogy_example" and len(top_chunks) > 1:
+            sec_sents = _pick_relevant_sentences(top_chunks[1].get("text", ""), effective_query, limit=1)
+            if sec_sents and sec_sents[0] not in extra_sents:
+                lines.append(f"Additional Context ({top_chunks[1].get('sectionLabel', 'Notes')}): {sec_sents[0]}")
+    elif best_chunk:
+        picked = _pick_relevant_sentences(best_chunk.get("text", ""), effective_query, limit=3)
+        lines.append(" ".join(picked))
+        if best_card and best_card["score"] >= 0.25:
+            lines.append(f"Related flashcard ({best_card.get('topic', 'General')}): {best_card['answer']}")
+    return "\n\n".join(lines).strip()
+
+
 def answer_with_rag(
     question: str,
     chunks: List[Dict[str, Any]],
     flashcards: List[Dict[str, Any]],
     current_card: Optional[Dict[str, Any]] = None,
+    strategy: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Retrieves matching note chunks + flashcards and builds an accurate grounded response with citations.
+    Applies RL-selected top_k chunk depth and explanation strategy without polluting retrieval terms.
     """
     if not chunks and not flashcards:
         return {
@@ -262,8 +352,17 @@ def answer_with_rag(
             "citations": [],
         }
 
+    try:
+        top_k = max(2, min(6, int((strategy or {}).get("top_k") or 4)))
+    except (TypeError, ValueError):
+        top_k = 4
+
     top_chunks, top_cards, effective_query = retrieve_relevant_context(
-        question, chunks, flashcards, current_card=current_card
+        question,
+        chunks,
+        flashcards,
+        current_card=current_card,
+        top_k_chunks=top_k,
     )
 
     if not top_chunks and not top_cards:
@@ -281,7 +380,7 @@ def answer_with_rag(
     )
 
     citations: List[Dict[str, Any]] = []
-    for c in top_chunks[:3]:
+    for c in top_chunks[:top_k]:
         snippets = _pick_relevant_sentences(c.get("text", ""), effective_query, limit=2)
         citations.append({
             "documentId": c.get("documentId"),
@@ -305,7 +404,7 @@ def answer_with_rag(
         for f in top_cards[:3]
     ]
 
-    llm_answer, llm_provider = _try_llm_rag(question, top_chunks, top_cards)
+    llm_answer, llm_provider = _try_llm_rag(question, top_chunks, top_cards, strategy=strategy)
     if llm_answer:
         return {
             "grounded": True,
@@ -317,28 +416,13 @@ def answer_with_rag(
         }
 
     # Deterministic grounded synthesis directly from matched flashcards + exact note chunk sentences
-    lines: List[str] = []
-    best_card = top_cards[0] if top_cards else None
-    best_chunk = top_chunks[0] if top_chunks else None
-
-    if best_card and (not best_chunk or best_card["score"] >= best_chunk["score"] - 0.05):
-        lines.append(best_card["answer"])
-        if best_chunk:
-            extra_sents = _pick_relevant_sentences(best_chunk.get("text", ""), effective_query, limit=2)
-            extra = [s for s in extra_sents if fuzz.token_set_ratio(s.lower(), best_card["answer"].lower()) < 80]
-            if extra:
-                lines.append("From your notes: " + " ".join(extra[:2]))
-    elif best_chunk:
-        picked = _pick_relevant_sentences(best_chunk.get("text", ""), effective_query, limit=3)
-        lines.append(" ".join(picked))
-        if best_card and best_card["score"] >= 0.25:
-            lines.append(f"Related flashcard ({best_card.get('topic', 'General')}): {best_card['answer']}")
+    fallback_answer = _format_grounded_fallback(effective_query, top_chunks, top_cards, strategy=strategy)
 
     return {
         "grounded": True,
         "provider": "pixie-rag",
         "confidence": round(top_score, 3),
-        "answer": "\n\n".join(lines).strip(),
+        "answer": fallback_answer,
         "matchedFlashcards": matched_cards,
         "citations": citations,
     }

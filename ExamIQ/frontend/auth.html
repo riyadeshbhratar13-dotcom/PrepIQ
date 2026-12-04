@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#dceaff">
     <title>PixieIQ | Login & Sign Up</title>
+    <link rel="icon" type="image/png" href="images/pixie-streak-celebration.png">
 
     <style>
         * {
@@ -298,9 +299,18 @@
         ["isLoggedIn", "userRole", "examiq_token", "examiq_user", "studentId", "studentName", "studentEmail"].forEach(k => localStorage.removeItem(k));
     }
 
-    // Check existing student login session
-    if (localStorage.getItem("isLoggedIn") === "true") {
+    // Check existing student login session (only auto-redirect when backend session token exists)
+    if (!window.location.search.includes("reauth=1")
+        && localStorage.getItem("isLoggedIn") === "true"
+        && Boolean(localStorage.getItem("examiq_token"))) {
         window.location.replace("dashboard.html");
+    } else if (localStorage.getItem("isLoggedIn") === "true" && !localStorage.getItem("examiq_token")) {
+        const staleEmail = localStorage.getItem("studentEmail") || "";
+        localStorage.removeItem("isLoggedIn");
+        window.addEventListener("DOMContentLoaded", () => {
+            if (staleEmail) document.getElementById("loginEmail").value = staleEmail;
+            showMessage("Please log in once to connect your Notes & AI backend session.", "#315C85");
+        });
     }
 
     // Display messages
@@ -433,15 +443,6 @@
             }
 
             const users = getUsers();
-
-            if (users[email]) {
-                showMessage(
-                    "This email is already registered! Please login.",
-                    "red"
-                );
-                return;
-            }
-
             const passwordHash = await hashPassword(password);
 
             let backendAvailable = false;
@@ -476,7 +477,14 @@
                 backendAvailable = true;
 
             } catch (error) {
-                console.log("Backend unavailable. Using local registration.");
+                console.log("Backend unavailable. Checking local registration.");
+                if (users[email]) {
+                    showMessage(
+                        "This email is already registered! Please login.",
+                        "red"
+                    );
+                    return;
+                }
             }
 
             users[email] = {
@@ -529,6 +537,9 @@
             const password = document.getElementById("loginPassword")
                 .value;
 
+            let backendReachable = false;
+            let backendAuthError = "";
+
             // First attempt: Backend login
             try {
 
@@ -546,6 +557,7 @@
                     }
                 );
 
+                backendReachable = true;
                 const data = await response.json().catch(() => ({}));
 
                 if (response.ok && data.user) {
@@ -595,6 +607,7 @@
                     return;
                 }
 
+                backendAuthError = data.message || "Invalid email or password";
                 console.log(
                     "Backend login unsuccessful. Checking local account."
                 );
@@ -607,13 +620,13 @@
 
             }
 
-            // Second attempt: Local account login
+            // Second attempt: Local account login (auto-sync with backend DB if backend is reachable)
             const users = getUsers();
             const user = users[email];
 
             if (!user) {
                 showMessage(
-                    "Account not found! Please sign up first.",
+                    backendAuthError || "Account not found! Please sign up first.",
                     "red"
                 );
                 return;
@@ -627,6 +640,31 @@
                     "red"
                 );
                 return;
+            }
+
+            if (backendReachable) {
+                try {
+                    const syncRes = await fetch(API_URL + "/register", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            fullName: user.name || "Student",
+                            email: email,
+                            password: password
+                        })
+                    });
+                    const syncData = await syncRes.json().catch(() => ({}));
+                    if (syncRes.ok && syncData.user && syncData.token) {
+                        createSession(user.name || "Student", syncData.user.email || email, { ...syncData.user, role: "STUDENT" });
+                        localStorage.setItem("userRole", "STUDENT");
+                        localStorage.setItem("examiq_token", syncData.token);
+                        if (syncData.user.id) localStorage.setItem("studentId", String(syncData.user.id));
+                        window.location.replace("dashboard.html");
+                        return;
+                    }
+                    showMessage(backendAuthError || syncData.message || "Incorrect email or password.", "red");
+                    return;
+                } catch (_) {}
             }
 
             createSession(
