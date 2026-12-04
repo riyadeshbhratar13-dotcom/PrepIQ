@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -59,11 +60,45 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .page-heading{
  position:relative;
  overflow:hidden;
- padding:25px 22px;
+ padding:25px 22px 25px 76px;
  border-radius:20px;
  background:linear-gradient(120deg,#D5E0F0,#F2F5FA 75%);
  border:1px solid var(--border);
  margin-bottom:16px
+}
+
+/* BACK TO STUDY HUB */
+.back-arrow{
+ position:absolute;
+ top:22px;
+ left:20px;
+ z-index:2;
+ width:39px;
+ height:39px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border:1px solid rgba(36,75,122,.25);
+ border-radius:12px;
+ background:rgba(255,255,255,.75);
+ color:#244B7A;
+ text-decoration:none;
+ font-size:23px;
+ font-weight:700;
+ line-height:1;
+ box-shadow:0 3px 10px rgba(36,75,122,.08);
+ transition:background .2s ease,transform .2s ease,box-shadow .2s ease
+}
+
+.back-arrow:hover{
+ background:#FFFFFF;
+ transform:translateX(-3px);
+ box-shadow:0 5px 14px rgba(36,75,122,.15)
+}
+
+.back-arrow:focus-visible{
+ outline:3px solid rgba(65,111,168,.35);
+ outline-offset:3px
 }
 
 .page-heading:after{
@@ -520,12 +555,24 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 .pixie-area{text-align:center}
 
-/* STATIC PIXIE MASCOT */
+/* GENTLE FLOATING PIXIE MASCOT */
 .pixie-area img{
  width:105px;
  height:105px;
  object-fit:contain;
- filter:drop-shadow(0 6px 14px rgba(36,75,122,.22))
+ filter:drop-shadow(0 6px 14px rgba(36,75,122,.22));
+ animation:pixieFloat 3.8s ease-in-out infinite
+}
+
+@keyframes pixieFloat{
+ 0%,100%{
+  transform:translateY(0);
+  filter:drop-shadow(0 6px 14px rgba(36,75,122,.20))
+ }
+ 50%{
+  transform:translateY(-7px);
+  filter:drop-shadow(0 10px 17px rgba(36,75,122,.28))
+ }
 }
 
 .pixie-area p{
@@ -665,7 +712,29 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 .options-menu button:hover{background:#D5E0F0}
 
+/* ACCESSIBILITY: RESPECT REDUCED MOTION */
+@media(prefers-reduced-motion:reduce){
+ .pixie-area img{
+  animation:none;
+  transform:none
+ }
+ .back-arrow{
+  transition:none
+ }
+}
+
 @media(max-width:480px){
+
+ .page-heading{
+  padding:68px 16px 21px
+ }
+
+ .back-arrow{
+  top:16px;
+  left:16px;
+  width:36px;
+  height:36px
+ }
 
  html.study-mode,
  body.study-mode{
@@ -782,7 +851,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:620px){
 
  .notes-page{padding:12px 10px 25px}
- .page-heading{padding:21px 16px}
+ .page-heading{padding:68px 16px 21px}
  .page-heading h1{font-size:21px}
  .history-list{grid-template-columns:1fr}
  .section-card{padding:13px}
@@ -817,6 +886,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <main class="notes-page">
 
 <header class="page-heading">
+ <a href="study-hub.html" class="back-arrow" aria-label="Back to Study Hub" title="Back to Study Hub">←</a>
  <div class="eyebrow">PIXIEIQ ✦ YOUR COSMIC STUDY SPACE</div>
  <h1>Notes & Flashcards ✨</h1>
  <p>Upload your notes, let Pixie create your revision flashcards, and keep your study material saved for whenever you need it.</p>
