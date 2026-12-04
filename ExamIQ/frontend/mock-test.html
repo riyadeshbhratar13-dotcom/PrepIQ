@@ -290,8 +290,6 @@ select {
     </div>
 </div>
 
-<script src="exam-guard.js"></script>
-<script>ExamGuard.attach("examSelect");</script>
 <script>
 if (localStorage.getItem("isLoggedIn") !== "true") {
     window.location.href = "auth.html";
@@ -314,9 +312,13 @@ if (savedExam) {
 }
 
 function mapExamToId(name) {
-    // Question-bank ids; must match the backend (ExamAccess.MOCK_BANK). Unknown exams have no bank.
-    const banks = { "JEE Mains": 1, "NEET": 2, "SSC CGL": 3, "UPSC CSE": 4 };
-    return banks[name] || null;
+    const n = (name || "").toLowerCase();
+
+    if (n.includes("jee")) return 1;
+    if (n.includes("neet")) return 2;
+    if (n.includes("ssc") || n.includes("banking") || n.includes("railway")) return 3;
+
+    return 4;
 }
 
 let questions = [];
@@ -363,30 +365,12 @@ async function startTest() {
     const examId = mapExamToId(examName);
     let raw = [];
 
-    if (!examId) { alert("Mock tests for this exam are coming soon."); return; }
-
     try {
         const res = await fetch("http://localhost:8080/api/mock-test/generate", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "X-Auth-Token": localStorage.getItem("examiq_token") || "" },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ examId, questionCount: 20 })
         });
-
-        if (res.status === 401) {
-            alert("Please log in to start a mock test.");
-            window.location.href = "auth.html";
-            return;
-        }
-
-        if (res.status === 403) {
-            alert("This exam is locked for your account. Contact support to unlock it.");
-            return;
-        }
-
-        if (res.status === 404) {
-            alert("Mock tests for this exam are coming soon.");
-            return;
-        }
 
         if (res.ok) {
             const data = await res.json();
@@ -628,7 +612,7 @@ async function submitTest() {
     if (user && user.id) {
         fetch("http://localhost:8080/api/mock-test/submit", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "X-Auth-Token": localStorage.getItem("examiq_token") || "" },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 userId: user.id,
                 examId,

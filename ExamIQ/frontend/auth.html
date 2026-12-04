@@ -284,22 +284,10 @@
     // Remove obsolete language preference
     localStorage.removeItem("studentLanguage");
 
-    // Migrate any legacy mixed admin session out of student keys so Student Portal stays accessible
-    const savedRole = (localStorage.getItem("userRole") || "").toUpperCase();
-    if (["ADMIN", "CONTENT_MANAGER", "SUPPORT"].includes(savedRole)) {
-        if (localStorage.getItem("examiq_token") && !localStorage.getItem("examiq_admin_token")) {
-            localStorage.setItem("examiq_admin_token", localStorage.getItem("examiq_token"));
-            if (localStorage.getItem("examiq_user")) {
-                localStorage.setItem("examiq_admin_user", localStorage.getItem("examiq_user"));
-            }
-            localStorage.setItem("examiq_admin_role", savedRole);
-        }
-        ["isLoggedIn", "userRole", "examiq_token", "examiq_user", "studentId", "studentName", "studentEmail"].forEach(k => localStorage.removeItem(k));
-    }
-
-    // Check existing student login session
+    // Check existing login session
     if (localStorage.getItem("isLoggedIn") === "true") {
-        window.location.replace("dashboard.html");
+        const currentRole = (localStorage.getItem("userRole") || "").toUpperCase();
+        window.location.replace(["ADMIN", "CONTENT_MANAGER", "SUPPORT"].includes(currentRole) ? "admin-portal.html" : "dashboard.html");
     }
 
     // Display messages
@@ -556,14 +544,6 @@
 
                     const role = (data.user.role || "STUDENT").toUpperCase();
 
-                    if (["ADMIN", "CONTENT_MANAGER", "SUPPORT"].includes(role)) {
-                        localStorage.setItem("examiq_admin_token", data.token || "");
-                        localStorage.setItem("examiq_admin_user", JSON.stringify({ ...data.user, role: role }));
-                        localStorage.setItem("examiq_admin_role", role);
-                        window.location.href = "admin-portal.html";
-                        return;
-                    }
-
                     createSession(
                         userName,
                         data.user.email || email,
@@ -584,7 +564,7 @@
                         );
                     }
 
-                    window.location.replace("dashboard.html");
+                    window.location.replace(["ADMIN", "CONTENT_MANAGER", "SUPPORT"].includes(role) ? "admin-portal.html" : "dashboard.html");
                     return;
                 }
 
