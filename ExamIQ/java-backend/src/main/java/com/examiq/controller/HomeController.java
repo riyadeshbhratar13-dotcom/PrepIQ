@@ -21,6 +21,10 @@ public class HomeController {
             "endpoints", List.of(
                 "/api/users/register",
                 "/api/users/login",
+                "/api/users/admin/login",
+                "/api/admin/verify",
+                "/api/admin/overview",
+                "/api/admin/pyq/analyze",
                 "/api/exams",
                 "/api/exams/{examId}/details",
                 "/api/exams/{examId}/questions",

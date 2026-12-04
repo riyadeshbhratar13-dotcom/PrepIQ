@@ -266,6 +266,7 @@ document.getElementById("statBest").textContent =
 function logout() {
 
     localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("userRole");
     localStorage.removeItem("studentEmail");
     localStorage.removeItem("studentName");
     localStorage.removeItem("studentId");

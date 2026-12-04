@@ -1069,7 +1069,7 @@ function renderAnalysisResults(data){
    <div class="stats-grid">
     <div class="stat"><strong>${data.totalExtracted}</strong><span>Questions extracted</span></div>
     <div class="stat"><strong>${data.uniqueQuestions}</strong><span>Unique questions</span></div>
-    <div class="stat"><strong>${data.exactRepeatedGroups.length}</strong><span>Exact repeat groups</span></div>
+    <div class="stat"><strong>${data.exactRepeatedGroups ?? 0}</strong><span>Exact repeat groups</span></div>
     <div class="stat"><strong>${data.papersAnalyzed}</strong><span>PYQ papers uploaded</span></div>
    </div>
 

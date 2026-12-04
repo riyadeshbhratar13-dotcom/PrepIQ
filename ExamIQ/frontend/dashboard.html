@@ -1639,7 +1639,17 @@ function renderRecentActivity(remoteActivity,localResults) {
             date:r.date
 
         }))
-        : [];
+        : (remoteActivity || []).slice(0,5).map(t => ({
+
+            title:`Exam #${t.examId} Mock Test`,
+
+            detail:`${t.correctAnswers ?? 0} correct · ${t.wrongAnswers ?? 0} wrong`,
+
+            score:Number(t.score) || 0,
+
+            date:t.takenAt
+
+        }));
 
     if (!items.length) {
 
@@ -1692,7 +1702,18 @@ async function loadDashboard() {
         localStorage.getItem("examiq_results") || "[]"
     );
 
-    renderRecentActivity([],localResults);
+    let remoteActivity = [];
+    try {
+        const user = JSON.parse(localStorage.getItem("examiq_user") || "null");
+        const query = user && user.id ? `?userId=${encodeURIComponent(user.id)}` : "";
+        const res = await fetch("http://localhost:8080/api/dashboard/stats" + query);
+        if (res.ok) {
+            const data = await res.json();
+            remoteActivity = Array.isArray(data.recentActivity) ? data.recentActivity : [];
+        }
+    } catch (_) {}
+
+    renderRecentActivity(remoteActivity, localResults);
     renderStreak();
 }
 
@@ -2135,6 +2156,7 @@ if (window.location.hash) {
 function logout() {
 
     localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("userRole");
     localStorage.removeItem("studentEmail");
     localStorage.removeItem("studentName");
     localStorage.removeItem("studentId");

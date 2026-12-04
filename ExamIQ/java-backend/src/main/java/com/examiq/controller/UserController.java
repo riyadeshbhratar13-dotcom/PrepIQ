@@ -1,6 +1,7 @@
 package com.examiq.controller;
 
 import com.examiq.model.User;
+import com.examiq.service.AuthTokenService;
 import com.examiq.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,9 @@ public class UserController {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private AuthTokenService authTokenService;
+
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Map<String, String> request) {
         try {
@@ -24,7 +28,8 @@ public class UserController {
             String email = request.get("email");
             String password = request.get("password");
             User user = userService.register(fullName, email, password);
-            return ResponseEntity.ok(Map.of("message", "Registered successfully", "user", user));
+            String token = authTokenService.generateToken(user);
+            return ResponseEntity.ok(Map.of("message", "Registered successfully", "user", user, "token", token));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }
@@ -35,12 +40,36 @@ public class UserController {
         try {
             String email = request.get("email");
             String password = request.get("password");
-            Optional<User> user = userService.login(email, password);
-            if (user.isPresent()) {
-                return ResponseEntity.ok(Map.of("message", "Login successful", "user", user.get(), "token", "jwt-token-placeholder"));
+            Optional<User> userOpt = userService.login(email, password);
+            if (userOpt.isPresent()) {
+                User user = userOpt.get();
+                String token = authTokenService.generateToken(user);
+                return ResponseEntity.ok(Map.of("message", "Login successful", "user", user, "token", token));
             } else {
                 return ResponseEntity.status(401).body(Map.of("message", "Invalid email or password"));
             }
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/admin/login")
+    public ResponseEntity<?> adminLogin(@RequestBody Map<String, String> request) {
+        try {
+            String email = request.get("email");
+            String password = request.get("password");
+            Optional<User> userOpt = userService.login(email, password);
+            if (userOpt.isEmpty()) {
+                return ResponseEntity.status(401).body(Map.of("message", "Invalid admin email or password"));
+            }
+            User user = userOpt.get();
+            if (!"ADMIN".equalsIgnoreCase(user.getRole())) {
+                return ResponseEntity.status(403).body(Map.of(
+                        "message", "Access denied: Admin privileges required. Student accounts cannot access the Admin Portal."
+                ));
+            }
+            String token = authTokenService.generateToken(user);
+            return ResponseEntity.ok(Map.of("message", "Admin login successful", "user", user, "token", token));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }

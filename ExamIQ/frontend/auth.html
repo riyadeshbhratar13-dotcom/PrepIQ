@@ -262,7 +262,10 @@
 
     <p id="message" role="status" aria-live="polite"></p>
 
-    <a href="index.html" class="back-link">← Back to Home</a>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; gap:12px;">
+        <a href="index.html" class="back-link" style="margin-top:0;">← Back to Home</a>
+        <a href="admin.html" target="_blank" rel="noopener" class="back-link" style="margin-top:0; color:#142B4A; font-weight:bold;">🛡️ Admin Portal ↗</a>
+    </div>
 
 </div>
 
@@ -283,7 +286,8 @@
 
     // Check existing login session
     if (localStorage.getItem("isLoggedIn") === "true") {
-        window.location.replace("dashboard.html");
+        const currentRole = (localStorage.getItem("userRole") || "").toUpperCase();
+        window.location.replace(currentRole === "ADMIN" ? "admin.html" : "dashboard.html");
     }
 
     // Display messages
@@ -538,11 +542,15 @@
                         data.user.name ||
                         "Student";
 
+                    const role = (data.user.role || "STUDENT").toUpperCase();
+
                     createSession(
                         userName,
                         data.user.email || email,
-                        data.user
+                        { ...data.user, role: role }
                     );
+
+                    localStorage.setItem("userRole", role);
 
                     localStorage.setItem(
                         "examiq_token",
@@ -556,7 +564,7 @@
                         );
                     }
 
-                    window.location.replace("dashboard.html");
+                    window.location.replace(role === "ADMIN" ? "admin.html" : "dashboard.html");
                     return;
                 }
 
@@ -596,9 +604,11 @@
 
             createSession(
                 user.name || "Student",
-                email
+                email,
+                { role: "STUDENT" }
             );
 
+            localStorage.setItem("userRole", "STUDENT");
             localStorage.removeItem("examiq_token");
             localStorage.removeItem("studentId");
 

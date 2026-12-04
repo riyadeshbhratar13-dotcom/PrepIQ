@@ -10,6 +10,7 @@ from mock_test.test_generator import generate_mock_test
 from mock_test.difficulty_selector import select_difficulty_mix
 from question_analysis.question_classifier import classify_question
 from question_analysis.similarity_detector import detect_similarity
+from question_analysis.pyq_analyzer import analyze_pyq_papers
 from performance.result_analyzer import analyze_result
 from performance.weak_topic_detector import detect_weak_topics
 from planner.study_planner import generate_study_plan
@@ -29,6 +30,7 @@ def index():
             "/api/ai/generate-mock-test",
             "/api/ai/classify-question",
             "/api/ai/detect-similarity",
+            "/api/ai/analyze-pyq-papers",
             "/api/ai/analyze-result",
             "/api/ai/weak-topics",
             "/api/ai/study-plan"
@@ -70,6 +72,16 @@ def ai_detect_similarity():
     q2 = data.get('question2', '')
     score = detect_similarity(q1, q2)
     return jsonify({"similarityScore": score})
+
+
+@app.route('/api/ai/analyze-pyq-papers', methods=['POST'])
+def ai_analyze_pyq_papers():
+    data = request.get_json(silent=True) or {}
+    papers = data.get('papers', [])
+    threshold = data.get('similarityThreshold', 0.58)
+    custom_chapters = data.get('chapterKeywords')
+    report = analyze_pyq_papers(papers, similarity_threshold=threshold, custom_chapters=custom_chapters)
+    return jsonify(report)
 
 
 @app.route('/api/ai/analyze-result', methods=['POST'])
