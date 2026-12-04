@@ -44,7 +44,7 @@ input,select,textarea{font:inherit;padding:8px;border:1px solid var(--line);bord
 </section>
 
 <div id="app" class="hidden">
-  <header><strong>PrepIQ Admin Portal</strong><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span id="who"></span> <a href="admin.html" class="b" style="text-decoration:none">PYQ Analysis</a> <a href="index.html" target="_blank" rel="noopener" class="b" style="text-decoration:none">Student Portal ↗</a> <button class="b" id="logout">Log out</button></div></header>
+  <header><strong>PrepIQ Admin Portal</strong><div><span id="who"></span> <button class="b" id="logout">Log out</button></div></header>
   <div class="layout"><nav id="nav"></nav><main id="main"></main></div>
 </div>
 <div id="msg" class="hidden" role="status"></div>
@@ -74,7 +74,7 @@ function toast(text, isError) {
 }
 
 async function api(path, method = "GET", body) {
-  const headers = { "X-Auth-Token": localStorage.getItem("examiq_admin_token") || "" };
+  const headers = { "X-Auth-Token": localStorage.getItem("examiq_token") || "" };
   if (body && !(body instanceof FormData)) { headers["Content-Type"] = "application/json"; body = JSON.stringify(body); }
   const res = await fetch(API + path, { method, headers, body });
   if (res.status === 401) { showLogin(); throw new Error("Please log in again"); }
@@ -159,33 +159,15 @@ const pages = {
   },
 
   async students(main) {
-    const KNOWN_EXAMS = ["UPSC CSE", "MPSC", "SSC CGL", "SSC CHSL", "Banking Exams", "Railway Exams", "NDA", "CDS",
-      "JEE Mains", "JEE Advanced", "NEET", "MHT CET", "CUET", "GATE", "CAT"];
     const results = el("div"), detail = el("div");
     const open = async id => {
       const p = await api("/admin/students/" + id);
-      const allowed = Array.isArray(p.allowedExams) ? p.allowedExams : [];
-      const lockable = KNOWN_EXAMS.filter(e => !allowed.includes(e));
       const set = status => () => confirm(`Set ${p.email} to ${status}?`) &&
         run(() => api(`/admin/students/${id}/status`, "PUT", { status }), async () => { await open(id); await search(""); });
-      const unlockForm = lockable.length
-        ? form([{ name: "examName", label: "Unlock extra exam", options: lockable.map(x => [x, x]) }], "Unlock exam",
-            fd => run(() => api(`/admin/students/${id}/unlocked-exams`, "POST", json(fd)), () => open(id)))
-        : el("p", {}, "All known exams are already unlocked for this student.");
-      const accessRows = allowed.map(ex => {
-        const isEnrolled = ex === p.enrolledExam;
-        return el("div", { style: "display:flex;align-items:center;gap:8px;margin:6px 0" },
-          el("span", {}, `${ex} ${isEnrolled ? "(Enrolled · Free)" : "(Unlocked by admin)"}`),
-          !isEnrolled ? btn("Lock", () => confirm(`Lock "${ex}" again for ${p.email}?`) &&
-            run(() => api(`/admin/students/${id}/unlocked-exams?examName=${encodeURIComponent(ex)}`, "DELETE"), () => open(id))) : null);
-      });
       detail.replaceChildren(card(`${p.fullName} — ${p.email}`,
-        el("p", {}, `Status: ${p.status} · Enrolled exam: ${p.enrolledExam || "not enrolled yet"} · Selected: ${p.selectedExam || "none"} · Registered: ${date(p.registeredAt)} · Last login: ${date(p.lastLoginAt)}`),
+        el("p", {}, `Status: ${p.status} · Selected exam: ${p.selectedExam || "not selected"} · Registered: ${date(p.registeredAt)} · Last login: ${date(p.lastLoginAt)}`),
         btn("Activate", set("ACTIVE")), btn("Deactivate", set("DEACTIVATED")), btn("Suspend", set("SUSPENDED")),
-        el("h3", { style: "margin-top:14px" }, "Exam access"),
-        accessRows.length ? accessRows : el("p", {}, "No enrolled or unlocked exams yet."),
-        unlockForm,
-        el("h3", { style: "margin-top:14px" }, "Mock tests"), table(p.mockTests, [["Exam", r => examName(r.examId)], ["Score", r => r.score], ["Correct / Wrong", r => `${r.correctAnswers} / ${r.wrongAnswers}`], ["Taken", r => date(r.takenAt)]]),
+        el("h3", {}, "Mock tests"), table(p.mockTests, [["Exam", r => examName(r.examId)], ["Score", r => r.score], ["Correct / Wrong", r => `${r.correctAnswers} / ${r.wrongAnswers}`], ["Taken", r => date(r.takenAt)]]),
         el("h3", {}, "Chapter progress"), table(p.chapterProgress, [["Exam", r => examName(r.examId)], ["Chapter ID", r => r.chapterId], ["Completed", r => r.completed ? "Yes" : "No"], ["Updated", r => date(r.updatedAt)]]),
         el("h3", {}, "Reports against this account"), table(p.reports, [["Subject", r => r.subject], ["Details", r => r.message], ["Status", r => r.status]])));
     };
@@ -380,21 +362,7 @@ async function show(page, arg) {
 function showLogin() { $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
 
 async function start() {
-  if (!localStorage.getItem("examiq_admin_token")) {
-    const legacyRole = (localStorage.getItem("userRole") || "").toUpperCase();
-    if (localStorage.getItem("examiq_token") && ["ADMIN", "CONTENT_MANAGER", "SUPPORT"].includes(legacyRole)) {
-      localStorage.setItem("examiq_admin_token", localStorage.getItem("examiq_token"));
-      if (localStorage.getItem("examiq_user")) localStorage.setItem("examiq_admin_user", localStorage.getItem("examiq_user"));
-      localStorage.setItem("examiq_admin_role", legacyRole);
-      ["isLoggedIn", "userRole", "examiq_token", "examiq_user", "studentId", "studentName", "studentEmail"].forEach(k => localStorage.removeItem(k));
-    } else {
-      showLogin();
-      if (localStorage.getItem("isLoggedIn") === "true" && legacyRole === "STUDENT") {
-        toast("Student accounts cannot access the Admin Portal. Please log in with an admin account.", true);
-      }
-      return;
-    }
-  }
+  if (!localStorage.getItem("examiq_token")) return showLogin();
   try { me = (await api("/admin/verify")).admin; }
   catch (e) { showLogin(); return toast(e.message === "Failed to fetch" ? "Java backend is not reachable on port 8080" : e.message, true); }
   $("login").classList.add("hidden");
@@ -408,9 +376,10 @@ $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   try {
     const data = await api("/users/admin/login", "POST", json(new FormData(e.target)));
-    localStorage.setItem("examiq_admin_token", data.token);
-    localStorage.setItem("examiq_admin_user", JSON.stringify(data.user));
-    localStorage.setItem("examiq_admin_role", data.user.role);
+    localStorage.setItem("examiq_token", data.token);
+    localStorage.setItem("examiq_user", JSON.stringify(data.user));
+    localStorage.setItem("userRole", data.user.role);
+    localStorage.setItem("isLoggedIn", "true");
     e.target.reset();
     start();
   } catch (err) {
@@ -418,11 +387,7 @@ $("loginForm").addEventListener("submit", async e => {
   }
 });
 $("logout").addEventListener("click", () => {
-  ["examiq_admin_token", "examiq_admin_user", "examiq_admin_role"].forEach(k => localStorage.removeItem(k));
-  const legacyRole = (localStorage.getItem("userRole") || "").toUpperCase();
-  if (["ADMIN", "CONTENT_MANAGER", "SUPPORT"].includes(legacyRole)) {
-    ["examiq_token", "examiq_user", "userRole", "isLoggedIn"].forEach(k => localStorage.removeItem(k));
-  }
+  ["examiq_token", "examiq_user", "userRole", "isLoggedIn"].forEach(k => localStorage.removeItem(k));
   showLogin();
 });
 start();

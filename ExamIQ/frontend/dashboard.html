@@ -1201,8 +1201,6 @@ body {
 </div>
 
 <script src="streak.js"></script>
-<script src="exam-guard.js"></script>
-<script>ExamGuard.attach("examSelect");</script>
 
 <script>
 
@@ -1274,7 +1272,7 @@ function getExamRules(examName) {
     };
 }
 
-function updateSelectedExamUI(examName, syncServer = true) {
+function updateSelectedExamUI(examName) {
 
     const examData = {
         id:mapExamToId(examName),
@@ -1292,7 +1290,7 @@ function updateSelectedExamUI(examName, syncServer = true) {
 
     // Share the choice with the admin portal's exam-wise statistics
     const token = localStorage.getItem("examiq_token");
-    if (syncServer && token) {
+    if (token) {
         fetch("http://localhost:8080/api/me/exam", {
             method: "PUT",
             headers: { "Content-Type": "application/json", "X-Auth-Token": token },
@@ -1301,7 +1299,7 @@ function updateSelectedExamUI(examName, syncServer = true) {
     }
 }
 
-function applyExamFeatures(examName, syncServer = true) {
+function applyExamFeatures(examName) {
 
     const rules = getExamRules(examName);
 
@@ -1322,7 +1320,7 @@ function applyExamFeatures(examName, syncServer = true) {
     document.getElementById("studySpaceTitle").textContent =
         examName + " Study Space 📚";
 
-    updateSelectedExamUI(examName, syncServer);
+    updateSelectedExamUI(examName);
 
     renderStreak();
 }
@@ -1332,36 +1330,21 @@ function restoreSelectedExam() {
     const savedExam =
         localStorage.getItem(examStorageKey) ||
         localStorage.getItem("selectedExam") ||
-        "";
+        "JEE Mains";
 
     const availableExams = Array.from(examSelect.options)
         .map(option => option.value);
 
-    const validExam = savedExam && availableExams.includes(savedExam)
+    const validExam = availableExams.includes(savedExam)
         ? savedExam
-        : "";
+        : "JEE Mains";
 
     examSelect.value = validExam;
 
-    if (validExam) {
-        applyExamFeatures(validExam, false);
-    } else {
-        document.getElementById("examNotice").textContent =
-            "Select your target exam to enroll (1 free exam included).";
-    }
+    applyExamFeatures(validExam);
 }
 
 restoreSelectedExam();
-
-if (window.ExamGuard && ExamGuard.ready) {
-    ExamGuard.ready.then(() => {
-        if (ExamGuard.state.loaded && ExamGuard.state.enrolled === null) {
-            examSelect.value = "";
-            document.getElementById("examNotice").textContent =
-                "Select your target exam to enroll (1 free exam included).";
-        }
-    });
-}
 
 examSelect.addEventListener("change",function() {
 
