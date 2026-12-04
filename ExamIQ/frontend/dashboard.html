@@ -489,14 +489,12 @@ body {
 }
 
 .pixie-celebration {
-    width:145px;
-    height:145px;
+    width:155px;
+    height:155px;
     object-fit:contain;
     display:block;
     margin:12px auto 8px;
-    animation:pixieJump .75s ease-in-out infinite;
-    transform-origin:center bottom;
-    filter:drop-shadow(0 9px 9px rgba(49,92,133,.18));
+    filter:drop-shadow(0 6px 14px rgba(49,92,133,.12));
 }
 
 @keyframes pixieJump {
@@ -1175,10 +1173,11 @@ body {
         </p>
 
         <img
-            src="images/pixie-streak-celebration.png"
+            src="images/pixie-streak-celebration.gif"
             onerror="this.onerror=null;this.src='images/pixie.webp';"
             alt="Pixie celebrating"
             class="pixie-celebration"
+            style="border-radius:24px;"
             id="celebrationPixie">
 
         <div class="celebration-flame">
@@ -1616,12 +1615,9 @@ function showStreakCelebration(eventData) {
             : "Your streak is safe! More than one activity in a day still counts as one study day.";
 
     const pixie = document.getElementById("celebrationPixie");
-
-    pixie.style.animation = "none";
-
-    void pixie.offsetWidth;
-
-    pixie.style.animation = "pixieJump .75s ease-in-out infinite";
+    if (pixie) {
+        pixie.style.animation = "none";
+    }
 
     renderStreakDetails();
 
