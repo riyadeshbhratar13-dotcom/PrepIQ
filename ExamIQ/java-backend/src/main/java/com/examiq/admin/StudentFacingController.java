@@ -2,6 +2,7 @@ package com.examiq.admin;
 
 import com.examiq.model.User;
 import com.examiq.service.AuthTokenService;
+import com.examiq.service.ExamAccess;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -29,6 +30,9 @@ public class StudentFacingController {
     @Autowired
     private FileStore files;
 
+    @Autowired
+    private ExamAccess access;
+
     @Value("${examiq.ai.event.key:}")
     private String eventKey;
 
@@ -37,15 +41,37 @@ public class StudentFacingController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please log in again"));
     }
 
+    /** First call enrolls the student in that exam (free, one time). After that only unlocked exams can be selected. */
     @PutMapping("/me/exam")
     public Map<String, Object> selectExam(@RequestHeader(value = "X-Auth-Token", required = false) String token,
                                           @RequestBody Map<String, Object> body) {
         User u = me(token);
-        String name = Db.text(body, "examName");
-        if (name.length() > 100) throw Db.bad("examName is too long");
+        String name = ExamAccess.canonical(Db.text(body, "examName"));
+        if (!ExamAccess.isKnownExam(name)) throw Db.bad("Unknown exam");
+        String enrolled = access.enrolled(u);
+        if (enrolled == null) {
+            u.setEnrolledExam(name);              // one-time free enrollment
+        } else {
+            access.require(u, name);              // 403 EXAM_LOCKED for any other exam
+            u.setEnrolledExam(enrolled);          // keep the original enrollment (also saves it for older accounts)
+        }
         u.setSelectedExam(name);
         db.save(u);
-        return Map.of("selectedExam", name);
+        return accessView(u);
+    }
+
+    @GetMapping("/me/access")
+    public Map<String, Object> myAccess(@RequestHeader(value = "X-Auth-Token", required = false) String token) {
+        return accessView(me(token));
+    }
+
+    private Map<String, Object> accessView(User u) {
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("enrolledExam", access.enrolled(u));
+        m.put("selectedExam", u.getSelectedExam());
+        m.put("allowed", access.allowedExams(u));
+        m.put("exams", ExamAccess.EXAMS);
+        return m;
     }
 
     @GetMapping("/materials")

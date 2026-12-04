@@ -1077,7 +1077,7 @@ function escapeHTML(value) {
 }
 
 function getAuthToken() {
-    return localStorage.getItem("examiq_token") || "";
+    return localStorage.getItem("examiq_admin_token") || "";
 }
 
 function showGate(gateId) {
@@ -1086,42 +1086,44 @@ function showGate(gateId) {
     });
 }
 
-function clearStudentOrAdminSession() {
-    localStorage.removeItem("isLoggedIn");
-    localStorage.removeItem("studentEmail");
-    localStorage.removeItem("studentName");
-    localStorage.removeItem("studentId");
-    localStorage.removeItem("examiq_user");
-    localStorage.removeItem("examiq_token");
-    localStorage.removeItem("userRole");
+function clearAdminSession() {
+    localStorage.removeItem("examiq_admin_token");
+    localStorage.removeItem("examiq_admin_user");
+    localStorage.removeItem("examiq_admin_role");
 }
 
 function switchToAdminLogin() {
-    clearStudentOrAdminSession();
+    clearAdminSession();
     document.getElementById("adminLoginStatus").textContent = "";
     showGate("adminLoginGate");
 }
 
 function logoutAdmin() {
-    clearStudentOrAdminSession();
+    clearAdminSession();
     showGate("adminLoginGate");
 }
 
 async function initAdminAccessControl() {
-    const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
-    const storedUser = JSON.parse(localStorage.getItem("examiq_user") || "null");
-    const role = (localStorage.getItem("userRole") || (storedUser && storedUser.role) || "").toUpperCase();
-    const token = getAuthToken();
-
-    if (isLoggedIn && role && role !== "ADMIN") {
-        const email = localStorage.getItem("studentEmail") || (storedUser && storedUser.email) || "student account";
-        document.getElementById("deniedReason").textContent =
-            `Signed in as "${email}" (${role}). Students cannot access the PixieIQ Admin Portal.`;
-        showGate("accessDeniedGate");
-        return;
+    const legacyRole = (localStorage.getItem("userRole") || "").toUpperCase();
+    if (!getAuthToken() && localStorage.getItem("examiq_token") && ["ADMIN", "CONTENT_MANAGER", "SUPPORT"].includes(legacyRole)) {
+        localStorage.setItem("examiq_admin_token", localStorage.getItem("examiq_token"));
+        if (localStorage.getItem("examiq_user")) localStorage.setItem("examiq_admin_user", localStorage.getItem("examiq_user"));
+        localStorage.setItem("examiq_admin_role", legacyRole);
     }
 
-    if (!isLoggedIn || !token) {
+    const token = getAuthToken();
+    const isStudentSession = localStorage.getItem("isLoggedIn") === "true";
+    const storedStudent = JSON.parse(localStorage.getItem("examiq_user") || "null");
+    const studentRole = (localStorage.getItem("userRole") || (storedStudent && storedStudent.role) || "").toUpperCase();
+
+    if (!token) {
+        if (isStudentSession && studentRole === "STUDENT") {
+            const email = localStorage.getItem("studentEmail") || (storedStudent && storedStudent.email) || "student account";
+            document.getElementById("deniedReason").textContent =
+                `Signed in as "${email}" (STUDENT). Students cannot access the PixieIQ Admin Portal.`;
+            showGate("accessDeniedGate");
+            return;
+        }
         showGate("adminLoginGate");
         return;
     }
@@ -1135,12 +1137,19 @@ async function initAdminAccessControl() {
             return;
         }
         if (!res.ok) {
-            clearStudentOrAdminSession();
+            clearAdminSession();
             showGate("adminLoginGate");
             return;
         }
         const data = await res.json();
-        enterVerifiedAdminWorkspace(data.admin || storedUser);
+        const verifiedRole = ((data.admin && data.admin.role) || "").toUpperCase();
+        if (verifiedRole !== "ADMIN") {
+            document.getElementById("deniedReason").textContent =
+                `Your role (${verifiedRole || "USER"}) does not have permission for PixieIQ Detailed PYQ Analysis (ADMIN only).`;
+            showGate("accessDeniedGate");
+            return;
+        }
+        enterVerifiedAdminWorkspace(data.admin);
     } catch (_) {
         const status = document.getElementById("adminLoginStatus");
         if (status) {
@@ -1198,13 +1207,16 @@ document.getElementById("adminLoginForm").addEventListener("submit", async funct
             return;
         }
 
-        localStorage.setItem("isLoggedIn", "true");
-        localStorage.setItem("userRole", data.user.role || "ADMIN");
-        localStorage.setItem("examiq_user", JSON.stringify(data.user));
-        localStorage.setItem("examiq_token", data.token || "");
-        localStorage.setItem("studentEmail", data.user.email || email);
-        localStorage.setItem("studentName", data.user.fullName || "Admin");
-        localStorage.setItem("studentId", String(data.user.id || ""));
+        const verifiedRole = ((data.user && data.user.role) || "ADMIN").toUpperCase();
+        localStorage.setItem("examiq_admin_token", data.token || "");
+        localStorage.setItem("examiq_admin_user", JSON.stringify(data.user));
+        localStorage.setItem("examiq_admin_role", verifiedRole);
+        if (verifiedRole !== "ADMIN") {
+            status.textContent = "This page is restricted to ADMIN accounts. Opening staff portal...";
+            status.className = "gate-status error";
+            setTimeout(() => { window.location.href = "admin-portal.html"; }, 600);
+            return;
+        }
 
         status.textContent = "Admin verified. Opening portal...";
         status.className = "gate-status success";
