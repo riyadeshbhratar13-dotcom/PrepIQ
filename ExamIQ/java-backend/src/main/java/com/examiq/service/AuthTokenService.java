@@ -75,7 +75,8 @@ public class AuthTokenService {
             if (Instant.now().toEpochMilli() > expiresAt) {
                 return Optional.empty();
             }
-            return userRepository.findById(userId);
+            return userRepository.findById(userId)
+                    .filter(u -> "ACTIVE".equals(u.currentStatus()));
         } catch (Exception e) {
             return Optional.empty();
         }

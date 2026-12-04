@@ -264,7 +264,7 @@
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; gap:12px;">
         <a href="index.html" class="back-link" style="margin-top:0;">← Back to Home</a>
-        <a href="admin.html" target="_blank" rel="noopener" class="back-link" style="margin-top:0; color:#142B4A; font-weight:bold;">🛡️ Admin Portal ↗</a>
+        <a href="admin-portal.html" target="_blank" rel="noopener" class="back-link" style="margin-top:0; color:#142B4A; font-weight:bold;">🛡️ Admin Portal ↗</a>
     </div>
 
 </div>
@@ -287,7 +287,7 @@
     // Check existing login session
     if (localStorage.getItem("isLoggedIn") === "true") {
         const currentRole = (localStorage.getItem("userRole") || "").toUpperCase();
-        window.location.replace(currentRole === "ADMIN" ? "admin.html" : "dashboard.html");
+        window.location.replace(["ADMIN", "CONTENT_MANAGER", "SUPPORT"].includes(currentRole) ? "admin-portal.html" : "dashboard.html");
     }
 
     // Display messages
@@ -564,7 +564,13 @@
                         );
                     }
 
-                    window.location.replace(role === "ADMIN" ? "admin.html" : "dashboard.html");
+                    window.location.replace(["ADMIN", "CONTENT_MANAGER", "SUPPORT"].includes(role) ? "admin-portal.html" : "dashboard.html");
+                    return;
+                }
+
+                // A blocked account must not fall through to the local-login fallback
+                if (response.status === 403) {
+                    showMessage(data.message || "Account blocked.", "red");
                     return;
                 }
 

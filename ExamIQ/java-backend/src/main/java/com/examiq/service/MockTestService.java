@@ -31,7 +31,8 @@ public class MockTestService {
 
     public List<Map<String, Object>> generateMockTest(Long examId, Integer questionCount) {
         int targetCount = (questionCount != null && questionCount > 0) ? questionCount : 20;
-        List<Question> allQuestions = questionRepository.findByExamId(examId);
+        List<Question> allQuestions = questionRepository.findByExamId(examId).stream()
+                .filter(Question::isLive).toList();
 
         // If no questions in DB, delegate to Python AI service
         if (allQuestions == null || allQuestions.isEmpty()) {
@@ -43,9 +44,9 @@ public class MockTestService {
         int mediumCount = Math.max(1, (int) Math.round(targetCount * 0.4));
         int hardCount = Math.max(0, targetCount - easyCount - mediumCount);
 
-        List<Question> easy = new ArrayList<>(questionRepository.findByExamIdAndDifficulty(examId, "EASY"));
-        List<Question> medium = new ArrayList<>(questionRepository.findByExamIdAndDifficulty(examId, "MEDIUM"));
-        List<Question> hard = new ArrayList<>(questionRepository.findByExamIdAndDifficulty(examId, "HARD"));
+        List<Question> easy = new ArrayList<>(allQuestions.stream().filter(q -> "EASY".equals(q.getDifficulty())).toList());
+        List<Question> medium = new ArrayList<>(allQuestions.stream().filter(q -> "MEDIUM".equals(q.getDifficulty())).toList());
+        List<Question> hard = new ArrayList<>(allQuestions.stream().filter(q -> "HARD".equals(q.getDifficulty())).toList());
 
         Collections.shuffle(easy);
         Collections.shuffle(medium);
@@ -90,7 +91,7 @@ public class MockTestService {
     }
 
     @SuppressWarnings("unchecked")
-    private List<Map<String, Object>> fetchFromPythonAi(Long examId, int questionCount) {
+    public List<Map<String, Object>> fetchFromPythonAi(Long examId, int questionCount) {
         try {
             Map<String, Object> payload = Map.of(
                 "examId", examId,

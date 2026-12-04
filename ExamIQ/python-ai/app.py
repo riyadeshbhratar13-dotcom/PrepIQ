@@ -3,6 +3,10 @@ ExamIQ - Python AI Service
 Flask API for mock test generation, question analysis, and performance analysis.
 """
 
+import os
+import threading
+
+import requests
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 
@@ -18,6 +22,33 @@ from utils.database import get_db_connection
 
 app = Flask(__name__)
 CORS(app)
+
+AI_EVENT_KEY = os.environ.get('AI_EVENT_KEY', '')
+BACKEND_URL = os.environ.get('BACKEND_URL', 'http://localhost:8080')
+
+
+def _send_ai_event(event):
+    try:
+        requests.post(f"{BACKEND_URL}/api/ai-events", json=event,
+                      headers={"X-Event-Key": AI_EVENT_KEY}, timeout=3)
+    except requests.RequestException:
+        app.logger.warning("Could not record AI event")
+
+
+@app.after_request
+def record_ai_event(response):
+    """Feeds the admin portal's AI monitoring page. Unhandled errors arrive here as 500s."""
+    if AI_EVENT_KEY and request.method == 'POST' and request.path.startswith('/api/ai/'):
+        failed = response.status_code >= 400
+        event = {
+            "feature": request.path.rsplit('/', 1)[-1],
+            "success": not failed,
+            "httpStatus": response.status_code,
+            "detail": response.get_data(as_text=True)[:500] if failed else None,
+        }
+        threading.Thread(target=_send_ai_event, args=(event,), daemon=True).start()
+    return response
+
 
 
 @app.route('/', methods=['GET'])

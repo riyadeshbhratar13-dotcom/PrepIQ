@@ -1,0 +1,10 @@
+# Root ignores
+.claude/
+.DS_Store
+Thumbs.db
+*.log
+*.pyc
+__pycache__/
+target/
+uploads/
+examiq_h2_db*
