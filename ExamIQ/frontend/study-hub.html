@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixieIQ | Study Hub</title>
+
+<style>
+:root {
+    --bg: #E8EDF4;
+    --navy: #244B7A;
+    --deep-blue: #193B65;
+    --muted: #657080;
+    --black: #20252D;
+    --silver: #DCE4EF;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(145deg, #E8EDF4, #F3F6FA 55%, #E1E8F1);
+    color: var(--black);
+}
+
+.page {
+    max-width: 850px;
+    margin: auto;
+    padding: 22px 18px 40px;
+}
+
+/* HERO */
+
+.hero {
+    padding: 30px 25px;
+    border-radius: 22px;
+    background: linear-gradient(
+        120deg,
+        #CBD9E9,
+        #E9EFF6 78%
+    );
+    border: 1px solid rgba(36,75,122,.15);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 28px;
+    box-shadow: 0 5px 17px rgba(36,75,122,.06);
+}
+
+.eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--navy);
+    margin-bottom: 10px;
+}
+
+.hero h1 {
+    font-size: clamp(25px, 5vw, 34px);
+    margin-bottom: 8px;
+    color: var(--deep-blue);
+}
+
+.hero p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #303C4B;
+    max-width: 620px;
+}
+
+.spark {
+    position: absolute;
+    right: 25px;
+    bottom: 20px;
+    font-size: 42px;
+    color: #7890AF;
+    opacity: .65;
+}
+
+/* SECTION HEADING */
+
+.section-head {
+    margin: 25px 2px 25px;
+}
+
+.section-head h2 {
+    font-size: 19px;
+    color: var(--deep-blue);
+}
+
+.section-head p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+/* STANDALONE APP ICONS */
+
+.app-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 38px 20px;
+    max-width: 540px;
+    margin: 0 auto;
+}
+
+.app-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--navy);
+    text-align: center;
+    padding: 12px 8px;
+    border: none;
+    background: transparent;
+    transition: transform .2s ease;
+}
+
+.app-link:hover {
+    transform: translateY(-5px);
+}
+
+.app-link:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 5px;
+    border-radius: 12px;
+}
+
+.app-icon {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--navy);
+    font-size: 43px;
+    filter: drop-shadow(0 3px 5px rgba(36,75,122,.16));
+    transition: transform .2s ease, filter .2s ease;
+}
+
+.app-link:hover .app-icon {
+    transform: scale(1.08);
+    filter: drop-shadow(0 3px 9px rgba(36,75,122,.25));
+}
+
+/* CUSTOM FLASHCARD ICON */
+
+.flashcard-symbol {
+    position: relative;
+    width: 51px;
+    height: 49px;
+}
+
+.flashcard-symbol span {
+    position: absolute;
+    width: 31px;
+    height: 39px;
+    border: 2.8px solid #244B7A;
+    border-radius: 6px;
+    background: linear-gradient(145deg, #FFFFFF, #DCE7F4);
+    box-shadow: 0 2px 5px rgba(36,75,122,.12);
+}
+
+.flashcard-symbol span:first-child {
+    left: 3px;
+    top: 3px;
+    transform: rotate(-12deg);
+}
+
+.flashcard-symbol span:last-child {
+    right: 3px;
+    bottom: 2px;
+    transform: rotate(10deg);
+}
+
+.app-name {
+    font-size: 13px;
+    font-weight: 750;
+    color: var(--deep-blue);
+    line-height: 1.4;
+}
+
+.foot {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 42px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media(max-width: 480px) {
+    .page {
+        padding: 15px 13px 30px;
+    }
+
+    .hero {
+        padding: 24px 19px;
+    }
+
+    .spark {
+        right: 16px;
+        bottom: 13px;
+        font-size: 32px;
+    }
+
+    .app-grid {
+        gap: 30px 12px;
+    }
+
+    .app-icon {
+        width: 58px;
+        height: 58px;
+        font-size: 38px;
+    }
+
+    .app-name {
+        font-size: 12px;
+    }
+}
+
+@media(max-width: 350px) {
+    .app-icon {
+        width: 52px;
+        height: 52px;
+        font-size: 34px;
+    }
+
+    .app-grid {
+        gap: 25px 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="page">
+
+    <!-- STUDY HUB HERO -->
+
+    <header class="hero">
+        <div class="eyebrow">YOUR PERSONAL LEARNING SPACE</div>
+        <h1>Study Hub ✨</h1>
+        <p>
+            Everything you need to learn, remember, organize and revise
+            — all in one little study universe.
+        </p>
+        <div class="spark">✦</div>
+    </header>
+
+    <!-- FEATURE SECTION -->
+
+    <div class="section-head">
+        <h2>Your Study Space</h2>
+        <p>Choose a feature to get started.</p>
+    </div>
+
+    <section class="app-grid" aria-label="Study Hub features">
+
+        <!-- FLASHCARDS -->
+
+        <a class="app-link" href="notes-flashcards.html">
+            <div class="app-icon flashcards-icon">
+                <div class="flashcard-symbol" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+            <span class="app-name">Flashcards</span>
+        </a>
+
+        <!-- MNEMONICS -->
+
+        <a class="app-link" href="mnemonics.html">
+            <div class="app-icon mnemonics-icon" aria-hidden="true">🧠</div>
+            <span class="app-name">Mnemonics</span>
+        </a>
+
+        <!-- STUDY MATERIALS -->
+
+        <a class="app-link" href="study-materials.html">
+            <div class="app-icon materials-icon" aria-hidden="true">🗂️</div>
+            <span class="app-name">Study Materials</span>
+        </a>
+
+        <!-- STUDY HISTORY -->
+
+        <a class="app-link" href="study-history.html">
+            <div class="app-icon history-icon" aria-hidden="true">🕘</div>
+            <span class="app-name">Study History</span>
+        </a>
+
+    </section>
+
+    <p class="foot">
+        A little progress every day adds up. Keep going! 🌷
+    </p>
+
+</main>
+
+</body>
+</html>
