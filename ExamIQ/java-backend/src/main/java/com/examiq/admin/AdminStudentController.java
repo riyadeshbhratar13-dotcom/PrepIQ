@@ -4,6 +4,7 @@ import com.examiq.model.ChapterProgress;
 import com.examiq.model.Exam;
 import com.examiq.model.MockTest;
 import com.examiq.model.User;
+import com.examiq.service.ExamAccess;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,6 +23,9 @@ public class AdminStudentController {
     @Autowired
     private Db db;
 
+    @Autowired
+    private ExamAccess access;
+
     private List<User> students() {
         return db.list(User.class, "select u from User u where upper(u.role) = 'STUDENT' order by u.id desc");
     }
@@ -39,6 +43,8 @@ public class AdminStudentController {
         m.put("email", u.getEmail());
         m.put("status", u.currentStatus());
         m.put("selectedExam", u.getSelectedExam());
+        m.put("enrolledExam", access.enrolled(u));
+        m.put("allowedExams", access.allowedExams(u));
         m.put("registeredAt", u.getCreatedAt());
         m.put("lastLoginAt", u.getLastLoginAt());
         return m;
@@ -111,5 +117,32 @@ public class AdminStudentController {
         User u = student(id);
         u.setStatus(Db.oneOf(Db.text(body, "status"), "ACTIVE", "DEACTIVATED", "SUSPENDED"));
         return view(db.save(u));
+    }
+
+    /** Unlock an extra exam for a student (admin today, payment webhook later). */
+    @PostMapping("/students/{id}/unlocked-exams")
+    public Map<String, Object> unlock(@PathVariable Long id, @RequestBody Map<String, Object> body,
+                                      @RequestAttribute("staff") User staff) {
+        User u = student(id);
+        String exam = ExamAccess.canonical(Db.text(body, "examName"));
+        if (!ExamAccess.isKnownExam(exam)) throw Db.bad("Unknown exam");
+        if (!access.allowedExams(u).contains(exam)) {
+            UnlockedExam x = new UnlockedExam();
+            x.userId = id;
+            x.examName = exam;
+            x.grantedBy = staff.getEmail();
+            db.save(x);
+        }
+        return view(u);
+    }
+
+    @DeleteMapping("/students/{id}/unlocked-exams")
+    public Map<String, Object> lock(@PathVariable Long id, @RequestParam String examName) {
+        User u = student(id);
+        String exam = ExamAccess.canonical(examName);
+        db.list(UnlockedExam.class, "select x from UnlockedExam x where x.userId = :id", "id", id).stream()
+                .filter(x -> ExamAccess.canonical(x.examName).equals(exam))
+                .forEach(x -> db.delete(UnlockedExam.class, x.id));
+        return view(u);
     }
 }

@@ -33,7 +33,9 @@ public class User {
     // Nullable so ddl-auto can add them to existing rows
     private String status;
 
-    private String selectedExam;   // name chosen on the student dashboard
+    private String selectedExam;   // exam currently open on the student dashboard
+
+    private String enrolledExam;   // the one exam the student enrolled in (free); others are locked
 
     @Column(name = "created_at", updatable = false)
     private java.time.LocalDateTime createdAt;
