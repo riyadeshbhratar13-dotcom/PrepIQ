@@ -1174,7 +1174,7 @@ function showStatus(message,type="info",showUpgrade=false,showReauth=false){
  }
 }
 function updateUploadButton(){
- const quotaBlocked=quota&&!isPremium()&&quota.allowed===false;
+ const quotaBlocked=quota&&quota.quotaEnforced!==false&&!isUnlimitedQuota()&&quota.allowed===false;
  document.getElementById("choosePdfBtn").disabled=Boolean(quotaBlocked);
  document.getElementById("uploadBtn").disabled=!selectedFile||fileValidationInProgress||Boolean(quotaBlocked)||!hasBackendApi()||!hasAuthSession();
 }
@@ -1223,11 +1223,13 @@ clearHistorySearchBtn.addEventListener("click",()=>{
 
 /* QUOTA */
 function isPremium(){return Boolean(quota&&String(quota.plan).toLowerCase()==="premium")}
+function isUnlimitedQuota(){return isPremium()||Boolean(quota&&(quota.quotaEnforced===false||String(quota.plan).toLowerCase()==="unlimited"))}
 function uploadsUsed(){return Math.max(0,Number(quota?.uploadsUsed)||0)}
 function renderQuota(){
  const line=document.getElementById("quotaText");
  if(!quota){line.textContent="Backend upload quota is not connected.";return}
  if(isPremium()){line.textContent="✨ Premium Plan: Unlimited notes uploads while your subscription is active.";return}
+ if(isUnlimitedQuota()){line.textContent="✨ Unlimited notes uploads active ("+uploadsUsed()+" uploaded this month).";return}
  const remaining=Math.max(0,FREE_MONTHLY_LIMIT-uploadsUsed());
  line.textContent=remaining===0
  ?"Free plan: 3 of 3 monthly uploads used. Upgrade to Premium for unlimited uploads."
@@ -1248,6 +1250,7 @@ async function refreshQuota(){
   if(!result||!result.plan)throw new Error("Invalid upload quota response.");
   quota={
    plan:String(result.plan).toLowerCase(),
+   quotaEnforced:result.quotaEnforced!==false&&String(result.plan).toLowerCase()!=="unlimited",
    uploadsUsed:Number(result.uploadsUsed)||0,
    monthlyLimit:result.monthlyLimit===null||result.monthlyLimit===undefined?FREE_MONTHLY_LIMIT:Number(result.monthlyLimit),
    remaining:result.remaining===undefined?null:result.remaining===null?null:Number(result.remaining),
@@ -1277,7 +1280,7 @@ async function checkUploadPermission(){
  const api=window.PIXIEIQ_API;
  if(!api||typeof api.getUploadQuota!=="function"){showStatus("Upload limit verification is not connected. Connect PIXIEIQ_API.getUploadQuota().","error");return false}
  if(!await refreshQuota()){showStatus("We couldn't verify your monthly upload allowance. Please try again.","error");return false}
- if(isPremium())return true;
+ if(isUnlimitedQuota())return true;
  if(uploadsUsed()>=FREE_MONTHLY_LIMIT){showFreeLimitMessage();return false}
  return true;
 }

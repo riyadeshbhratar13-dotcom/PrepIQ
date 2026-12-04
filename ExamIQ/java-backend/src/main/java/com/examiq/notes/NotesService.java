@@ -47,6 +47,9 @@ public class NotesService {
     @Value("${python.ai.service.url:http://localhost:5000}")
     private String pythonAiUrl;
 
+    @Value("${examiq.notes.quota.enabled:false}")
+    private boolean quotaEnforcementEnabled;
+
     private final RestTemplate restTemplate = createRestTemplate();
     private final ObjectMapper mapper = new ObjectMapper();
     private final ExecutorService executor = Executors.newFixedThreadPool(3);
@@ -86,17 +89,20 @@ public class NotesService {
     public Map<String, Object> getQuota(User u) {
         String mk = currentMonthKey();
         boolean subscribed = u.hasActiveSubscription();
+        boolean enforced = quotaEnforcementEnabled;
+        boolean unlimited = !enforced || subscribed;
         int used = getOrCreateQuotaRow(u.getId(), mk).uploadsUsed;
-        int remaining = subscribed ? 999999 : Math.max(0, FREE_MONTHLY_LIMIT - used);
+        int remaining = unlimited ? 999999 : Math.max(0, FREE_MONTHLY_LIMIT - used);
 
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("plan", subscribed ? "premium" : "free");
+        out.put("plan", subscribed ? "premium" : (enforced ? "free" : "unlimited"));
         out.put("subscriptionPlan", u.currentSubscriptionPlan());
         out.put("subscriptionStatus", subscribed ? "ACTIVE" : "FREE");
+        out.put("quotaEnforced", enforced);
         out.put("uploadsUsed", used);
-        out.put("monthlyLimit", subscribed ? null : FREE_MONTHLY_LIMIT);
-        out.put("remaining", subscribed ? null : remaining);
-        out.put("allowed", subscribed || used < FREE_MONTHLY_LIMIT);
+        out.put("monthlyLimit", unlimited ? null : FREE_MONTHLY_LIMIT);
+        out.put("remaining", unlimited ? null : remaining);
+        out.put("allowed", unlimited || used < FREE_MONTHLY_LIMIT);
         out.put("monthKey", mk);
         return out;
     }
@@ -105,7 +111,7 @@ public class NotesService {
         if (u.hasActiveSubscription()) return;
         String mk = currentMonthKey();
         NotesQuotaUsage q = getOrCreateQuotaRow(u.getId(), mk);
-        if (q.uploadsUsed >= FREE_MONTHLY_LIMIT) {
+        if (quotaEnforcementEnabled && q.uploadsUsed >= FREE_MONTHLY_LIMIT) {
             throw new ApiErrors.CodedException(
                     HttpStatus.FORBIDDEN,
                     "FREE_UPLOAD_LIMIT_REACHED",
@@ -117,7 +123,7 @@ public class NotesService {
     }
 
     private void assertUploadPermitted(User u) {
-        if (u.hasActiveSubscription()) return;
+        if (!quotaEnforcementEnabled || u.hasActiveSubscription()) return;
         String mk = currentMonthKey();
         int used = getOrCreateQuotaRow(u.getId(), mk).uploadsUsed;
         if (used >= FREE_MONTHLY_LIMIT) {
