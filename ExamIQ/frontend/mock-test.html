@@ -290,9 +290,13 @@ select {
     </div>
 </div>
 
+<script src="config.js"></script>
 <script src="exam-guard.js"></script>
 <script>ExamGuard.attach("examSelect");</script>
 <script>
+const _cfg = window.EXAMIQ_CONFIG || {};
+const API_BASE = typeof _cfg.API_BASE === "string" ? _cfg.API_BASE : "http://localhost:8080";
+const AI_BASE = typeof _cfg.AI_BASE === "string" ? _cfg.AI_BASE : "http://localhost:5000";
 if (localStorage.getItem("isLoggedIn") !== "true") {
     window.location.href = "auth.html";
 }
@@ -366,7 +370,7 @@ async function startTest() {
     if (!examId) { alert("Mock tests for this exam are coming soon."); return; }
 
     try {
-        const res = await fetch("http://localhost:8080/api/mock-test/generate", {
+        const res = await fetch(API_BASE + "/api/mock-test/generate", {
             method: "POST",
             headers: { "Content-Type": "application/json", "X-Auth-Token": localStorage.getItem("examiq_token") || "" },
             body: JSON.stringify({ examId, questionCount: 20 })
@@ -396,7 +400,7 @@ async function startTest() {
 
     if (!raw.length) {
         try {
-            const aiRes = await fetch("http://localhost:5000/api/ai/generate-mock-test", {
+            const aiRes = await fetch(AI_BASE + "/api/ai/generate-mock-test", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -626,7 +630,7 @@ async function submitTest() {
     );
 
     if (user && user.id) {
-        fetch("http://localhost:8080/api/mock-test/submit", {
+        fetch(API_BASE + "/api/mock-test/submit", {
             method: "POST",
             headers: { "Content-Type": "application/json", "X-Auth-Token": localStorage.getItem("examiq_token") || "" },
             body: JSON.stringify({

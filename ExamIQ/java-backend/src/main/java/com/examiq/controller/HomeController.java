@@ -12,6 +12,14 @@ import java.util.Map;
 @CrossOrigin(origins = "*")
 public class HomeController {
 
+    @GetMapping("/api/health")
+    public ResponseEntity<?> health() {
+        return ResponseEntity.ok(Map.of(
+            "status", "healthy",
+            "service", "ExamIQ Java Backend"
+        ));
+    }
+
     @GetMapping("/")
     public ResponseEntity<?> home() {
         return ResponseEntity.ok(Map.of(
@@ -19,6 +27,7 @@ public class HomeController {
             "service", "ExamIQ Java Backend",
             "frontend", "http://localhost:5505",
             "endpoints", List.of(
+                "/api/health",
                 "/api/users/register",
                 "/api/users/login",
                 "/api/users/admin/login",
@@ -31,7 +40,12 @@ public class HomeController {
                 "/api/mock-test/generate",
                 "/api/mock-test/submit",
                 "/api/dashboard/stats",
-                "/api/progress/update"
+                "/api/progress/update",
+                "/api/notes/quota",
+                "/api/notes/analyze",
+                "/api/notes/history",
+                "/api/notes/ask-pixie",
+                "/api/flashcards/{id}/progress"
             )
         ));
     }

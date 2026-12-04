@@ -37,6 +37,11 @@ public class User {
 
     private String enrolledExam;   // the one exam the student enrolled in (free); others are locked
 
+    // Subscription plan for Notes & Flashcards quota: FREE, MONTHLY, YEARLY, or PREMIUM
+    private String subscriptionPlan;
+
+    private java.time.LocalDateTime subscriptionActiveUntil;
+
     @Column(name = "created_at", updatable = false)
     private java.time.LocalDateTime createdAt;
 
@@ -49,5 +54,17 @@ public class User {
 
     public String currentStatus() {
         return status == null ? "ACTIVE" : status;
+    }
+
+    public String currentSubscriptionPlan() {
+        return (subscriptionPlan == null || subscriptionPlan.isBlank()) ? "FREE" : subscriptionPlan.trim().toUpperCase();
+    }
+
+    public boolean hasActiveSubscription() {
+        String plan = currentSubscriptionPlan();
+        if (!("MONTHLY".equals(plan) || "YEARLY".equals(plan) || "PREMIUM".equals(plan))) {
+            return false;
+        }
+        return subscriptionActiveUntil == null || subscriptionActiveUntil.isAfter(java.time.LocalDateTime.now());
     }
 }

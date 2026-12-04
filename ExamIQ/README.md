@@ -48,6 +48,23 @@ ExamIQ/
 
 ## 🚀 Getting Started
 
+### Option A: Docker Compose (Recommended — Runs All 4 Containers Together)
+
+From the repository root (`PrepIQ-main/`):
+
+```bash
+cp .env.example .env    # update passwords / secrets / optional AI keys
+docker compose up --build
+```
+
+Services started by `docker-compose.yml`:
+- **Frontend + Nginx Proxy:** http://localhost:5505 (routes `/api/*` to Java Backend and `/api/ai/*` to Python AI)
+- **Java Spring Boot Backend:** http://localhost:8080
+- **Python AI Service (Notes/OCR/RAG/Mock Tests/PYQs):** http://localhost:5000
+- **MySQL 8.0 Database:** `localhost:3306`
+
+### Option B: Manual Local Run
+
 ### Prerequisites
 
 - JDK 21

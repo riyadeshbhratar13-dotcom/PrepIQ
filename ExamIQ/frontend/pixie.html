@@ -20,6 +20,12 @@ header { display: flex; justify-content: space-between; align-items: center; mar
 .quick-prompts { display: flex; gap: 8px; flex-wrap: wrap; padding: 14px 20px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; }
 .prompt-btn { border: 1px solid #B8C5D3; background: white; color: #142B4A; padding: 7px 13px; border-radius: 18px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .prompt-btn:hover { background: #DCE7F2; }
+.rag-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 20px; background: #EEF3FA; border-bottom: 1px solid #DCE5EF; font-size: 12.5px; }
+.rag-bar label { font-weight: 700; color: #142B4A; }
+.rag-bar select { flex: 1; min-width: 190px; padding: 7px 10px; border: 1px solid #B8C5D3; border-radius: 9px; background: white; color: #142B4A; font-size: 12.5px; }
+.rag-badge { background: #142B4A; color: #EAF2FA; padding: 4px 10px; border-radius: 14px; font-size: 11px; font-weight: 700; }
+.msg-citations { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(20,43,74,0.2); font-size: 12px; color: #315C85; }
+.msg-cite-pill { display: inline-block; background: #F0F6FC; border: 1px solid #C2D4E8; color: #142B4A; padding: 3px 8px; border-radius: 10px; margin: 4px 4px 0 0; font-size: 11px; font-weight: 600; }
 .messages { padding: 20px; min-height: 360px; max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #FAFCFF; }
 .msg { max-width: 80%; padding: 12px 16px; border-radius: 14px; font-size: 14px; line-height: 1.55; white-space: pre-line; }
 .msg.bot { align-self: flex-start; background: #E5E1F0; color: #142B4A; border-bottom-left-radius: 4px; }
@@ -49,10 +55,18 @@ header { display: flex; justify-content: space-between; align-items: center; mar
         </div>
 
         <div class="quick-prompts">
+            <button class="prompt-btn" onclick="askQuick('Summarize the key concepts from my uploaded notes and flashcards')">📚 Answer from my Notes</button>
             <button class="prompt-btn" onclick="askQuick('What should I study today?')">📅 What should I study today?</button>
             <button class="prompt-btn" onclick="askQuick('How can I improve my weak topics?')">🎯 Improve weak topics</button>
-            <button class="prompt-btn" onclick="askQuick('Classify question: Find derivative of x^2 + 3x')">🧠 Classify a question</button>
             <button class="prompt-btn" onclick="askQuick('Motivate me for my exam!')">✨ Motivate me</button>
+        </div>
+
+        <div class="rag-bar">
+            <label for="ragNotesScope">📚 Grounded Notes Scope:</label>
+            <select id="ragNotesScope">
+                <option value="">All My Uploaded Notes &amp; Flashcards</option>
+            </select>
+            <span class="rag-badge" id="ragIndexStatus">Checking saved notes...</span>
         </div>
 
         <div class="messages" id="chatMessages"></div>
@@ -64,7 +78,11 @@ header { display: flex; justify-content: space-between; align-items: center; mar
     </div>
 </div>
 
+<script src="config.js"></script>
 <script>
+const _pixCfg = window.EXAMIQ_CONFIG || {};
+const API_BASE = typeof _pixCfg.API_BASE === "string" ? _pixCfg.API_BASE : "http://localhost:8080";
+const AI_BASE = typeof _pixCfg.AI_BASE === "string" ? _pixCfg.AI_BASE : "http://localhost:5000";
 if (localStorage.getItem("isLoggedIn") !== "true") {
     (window.top || window).location.href = "auth.html";
 }
@@ -78,14 +96,75 @@ const langLabels = { "English": "🇬🇧 English", "Hindi": "🇮🇳 हिं
 document.getElementById("langBadge").textContent = langLabels[studentLang] || studentLang;
 
 const messagesEl = document.getElementById("chatMessages");
+const ragScopeEl = document.getElementById("ragNotesScope");
+const ragStatusEl = document.getElementById("ragIndexStatus");
+let indexedNotesCount = 0;
 
-function addMessage(text, sender) {
+function addMessage(text, sender, meta) {
     const div = document.createElement("div");
     div.className = "msg " + sender;
     div.textContent = text;
+
+    if (meta && ((meta.citations && meta.citations.length) || (meta.matchedFlashcards && meta.matchedFlashcards.length))) {
+        const citeWrap = document.createElement("div");
+        citeWrap.className = "msg-citations";
+        const label = document.createElement("div");
+        label.style.fontWeight = "700";
+        label.textContent = `Sources (Pixie RAG · ${Math.round((meta.confidence || 0) * 100)}% match):`;
+        citeWrap.appendChild(label);
+
+        const seen = new Set();
+        (meta.citations || []).forEach(c => {
+            const key = `${c.documentTitle}|${c.sectionLabel}|${c.topic}`;
+            if (seen.has(key)) return;
+            seen.add(key);
+            const pill = document.createElement("span");
+            pill.className = "msg-cite-pill";
+            pill.title = c.excerpt || "";
+            pill.textContent = `📘 ${c.documentTitle}${c.sectionLabel ? " · " + c.sectionLabel : ""}${c.topic ? " (" + c.topic + ")" : ""}`;
+            citeWrap.appendChild(pill);
+        });
+        (meta.matchedFlashcards || []).slice(0, 2).forEach(fc => {
+            const pill = document.createElement("span");
+            pill.className = "msg-cite-pill";
+            pill.textContent = `🗂️ Card: ${fc.question}`;
+            citeWrap.appendChild(pill);
+        });
+        div.appendChild(citeWrap);
+    }
+
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
 }
+
+async function loadNotesIndex() {
+    const token = localStorage.getItem("examiq_token") || "";
+    if (!token) {
+        ragStatusEl.textContent = "Not logged in";
+        return;
+    }
+    try {
+        const res = await fetch(API_BASE + "/api/notes/history", {
+            headers: { "X-Auth-Token": token }
+        });
+        if (!res.ok) throw new Error();
+        const items = (await res.json()).filter(n => n && n.processingStatus === "COMPLETED");
+        indexedNotesCount = items.length;
+        ragScopeEl.innerHTML = '<option value="">All My Uploaded Notes &amp; Flashcards</option>';
+        items.forEach(n => {
+            const opt = document.createElement("option");
+            opt.value = String(n.documentId || n.id);
+            opt.textContent = `📘 ${n.fileName} (${n.flashcardCount || 0} cards)`;
+            ragScopeEl.appendChild(opt);
+        });
+        ragStatusEl.textContent = items.length
+            ? `${items.length} Notes Deck${items.length > 1 ? "s" : ""} Indexed (RAG)`
+            : "No uploaded notes yet";
+    } catch (_) {
+        ragStatusEl.textContent = "Notes service offline";
+    }
+}
+loadNotesIndex();
 
 const greetings = {
     "Hindi": `नमस्ते ${studentName}! 💙 मैं Pixie हूँ।\nआप ${targetExam} की तैयारी कर रहे हैं — कोई भी प्रश्न, कमज़ोर टॉपिक, या आज का स्टडी प्लान पूछें!`,
@@ -118,7 +197,7 @@ async function handleUserMessage(text) {
     if (lower.includes("study") || lower.includes("plan") || lower.includes("today")) {
         try {
             const examId = targetExam.toLowerCase().includes("jee") ? 1 : targetExam.toLowerCase().includes("neet") ? 2 : targetExam.toLowerCase().includes("ssc") ? 3 : 4;
-            const res = await fetch("http://localhost:5000/api/ai/study-plan", {
+            const res = await fetch(AI_BASE + "/api/ai/study-plan", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ examId, weakTopics: latest ? latest.weakTopics : null })
@@ -148,15 +227,43 @@ async function handleUserMessage(text) {
         return;
     }
 
+    const token = localStorage.getItem("examiq_token") || "";
+    const selectedDocId = ragScopeEl.value ? Number(ragScopeEl.value) : null;
+    const isExplicitNotesQuery = lower.includes("note") || lower.includes("flashcard") || lower.includes("pdf") || lower.includes("deck") || selectedDocId !== null;
+
+    if (token && (indexedNotesCount > 0 || isExplicitNotesQuery)) {
+        try {
+            const res = await fetch(API_BASE + "/api/notes/ask-pixie", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Auth-Token": token },
+                body: JSON.stringify({ question: text, documentId: selectedDocId })
+            });
+            if (res.ok) {
+                const rag = await res.json();
+                if (rag && rag.grounded && rag.answer) {
+                    addMessage(rag.answer, "bot", rag);
+                    return;
+                }
+                if (isExplicitNotesQuery && rag && rag.answer) {
+                    addMessage(rag.answer, "bot");
+                    return;
+                }
+            }
+        } catch (_) {}
+    }
+
     try {
-        const res = await fetch("http://localhost:5000/api/ai/classify-question", {
+        const res = await fetch(AI_BASE + "/api/ai/classify-question", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ questionText: text })
         });
         if (res.ok) {
             const info = await res.json();
-            addMessage(`I analyzed your question using ExamIQ AI:\n• Subject Area: ${info.topic}\n• Estimated Difficulty: ${info.difficulty}\n\nTip: Check "${info.topic}" inside your Syllabus Tracker and practice related problems in AI Mock Tests!`, "bot");
+            const noteHint = indexedNotesCount > 0
+                ? "Note: This specific topic wasn't matched inside your uploaded notes & flashcards yet.\n\n"
+                : "";
+            addMessage(`${noteHint}I classified your question:\n• Subject Area: ${info.topic}\n• Estimated Difficulty: ${info.difficulty}\n\nTip: Upload PDF/Word/PPT notes on "${info.topic}" in Notes & Cards or check Syllabus Tracker for grounded answers!`, "bot");
             return;
         }
     } catch (_) {}

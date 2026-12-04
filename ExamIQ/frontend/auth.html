@@ -269,6 +269,7 @@
 
 </div>
 
+<script src="config.js"></script>
 <script>
 
     const loginForm = document.getElementById("loginForm");
@@ -279,7 +280,7 @@
 
     const message = document.getElementById("message");
 
-    const API_URL = "http://localhost:8080/api/users";
+    const API_URL = ((window.EXAMIQ_CONFIG && typeof window.EXAMIQ_CONFIG.API_BASE === "string") ? window.EXAMIQ_CONFIG.API_BASE : "http://localhost:8080") + "/api/users";
 
     // Remove obsolete language preference
     localStorage.removeItem("studentLanguage");

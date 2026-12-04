@@ -128,7 +128,9 @@ header {
     </div>
 </div>
 
+<script src="config.js"></script>
 <script>
+const AI_BASE = (window.EXAMIQ_CONFIG && typeof window.EXAMIQ_CONFIG.AI_BASE === "string") ? window.EXAMIQ_CONFIG.AI_BASE : "http://localhost:5000";
 if (localStorage.getItem("isLoggedIn") !== "true") {
     window.location.href = "auth.html";
 }
@@ -164,7 +166,7 @@ async function loadStudyPlan() {
     };
 
     try {
-        const res = await fetch("http://localhost:5000/api/ai/study-plan", {
+        const res = await fetch(AI_BASE + "/api/ai/study-plan", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

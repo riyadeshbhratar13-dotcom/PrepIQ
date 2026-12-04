@@ -49,8 +49,9 @@ input,select,textarea{font:inherit;padding:8px;border:1px solid var(--line);bord
 </div>
 <div id="msg" class="hidden" role="status"></div>
 
+<script src="config.js"></script>
 <script>
-const API = "http://localhost:8080/api";
+const API = ((window.EXAMIQ_CONFIG && typeof window.EXAMIQ_CONFIG.API_BASE === "string") ? window.EXAMIQ_CONFIG.API_BASE : "http://localhost:8080") + "/api";
 const $ = id => document.getElementById(id);
 let me = null, exams = [];
 

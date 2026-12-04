@@ -1014,9 +1014,11 @@ table.data-table {
     </div>
 </div>
 
+<script src="config.js"></script>
 <script>
-const API_BASE = "http://localhost:8080";
-const AI_BASE = "http://localhost:5000";
+const cfg = window.EXAMIQ_CONFIG || {};
+const API_BASE = typeof cfg.API_BASE === "string" ? cfg.API_BASE : "http://localhost:8080";
+const AI_BASE = typeof cfg.AI_BASE === "string" ? cfg.AI_BASE : "http://localhost:5000";
 
 if (typeof pdfjsLib !== "undefined") {
     pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -1153,7 +1155,7 @@ async function initAdminAccessControl() {
     } catch (_) {
         const status = document.getElementById("adminLoginStatus");
         if (status) {
-            status.textContent = "Admin verification requires Java Backend at http://localhost:8080.";
+            status.textContent = "Admin verification requires Java Backend (" + (API_BASE || window.location.origin) + ").";
             status.className = "gate-status error";
         }
         showGate("adminLoginGate");
@@ -1222,7 +1224,7 @@ document.getElementById("adminLoginForm").addEventListener("submit", async funct
         status.className = "gate-status success";
         enterVerifiedAdminWorkspace(data.user);
     } catch (_) {
-        status.textContent = "Unable to reach Java Backend at http://localhost:8080.";
+        status.textContent = "Unable to reach Java Backend (" + (API_BASE || window.location.origin) + ").";
         status.className = "gate-status error";
     } finally {
         btn.disabled = false;

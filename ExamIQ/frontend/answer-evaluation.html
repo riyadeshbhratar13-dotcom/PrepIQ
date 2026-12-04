@@ -181,9 +181,11 @@ textarea {
 </div>
 
 <!-- Load the shared streak tracker -->
+<script src="config.js"></script>
 <script src="streak.js"></script>
 
 <script>
+const AI_BASE = (window.EXAMIQ_CONFIG && typeof window.EXAMIQ_CONFIG.AI_BASE === "string") ? window.EXAMIQ_CONFIG.AI_BASE : "http://localhost:5000";
 
 if (localStorage.getItem("isLoggedIn") !== "true") {
     window.location.href = "auth.html";
@@ -299,7 +301,7 @@ async function evaluateAnswer() {
 
         const [simRes, clsRes] = await Promise.all([
 
-            fetch("http://localhost:5000/api/ai/detect-similarity", {
+            fetch(AI_BASE + "/api/ai/detect-similarity", {
 
                 method: "POST",
 
@@ -314,7 +316,7 @@ async function evaluateAnswer() {
 
             }),
 
-            fetch("http://localhost:5000/api/ai/classify-question", {
+            fetch(AI_BASE + "/api/ai/classify-question", {
 
                 method: "POST",
 

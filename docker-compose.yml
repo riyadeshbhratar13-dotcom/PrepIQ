@@ -1,0 +1,103 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: examiq-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-examiq_db}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./ExamIQ/database/examiq.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./ExamIQ/database/sample_data.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - examiq-net
+
+  python-ai:
+    build:
+      context: ./ExamIQ/python-ai
+      dockerfile: Dockerfile
+    container_name: examiq-python-ai
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      DB_NAME: ${DB_NAME:-examiq_db}
+      BACKEND_URL: http://java-backend:8080
+      AI_EVENT_KEY: ${AI_EVENT_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      NOTES_OPENAI_MODEL: ${NOTES_OPENAI_MODEL:-gpt-4o-mini}
+      NOTES_GEMINI_MODEL: ${NOTES_GEMINI_MODEL:-gemini-2.5-flash}
+    ports:
+      - "${PYTHON_AI_PORT:-5000}:5000"
+    volumes:
+      - examiq_uploads:/app/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - examiq-net
+
+  java-backend:
+    build:
+      context: ./ExamIQ/java-backend
+      dockerfile: Dockerfile
+    container_name: examiq-java-backend
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${DB_NAME:-examiq_db}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      PYTHON_AI_URL: http://python-ai:5000
+      EXAMIQ_UPLOAD_DIR: /app/uploads
+      AUTH_SECRET: ${AUTH_SECRET:-prepiq-dev-signing-secret-2026}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@123}
+      AI_EVENT_KEY: ${AI_EVENT_KEY:-}
+      EXAM_LOCK_ENABLED: ${EXAM_LOCK_ENABLED:-false}
+    ports:
+      - "${JAVA_BACKEND_PORT:-8080}:8080"
+    volumes:
+      - examiq_uploads:/app/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+      python-ai:
+        condition: service_healthy
+    networks:
+      - examiq-net
+
+  frontend:
+    build:
+      context: ./ExamIQ/frontend
+      dockerfile: Dockerfile
+    container_name: examiq-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-5505}:80"
+    depends_on:
+      java-backend:
+        condition: service_healthy
+      python-ai:
+        condition: service_healthy
+    networks:
+      - examiq-net
+
+volumes:
+  mysql_data:
+  examiq_uploads:
+
+networks:
+  examiq-net:
+    driver: bridge

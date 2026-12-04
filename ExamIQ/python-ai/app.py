@@ -18,6 +18,7 @@ from question_analysis.pyq_analyzer import analyze_pyq_papers
 from performance.result_analyzer import analyze_result
 from performance.weak_topic_detector import detect_weak_topics
 from planner.study_planner import generate_study_plan
+from notes_ai import NotesValidationError, validate_and_extract, clean_and_chunk_document, generate_flashcards_from_chunks, answer_with_rag
 from utils.database import get_db_connection
 
 app = Flask(__name__)
@@ -64,7 +65,9 @@ def index():
             "/api/ai/analyze-pyq-papers",
             "/api/ai/analyze-result",
             "/api/ai/weak-topics",
-            "/api/ai/study-plan"
+            "/api/ai/study-plan",
+            "/api/ai/analyze-notes",
+            "/api/ai/rag-answer"
         ]
     })
 
@@ -144,5 +147,84 @@ def ai_study_plan():
     return jsonify(plan)
 
 
+@app.route('/api/ai/analyze-notes', methods=['POST'])
+def ai_analyze_notes():
+    """
+    Accepts either multipart upload ('file' + optional 'originalFilename'/'subject')
+    or JSON payload ({ 'filePath', 'originalFilename', 'subject' }).
+    Validates real format, extracts full text (with OCR on scanned PDFs/images),
+    chunks entire document, and generates consolidated flashcards.
+    """
+    try:
+        if request.files and 'file' in request.files:
+            up = request.files['file']
+            filename = request.form.get('originalFilename') or up.filename or 'notes'
+            raw_bytes = up.read()
+            source = raw_bytes
+            requested_subject = (request.form.get('subject') or '').strip()
+        else:
+            data = request.get_json(silent=True) or {}
+            file_path = data.get('filePath')
+            if not file_path or not os.path.isfile(file_path):
+                return jsonify({"code": "FILE_NOT_FOUND", "message": "Uploaded file could not be located on the server."}), 400
+            filename = data.get('originalFilename') or os.path.basename(file_path)
+            source = file_path
+            requested_subject = (data.get('subject') or '').strip()
+
+        doc = validate_and_extract(source, filename)
+        chunks = clean_and_chunk_document(doc)
+        flashcards, provider, inferred_subject = generate_flashcards_from_chunks(
+            chunks, doc.original_filename, doc.full_text[:4000]
+        )
+
+        return jsonify({
+            "status": "COMPLETED",
+            "fileFormat": doc.file_format,
+            "fileSize": doc.file_size,
+            "pageCount": doc.page_count,
+            "ocrUsed": doc.ocr_used,
+            "wordCount": doc.word_count,
+            "totalChunks": len(chunks),
+            "aiProvider": provider,
+            "detectedSubject": requested_subject or inferred_subject,
+            "detectedTopics": doc.detected_topics,
+            "extractedPreview": doc.full_text[:3000],
+            "chunks": [
+                {
+                    "chunkIndex": c.index,
+                    "sectionLabel": c.section_label,
+                    "heading": c.heading,
+                    "text": c.text,
+                }
+                for c in chunks
+            ],
+            "flashcards": flashcards,
+        })
+    except NotesValidationError as ve:
+        return jsonify({"code": ve.code, "message": ve.message}), ve.http_status
+    except Exception as exc:
+        app.logger.exception("Failed analyzing notes")
+        return jsonify({"code": "PROCESSING_FAILED", "message": f"Failed to analyze document: {exc}"}), 500
+
+
+@app.route('/api/ai/rag-answer', methods=['POST'])
+def ai_rag_answer():
+    """
+    RAG endpoint: retrieves top matching note chunks & flashcards and produces a strictly
+    grounded, cited answer for Pixie chat or Flashcards 'Ask Pixie'.
+    """
+    data = request.get_json(silent=True) or {}
+    question = str(data.get('question') or '').strip()
+    if not question:
+        return jsonify({"code": "QUESTION_REQUIRED", "message": "Please enter a question for Pixie."}), 400
+    chunks = data.get('chunks') or []
+    flashcards = data.get('flashcards') or []
+    current_card = data.get('currentCard')
+    result = answer_with_rag(question, chunks, flashcards, current_card=current_card)
+    return jsonify(result)
+
+
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    port = int(os.environ.get('PORT', 5000))
+    debug = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
+    app.run(host='0.0.0.0', port=port, debug=debug)

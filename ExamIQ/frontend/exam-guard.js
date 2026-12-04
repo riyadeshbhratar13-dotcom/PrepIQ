@@ -7,7 +7,8 @@
  *                                       <script>ExamGuard.attach("examSelect");</script>
  */
 (function () {
-  const API = "http://localhost:8080/api";
+  const cfg = window.EXAMIQ_CONFIG || {};
+  const API = (typeof cfg.API_BASE === "string" ? cfg.API_BASE : "http://localhost:8080") + "/api";
   const ALIASES = { "JEE Main": "JEE Mains", "NEET UG": "NEET", "UPSC Prelims": "UPSC CSE" };
   const canon = n => ALIASES[n] || n;
   const token = () => localStorage.getItem("examiq_token") || "";
