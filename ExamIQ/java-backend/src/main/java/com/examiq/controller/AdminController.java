@@ -49,7 +49,7 @@ public class AdminController {
             return ResponseEntity.status(401).body(Map.of("message", "Admin authentication required"));
         }
         User user = userOpt.get();
-        if (!"ADMIN".equalsIgnoreCase(user.getRole())) {
+        if (!com.examiq.admin.AdminSecurity.STAFF_ROLES.contains(user.getRole().toUpperCase())) {
             return ResponseEntity.status(403).body(Map.of(
                     "message", "Access denied: Admin privileges required. Students cannot access Admin Portal."
             ));

@@ -40,6 +40,9 @@ public class UserController {
         try {
             String email = request.get("email");
             String password = request.get("password");
+            if (userService.isBlocked(email, password)) {
+                return ResponseEntity.status(403).body(Map.of("message", "This account is suspended or deactivated"));
+            }
             Optional<User> userOpt = userService.login(email, password);
             if (userOpt.isPresent()) {
                 User user = userOpt.get();
@@ -63,7 +66,7 @@ public class UserController {
                 return ResponseEntity.status(401).body(Map.of("message", "Invalid admin email or password"));
             }
             User user = userOpt.get();
-            if (!"ADMIN".equalsIgnoreCase(user.getRole())) {
+            if (!com.examiq.admin.AdminSecurity.STAFF_ROLES.contains(user.getRole().toUpperCase())) {
                 return ResponseEntity.status(403).body(Map.of(
                         "message", "Access denied: Admin privileges required. Student accounts cannot access the Admin Portal."
                 ));

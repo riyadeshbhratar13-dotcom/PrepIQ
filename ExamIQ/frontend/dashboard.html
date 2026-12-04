@@ -1287,6 +1287,16 @@ function updateSelectedExamUI(examName) {
     localStorage.setItem("activePrepIQExam",examName);
     localStorage.setItem("selectedExam",examName);
     localStorage.setItem(examStorageKey,examName);
+
+    // Share the choice with the admin portal's exam-wise statistics
+    const token = localStorage.getItem("examiq_token");
+    if (token) {
+        fetch("http://localhost:8080/api/me/exam", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", "X-Auth-Token": token },
+            body: JSON.stringify({ examName: examName })
+        }).catch(() => {});
+    }
 }
 
 function applyExamFeatures(examName) {

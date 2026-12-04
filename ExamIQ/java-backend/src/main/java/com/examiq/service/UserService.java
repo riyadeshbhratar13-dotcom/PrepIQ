@@ -37,7 +37,17 @@ public class UserService {
         user.setEmail(normalizedEmail);
         user.setPassword(passwordEncoder.encode(rawPassword));
         user.setRole("STUDENT");
+        user.setLastLoginAt(java.time.LocalDateTime.now());
         return userRepository.save(user);
+    }
+
+    /** True only when the password is right but the account is not active. */
+    public boolean isBlocked(String email, String rawPassword) {
+        if (email == null || rawPassword == null) return false;
+        return userRepository.findByEmail(email.trim().toLowerCase())
+                .filter(u -> passwordEncoder.matches(rawPassword, u.getPassword()))
+                .map(u -> !"ACTIVE".equals(u.currentStatus()))
+                .orElse(false);
     }
 
     public Optional<User> login(String email, String rawPassword) {
@@ -52,6 +62,10 @@ public class UserService {
         if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
             return Optional.empty();
         }
-        return Optional.of(user);
+        if (!"ACTIVE".equals(user.currentStatus())) {
+            return Optional.empty();
+        }
+        user.setLastLoginAt(java.time.LocalDateTime.now());
+        return Optional.of(userRepository.save(user));
     }
 }

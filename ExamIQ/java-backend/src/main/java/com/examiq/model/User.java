@@ -29,4 +29,23 @@ public class User {
 
     @Column(name = "role", nullable = false)
     private String role = "STUDENT";
+
+    // Nullable so ddl-auto can add them to existing rows
+    private String status;
+
+    private String selectedExam;   // name chosen on the student dashboard
+
+    @Column(name = "created_at", updatable = false)
+    private java.time.LocalDateTime createdAt;
+
+    private java.time.LocalDateTime lastLoginAt;
+
+    @PrePersist
+    void onCreate() {
+        if (createdAt == null) createdAt = java.time.LocalDateTime.now();
+    }
+
+    public String currentStatus() {
+        return status == null ? "ACTIVE" : status;
+    }
 }

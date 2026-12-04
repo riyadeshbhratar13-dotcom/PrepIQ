@@ -20,18 +20,22 @@ public class ExamService {
     private QuestionRepository questionRepository;
 
     public List<Exam> getAllExams() {
-        return examRepository.findAll();
+        return examRepository.findAll().stream()
+                .filter(e -> !Boolean.TRUE.equals(e.getArchived()))
+                .toList();
     }
 
     public Map<String, Object> getExamDetails(Long examId) {
         Map<String, Object> details = new HashMap<>();
         examRepository.findById(examId).ifPresent(exam -> details.put("exam", exam));
-        long totalQuestions = questionRepository.countByExamId(examId);
+        long totalQuestions = getQuestionsByExam(examId).size();
         details.put("totalQuestions", totalQuestions);
         return details;
     }
 
-    public List<?> getQuestionsByExam(Long examId) {
-        return questionRepository.findByExamId(examId);
+    public List<com.examiq.model.Question> getQuestionsByExam(Long examId) {
+        return questionRepository.findByExamId(examId).stream()
+                .filter(com.examiq.model.Question::isLive)
+                .toList();
     }
 }

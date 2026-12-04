@@ -27,4 +27,8 @@ public class Exam {
 
     @Column(name = "chapter_count")
     private Integer chapterCount;
+
+    private String variant;
+
+    private Boolean archived;
 }

@@ -42,4 +42,18 @@ public class Question {
 
     @Column(nullable = false)
     private String difficulty = "MEDIUM";
+
+    private String subject;
+
+    @Column(columnDefinition = "TEXT")
+    private String explanation;
+
+    private String status;   // null (older rows) or APPROVED = visible to students
+
+    private String source;   // MANUAL or AI
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public boolean isLive() {
+        return status == null || "APPROVED".equals(status);
+    }
 }
