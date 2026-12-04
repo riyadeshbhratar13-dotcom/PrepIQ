@@ -178,6 +178,26 @@
     throw makeCodedError(504, { code: "PROCESSING_TIMEOUT", message: "Document processing is still running in the background. Check My History shortly." });
   }
 
+  async function sendFeedback(state, actionId, feedbackType) {
+    const aiUrl = typeof window.examiqAiUrl === "function"
+      ? window.examiqAiUrl("/api/ai/pixie-feedback")
+      : ((typeof cfg.AI_BASE === "string" ? cfg.AI_BASE : "http://localhost:5000") + "/api/ai/pixie-feedback");
+    const res = await fetch(aiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        state: state || "general_doubt",
+        actionId: Number.isFinite(Number(actionId)) ? Number(actionId) : 0,
+        feedbackType: feedbackType || "thumbs_up"
+      })
+    });
+    const data = await parseJsonSafe(res);
+    if (!res.ok) {
+      throw makeCodedError(res.status, data, "Could not record Pixie feedback.");
+    }
+    return data;
+  }
+
   function openSubscription() {
     const statusBox = document.getElementById("uploadStatus");
     if (statusBox) {
@@ -199,6 +219,7 @@
     getProgress,
     saveProgress,
     askPixie,
+    sendFeedback,
     downloadOriginalFile,
     openSubscription
   };
