@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PixieIQ | Notes & Flashcards</title>
+<link rel="icon" type="image/png" href="images/pixie-streak-celebration.png">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
@@ -841,7 +842,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <p>Upload PDF, PowerPoint or Word files.<br>Supported: PDF, PPT, PPTX, DOC, DOCX.<br>Maximum file size: 25 MB.</p>
   <input type="file" id="pdfInput" accept=".pdf,.ppt,.pptx,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
   <div class="upload-row">
-   <button class="primary-btn" id="choosePdfBtn" disabled>Choose File</button>
+   <button class="primary-btn" id="choosePdfBtn">Choose File</button>
    <button class="secondary-btn" id="uploadBtn" disabled>Analyze & Create Flashcards ✨</button>
   </div>
   <div class="file-name" id="fileName">No file selected</div>
@@ -1149,7 +1150,11 @@ async function validateFileContent(file){
 }
 
 /* STATUS AND TEST MODE */
-function showStatus(message,type="info",showUpgrade=false){
+function redirectToAuth(){
+ try{localStorage.removeItem("isLoggedIn");localStorage.removeItem("examiq_token")}catch(_){}
+ (window.top||window).location.href="auth.html?reauth=1";
+}
+function showStatus(message,type="info",showUpgrade=false,showReauth=false){
  const box=document.getElementById("uploadStatus");
  box.className="status show "+type;
  box.innerHTML="";
@@ -1161,12 +1166,17 @@ function showStatus(message,type="info",showUpgrade=false){
   upgrade.className="primary-btn";upgrade.textContent="Explore PixieIQ Premium ✨";
   upgrade.addEventListener("click",openSubscription);box.appendChild(upgrade);
  }
+ if(showReauth){
+  const authBtn=document.createElement("button");
+  authBtn.className="primary-btn";authBtn.style.marginLeft=showUpgrade?"8px":"0";
+  authBtn.textContent="Log in to Enable Uploads →";
+  authBtn.addEventListener("click",redirectToAuth);box.appendChild(authBtn);
+ }
 }
 function updateUploadButton(){
- const readyForUpload=hasBackendApi()&&hasAuthSession();
  const quotaBlocked=quota&&!isPremium()&&quota.allowed===false;
- document.getElementById("choosePdfBtn").disabled=!readyForUpload||quotaBlocked;
- document.getElementById("uploadBtn").disabled=!selectedFile||fileValidationInProgress||quotaBlocked;
+ document.getElementById("choosePdfBtn").disabled=Boolean(quotaBlocked);
+ document.getElementById("uploadBtn").disabled=!selectedFile||fileValidationInProgress||Boolean(quotaBlocked)||!hasBackendApi()||!hasAuthSession();
 }
 function openSubscription(){
  const api=window.PIXIEIQ_API;
@@ -1226,7 +1236,8 @@ function renderQuota(){
 async function refreshQuota(){
  if(!hasAuthSession()){
   quota=null;
-  document.getElementById("quotaText").textContent="Please log in to your student account to upload notes and track monthly usage.";
+  document.getElementById("quotaText").textContent="Your student session is not connected to the Notes backend yet. Log in once to upload notes.";
+  showStatus("Please log in to connect your Notes & Flashcards account before uploading files.","warning",false,true);
   updateUploadButton();
   return false;
  }
@@ -1246,7 +1257,14 @@ async function refreshQuota(){
   renderQuota();updateUploadButton();return true;
  }catch(error){
   quota=null;
-  document.getElementById("quotaText").textContent=error.message||"Unable to connect to Notes & Flashcards backend.";
+  if(error&&error.status===401){
+   try{localStorage.removeItem("examiq_token")}catch(_){}
+   document.getElementById("quotaText").textContent="Your login session expired or was created offline. Log in again to upload notes.";
+   showStatus("Session expired or backend token missing. Click below to sign in cleanly.","warning",false,true);
+  }else{
+   document.getElementById("quotaText").textContent=error.message||"Unable to connect to Notes & Flashcards backend.";
+   showStatus(error.message||"Unable to reach Notes & Flashcards backend (check port 8080).","error");
+  }
   updateUploadButton();
   return false;
  }
@@ -1285,7 +1303,7 @@ document.getElementById("exitStudyBtn").addEventListener("click",exitStudyMode);
 /* FILE SELECTION */
 document.getElementById("choosePdfBtn").addEventListener("click",()=>{
  if(!hasAuthSession()){
-  showStatus("Please log in first to upload study notes.","warning");return;
+  showStatus("Please log in first to upload study notes.","warning",false,true);return;
  }
  if(!hasBackendApi()){
   showStatus("Notes & Flashcards backend API is not connected.","error");return;
