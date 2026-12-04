@@ -12,6 +12,7 @@ public class UnlockedExam {
     public Long id;
     public Long userId;
     public String examName;      // canonical name, e.g. "JEE Mains"
+    public Integer amountPaid;   // rupees, null when granted by an admin
     public String grantedBy;     // admin email, or "PAYMENT"
     public LocalDateTime grantedAt = LocalDateTime.now();
 }

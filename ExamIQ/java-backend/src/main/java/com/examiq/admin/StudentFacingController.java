@@ -71,6 +71,7 @@ public class StudentFacingController {
         m.put("selectedExam", u.getSelectedExam());
         m.put("allowed", access.allowedExams(u));
         m.put("exams", ExamAccess.EXAMS);
+        m.put("price", access.price());
         return m;
     }
 

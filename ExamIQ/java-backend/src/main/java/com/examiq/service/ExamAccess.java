@@ -4,6 +4,7 @@ import com.examiq.admin.Db;
 import com.examiq.admin.UnlockedExam;
 import com.examiq.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -31,6 +32,14 @@ public class ExamAccess {
 
     @Autowired
     private Db db;
+
+    /** Price in rupees to unlock one extra exam. Change with examiq.exam.price. */
+    @Value("${examiq.exam.price:499}")
+    private int price;
+
+    public int price() {
+        return price;
+    }
 
     public static String canonical(String name) {
         return name == null ? "" : ALIASES.getOrDefault(name.trim(), name.trim());
