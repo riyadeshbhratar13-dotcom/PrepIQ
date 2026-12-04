@@ -456,8 +456,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .card-stage.dragging{cursor:grabbing}
 
 .study-card{
+ display:grid;
  position:relative;
  min-height:255px;
+ width:100%;
  transform-style:preserve-3d;
  transition:transform .48s;
  will-change:transform
@@ -465,9 +467,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 .study-card.flipped{transform:rotateY(180deg)}
 
+.study-card:not(.flipped) .study-back{pointer-events:none}
+.study-card.flipped .study-front{pointer-events:none}
+
 .study-face{
- position:absolute;
- inset:0;
+ grid-area:1/1;
+ position:relative;
+ width:100%;
  min-height:255px;
  border-radius:18px;
  padding:25px 20px;
@@ -484,7 +490,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 
 .study-front{
- background:linear-gradient(145deg,#FFFFFF,#F2F5FA)
+ background:linear-gradient(145deg,#FFFFFF,#F2F5FA);
+ transform:rotateY(0deg)
 }
 
 .study-back{
@@ -913,7 +920,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
    </div>
   </div>
   <aside class="pixie-area">
-   <img src="images/pixie-mascot.webp" alt="Pixie mascot" onerror="this.style.display='none'">
+   <img src="images/pixie-streak-celebration.png" alt="Pixie mascot" onerror="this.onerror=null;this.src='images/pixie.webp';">
    <p>Hi, I'm Pixie!<br>Let's make learning magical ✨</p>
   </aside>
  </div>
@@ -1556,7 +1563,8 @@ async function persistRevisionProgress(payload){
 function resetCard(){
  if(!currentCards.length)return;
  const c=currentCards[currentIndex],card=document.getElementById("studyCard");
- card.classList.remove("flipped");card.style.transform="";
+ card.getAnimations().forEach(a=>a.cancel());
+ card.classList.remove("flipped");card.style.transform="";card.style.opacity="1";
  document.getElementById("cardQuestion").textContent=c.question;
  document.getElementById("cardAnswer").textContent=c.answer;
  const badges=document.getElementById("cardBadges");
@@ -1633,6 +1641,7 @@ async function askPixieStudyRag(){
    cite.textContent="Source: "+res.citations.map(x=>(x.sectionLabel||"Notes")+(x.topic?" ("+x.topic+")":"")).join(" · ");
    box.appendChild(cite);
   }
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
  }catch(err){
   box.textContent=err.message||"Could not reach Pixie RAG assistant right now.";
  }finally{
@@ -1674,10 +1683,21 @@ function moveCard(direction){
  if(!currentCards.length)return;
  const next=currentIndex+direction;if(next<0||next>=currentCards.length)return;
  const card=document.getElementById("studyCard");
- card.animate([{opacity:1,transform:"translateX(0)"},{opacity:0,transform:"translateX("+(direction<0?"-55px":"55px")+")"}],{duration:130,easing:"ease-in",fill:"forwards"}).onfinish=()=>{
+ card.getAnimations().forEach(a=>a.cancel());
+ card.style.opacity="";card.style.transform="";
+ const outAnim=card.animate(
+  [{opacity:1,transform:"translateX(0)"},{opacity:0,transform:"translateX("+(direction<0?"-45px":"45px")+")"}],
+  {duration:110,easing:"ease-in"}
+ );
+ outAnim.onfinish=()=>{
+  card.getAnimations().forEach(a=>a.cancel());
   currentIndex=next;resetCard();
   persistRevisionProgress({currentIndex});
-  card.animate([{opacity:0,transform:"translateX("+(direction<0?"55px":"-55px")+")"},{opacity:1,transform:"translateX(0)"}],{duration:190,easing:"ease-out"});
+  const inAnim=card.animate(
+   [{opacity:0,transform:"translateX("+(direction<0?"45px":"-45px")+")"},{opacity:1,transform:"translateX(0)"}],
+   {duration:160,easing:"ease-out"}
+  );
+  inAnim.onfinish=()=>{card.style.opacity="1";card.style.transform="";};
  };
 }
 
