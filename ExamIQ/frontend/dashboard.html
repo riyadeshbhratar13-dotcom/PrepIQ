@@ -96,9 +96,7 @@ body {
     white-space:nowrap;
 }
 
-.streak-counter:active {
-    transform:scale(.92);
-}
+.streak-counter:active { transform:scale(.92); }
 
 .streak-counter .flame {
     font-size:17px;
@@ -212,9 +210,7 @@ body {
     outline:none;
 }
 
-.exam-box select:focus {
-    border-color:var(--ocean);
-}
+.exam-box select:focus { border-color:var(--ocean); }
 
 .exam-notice {
     margin-top:10px;
@@ -294,43 +290,6 @@ body {
     color:var(--ocean);
 }
 
-/* PIXIE */
-
-.mobile-pixie {
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:15px;
-    border-radius:17px;
-    background:var(--navy);
-    color:white;
-    text-decoration:none;
-    box-shadow:0 5px 15px rgba(20,43,74,.10);
-}
-
-.mobile-pixie img {
-    width:52px;
-    height:52px;
-    object-fit:contain;
-    flex-shrink:0;
-}
-
-.mobile-pixie strong {
-    display:block;
-    font-size:14px;
-    margin-bottom:4px;
-}
-
-.mobile-pixie span {
-    color:#DCE5EF;
-    font-size:11px;
-}
-
-.mobile-pixie .pixie-arrow {
-    margin-left:auto;
-    font-size:20px;
-}
-
 /* RECENT ACTIVITY */
 
 .activity-card {
@@ -341,15 +300,53 @@ body {
     box-shadow:0 4px 15px rgba(20,43,74,.04);
 }
 
+/* Whole header is clickable, except the View All Results link */
+
 .activity-header {
     display:flex;
     justify-content:space-between;
     align-items:center;
     gap:8px;
-    margin-bottom:13px;
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    outline:none;
 }
 
-.activity-header h2 { font-size:16px; }
+.activity-header:focus-visible {
+    outline:2px solid var(--blue);
+    outline-offset:4px;
+    border-radius:5px;
+}
+
+.activity-header-left {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    min-width:0;
+}
+
+.activity-header h2 {
+    font-size:16px;
+    pointer-events:none;
+}
+
+.activity-chevron {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:20px;
+    height:20px;
+    flex-shrink:0;
+    color:#71849B;
+    font-size:15px;
+    transition:transform .25s ease;
+    pointer-events:none;
+}
+
+.activity-card.collapsed .activity-chevron {
+    transform:rotate(-90deg);
+}
 
 .activity-header a {
     font-size:10px;
@@ -357,6 +354,21 @@ body {
     color:var(--ocean);
     text-decoration:none;
     white-space:nowrap;
+    cursor:pointer;
+    user-select:auto;
+}
+
+.activity-header a:hover {
+    text-decoration:underline;
+}
+
+.activity-content {
+    display:block;
+    margin-top:13px;
+}
+
+.activity-card.collapsed .activity-content {
+    display:none;
 }
 
 .activity-row {
@@ -623,9 +635,7 @@ body {
     outline-offset:2px;
 }
 
-.modal-day.today .modal-day-name {
-    color:#315C85;
-}
+.modal-day.today .modal-day-name { color:#315C85; }
 
 .modal-message {
     background:#E3EDF8;
@@ -654,9 +664,7 @@ body {
     margin-bottom:9px;
 }
 
-.modal-unfreeze-top strong {
-    font-size:12px;
-}
+.modal-unfreeze-top strong { font-size:12px; }
 
 .modal-unfreeze-top span {
     font-size:10px;
@@ -684,13 +692,8 @@ body {
     transition:background .2s,transform .2s;
 }
 
-.unfreeze-btn:hover {
-    background:var(--ocean);
-}
-
-.unfreeze-btn:active {
-    transform:scale(.98);
-}
+.unfreeze-btn:hover { background:var(--ocean); }
+.unfreeze-btn:active { transform:scale(.98); }
 
 .continue-btn {
     width:100%;
@@ -706,9 +709,7 @@ body {
     box-shadow:0 5px 13px rgba(20,43,74,.16);
 }
 
-.continue-btn:active {
-    transform:scale(.98);
-}
+.continue-btn:active { transform:scale(.98); }
 
 /* BOTTOM NAVIGATION */
 
@@ -1107,32 +1108,39 @@ body {
         </div>
     </section>
 
-    <!-- PIXIE -->
+    <!-- CHAT WITH PIXIE BOX REMOVED.
+         Pixie remains available in the bottom navigation. -->
 
-    <a href="pixie.html" class="mobile-pixie">
-        <img src="images/pixie.webp" alt="Pixie">
+    <!-- RECENT ACTIVITY - COLLAPSED BY DEFAULT -->
 
-        <div>
-            <strong>Chat with Pixie ✨</strong>
-            <span>Your personal AI study companion</span>
+    <section class="activity-card collapsed" id="activityCard">
+
+        <div
+            class="activity-header"
+            id="activityHeader"
+            role="button"
+            tabindex="0"
+            aria-expanded="false"
+            aria-controls="activityContent"
+            aria-label="Expand Recent Activity">
+
+            <div class="activity-header-left">
+                <h2>Recent Activity</h2>
+                <span class="activity-chevron" aria-hidden="true">⌄</span>
+            </div>
+
+            <a href="test-result.html" id="viewAllResults">
+                View All Results →
+            </a>
+
         </div>
 
-        <span class="pixie-arrow">→</span>
-    </a>
-
-    <!-- RECENT ACTIVITY -->
-
-    <section class="activity-card">
-
-        <div class="activity-header">
-            <h2>Recent Activity</h2>
-            <a href="test-result.html">View All Results →</a>
-        </div>
-
-        <div id="activityList">
-            <p style="color:#6F8299;font-size:13px;">
-                No recent activity yet. Take an AI Mock Test to see your scores here!
-            </p>
+        <div class="activity-content" id="activityContent">
+            <div id="activityList">
+                <p style="color:#6F8299;font-size:13px;">
+                    No recent activity yet. Take an AI Mock Test to see your scores here!
+                </p>
+            </div>
         </div>
 
     </section>
@@ -1267,7 +1275,7 @@ body {
 
     <a href="notes-flashcards.html" data-page="notes-flashcards.html">
         <span class="nav-icon">🗂️</span>
-        <span>Notes & Cards</span>
+        <span>Study Hub</span>
     </a>
 
     <a href="pixie.html" data-page="pixie.html">
@@ -1448,6 +1456,62 @@ examSelect.addEventListener("change",function() {
     applyExamFeatures(this.value);
     loadDashboard();
 
+});
+
+/* =====================================
+   RECENT ACTIVITY COLLAPSE / EXPAND
+   ===================================== */
+
+const activityCard = document.getElementById("activityCard");
+const activityHeader = document.getElementById("activityHeader");
+const activityContent = document.getElementById("activityContent");
+const viewAllResults = document.getElementById("viewAllResults");
+
+function toggleRecentActivity() {
+
+    const isCurrentlyCollapsed =
+        activityCard.classList.contains("collapsed");
+
+    activityCard.classList.toggle("collapsed");
+
+    const isNowExpanded = isCurrentlyCollapsed;
+
+    activityHeader.setAttribute(
+        "aria-expanded",
+        String(isNowExpanded)
+    );
+
+    activityHeader.setAttribute(
+        "aria-label",
+        isNowExpanded
+            ? "Collapse Recent Activity"
+            : "Expand Recent Activity"
+    );
+}
+
+/* Click anywhere on the header except View All Results */
+
+activityHeader.addEventListener("click",function(event) {
+
+    if (event.target.closest("#viewAllResults")) {
+        return;
+    }
+
+    toggleRecentActivity();
+});
+
+/* Keyboard accessibility */
+
+activityHeader.addEventListener("keydown",function(event) {
+
+    if (event.target.closest("#viewAllResults")) {
+        return;
+    }
+
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleRecentActivity();
+    }
 });
 
 /* =====================================

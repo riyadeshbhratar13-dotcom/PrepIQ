@@ -9,228 +9,754 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="config.js"></script>
-<script src="notes-api.js"></script>
 
 <style>
 :root{
- --bg:#080D20;--panel:#111B36;--panel2:#172448;--navy:#202F59;
- --purple:#9878F5;--blue:#6BA8FF;--cyan:#83D9F5;
- --white:#F5F5FF;--muted:#A9B4D1;--border:rgba(174,164,255,.2);
- --green:#78E2B1;--red:#FF829B;
+ --bg:#F2F5FA;
+ --panel:#FFFFFF;
+ --panel2:#D5E0F0;
+ --navy:#244B7A;
+ --purple:#416FA8;
+ --blue:#416FA8;
+ --cyan:#91ADD2;
+ --white:#171717;
+ --muted:#454545;
+ --border:rgba(36,75,122,.20);
+ --green:#47745C;
+ --red:#A65353;
+ --silver:#F2F5FA;
+ --mist:#FFFFFF;
+ --periwinkle:#D5E0F0;
+ --slate:#416FA8;
+ --charcoal:#244B7A;
 }
-*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif}
-body{background:transparent;color:var(--white);overflow-x:hidden}
+
+*{
+ box-sizing:border-box;
+ margin:0;
+ padding:0;
+ font-family:"Segoe UI",Arial,sans-serif
+}
+
+body{
+ background:transparent;
+ color:#171717;
+ overflow-x:hidden
+}
+
 button,input{font:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
-.notes-page{max-width:1050px;margin:auto;padding:18px 15px 35px}
-.page-heading{
- position:relative;overflow:hidden;padding:25px 22px;border-radius:20px;
- background:radial-gradient(circle at 85% 20%,#51408B 0,transparent 35%),linear-gradient(120deg,#1D2854,#10172F 75%);
- border:1px solid var(--border);margin-bottom:16px
+
+.notes-page{
+ max-width:1050px;
+ margin:auto;
+ padding:18px 15px 35px
 }
-.page-heading:after{content:"✦ · ✧ · ✦";position:absolute;right:22px;bottom:18px;color:#C7B9FF;letter-spacing:8px}
-.page-heading h1{font-size:24px;margin-bottom:7px}
-.page-heading p{font-size:12px;line-height:1.7;color:#D0D7F3;max-width:650px}
-.eyebrow{font-size:10px;letter-spacing:2px;color:#C1B2FF;font-weight:800;margin-bottom:9px}
-.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.stat-card,.section-card{background:linear-gradient(145deg,rgba(25,37,73,.97),rgba(14,23,48,.98));border:1px solid var(--border);border-radius:16px}
+
+.page-heading{
+ position:relative;
+ overflow:hidden;
+ padding:25px 22px;
+ border-radius:20px;
+ background:linear-gradient(120deg,#D5E0F0,#F2F5FA 75%);
+ border:1px solid var(--border);
+ margin-bottom:16px
+}
+
+.page-heading:after{
+ content:"✦ · ✧ · ✦";
+ position:absolute;
+ right:22px;
+ bottom:18px;
+ color:#416FA8;
+ letter-spacing:8px
+}
+
+.page-heading h1{font-size:24px;margin-bottom:7px;color:#171717}
+
+.page-heading p{
+ font-size:12px;
+ line-height:1.7;
+ color:#171717;
+ max-width:650px
+}
+
+.eyebrow{
+ font-size:10px;
+ letter-spacing:2px;
+ color:#171717;
+ font-weight:800;
+ margin-bottom:9px
+}
+
+.stats-grid{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+ margin-bottom:16px
+}
+
+.stat-card,.section-card{
+ background:linear-gradient(145deg,#FFFFFF,#F2F5FA);
+ border:1px solid var(--border);
+ border-radius:16px
+}
+
 .stat-card{text-align:center;padding:13px 8px}
-.stat-card span{display:block;color:var(--muted);font-size:10px;font-weight:700;margin-bottom:6px}
-.stat-card strong{font-size:22px;color:#E6DCFF}
-.section-card{padding:17px;margin-bottom:15px;box-shadow:0 8px 25px rgba(0,0,0,.12)}
-.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.section-title h2{font-size:17px}
-.section-title p{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
-.primary-btn,.secondary-btn,.danger-btn{border-radius:10px;padding:10px 14px;font-size:11px;font-weight:750}
-.primary-btn{border:1px solid #9C8AFF;background:linear-gradient(110deg,#795CE0,#4D70C9);color:white}
-.primary-btn:hover{filter:brightness(1.12)}
-.secondary-btn{border:1px solid var(--border);background:#202D53;color:#E8E9FF}
-.danger-btn{border:1px solid rgba(255,130,155,.3);background:#3A2038;color:#FFB0C0}
-.testing-panel{margin-bottom:13px;padding:13px;border:1px solid rgba(255,210,120,.35);border-radius:12px;background:rgba(115,78,30,.13)}
-.testing-panel strong{display:block;color:#FFE1A3;font-size:12px;margin-bottom:5px}
-.testing-panel p{font-size:10px;color:#E7D7B8;line-height:1.6}
+
+.stat-card span{
+ display:block;
+ color:#171717;
+ font-size:10px;
+ font-weight:700;
+ margin-bottom:6px
+}
+
+.stat-card strong{font-size:22px;color:#244B7A}
+
+.section-card{
+ padding:17px;
+ margin-bottom:15px;
+ box-shadow:0 8px 25px rgba(36,75,122,.08)
+}
+
+.section-title{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ margin-bottom:14px
+}
+
+.section-title h2{font-size:17px;color:#171717}
+
+.section-title p{
+ font-size:11px;
+ color:#454545;
+ margin-top:5px;
+ line-height:1.5
+}
+
+.primary-btn,.secondary-btn,.danger-btn{
+ border-radius:10px;
+ padding:10px 14px;
+ font-size:11px;
+ font-weight:750;
+ color:#171717
+}
+
+.primary-btn{
+ border:1px solid #244B7A;
+ background:linear-gradient(110deg,#91ADD2,#416FA8);
+ color:#171717
+}
+
+.primary-btn:hover{filter:brightness(1.05)}
+
+.secondary-btn{
+ border:1px solid #91ADD2;
+ background:#D5E0F0;
+ color:#171717
+}
+
+.secondary-btn:hover{background:#C4D5EA}
+
+.danger-btn{
+ border:1px solid rgba(166,83,83,.35);
+ background:#F2DEDE;
+ color:#171717
+}
+
+.testing-panel{
+ margin-bottom:13px;
+ padding:13px;
+ border:1px solid rgba(65,111,168,.25);
+ border-radius:12px;
+ background:#F2F5FA
+}
+
+.testing-panel strong{
+ display:block;
+ color:#171717;
+ font-size:12px;
+ margin-bottom:5px
+}
+
+.testing-panel p{
+ font-size:10px;
+ color:#454545;
+ line-height:1.6
+}
+
 .testing-panel button{margin-top:10px}
-.upload-box{border:1.5px dashed rgba(166,151,255,.55);border-radius:15px;background:rgba(116,91,206,.08);padding:25px 15px;text-align:center}
-.upload-icon{font-size:32px;margin-bottom:9px}
-.upload-box h3{font-size:15px;margin-bottom:7px}
-.upload-box p{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:13px}
+
+.upload-box{
+ border:1.5px dashed #416FA8;
+ border-radius:15px;
+ background:#F2F5FA;
+ padding:25px 15px;
+ text-align:center
+}
+
+.upload-box h3{font-size:15px;margin-bottom:7px;color:#171717}
+
+.upload-box p{
+ font-size:11px;
+ color:#454545;
+ line-height:1.6;
+ margin-bottom:13px
+}
+
 .upload-box input{display:none}
-.file-name{font-size:11px;color:var(--cyan);margin:10px 0;overflow-wrap:anywhere}
-.upload-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
-.status{display:none;margin-top:13px;padding:11px 13px;border-radius:10px;font-size:11px;line-height:1.6}
+
+.file-name{
+ font-size:11px;
+ color:#171717;
+ margin:10px 0;
+ overflow-wrap:anywhere
+}
+
+.upload-row{
+ display:flex;
+ gap:9px;
+ justify-content:center;
+ flex-wrap:wrap
+}
+
+.status{
+ display:none;
+ margin-top:13px;
+ padding:11px 13px;
+ border-radius:10px;
+ font-size:11px;
+ line-height:1.6;
+ color:#171717
+}
+
 .status.show{display:block}
-.status.info{background:#1B3153;color:#B9D9FF}
-.status.success{background:#173B38;color:#9BEBCB}
-.status.error{background:#482433;color:#FFB4C2}
-.status.warning{background:#45351D;color:#FFE1A3}
+.status.info{background:#D5E0F0;color:#171717}
+.status.success{background:#DCE9E0;color:#171717}
+.status.error{background:#F2DEDE;color:#171717}
+.status.warning{background:#E7EAF0;color:#171717}
 .status button{margin-top:10px}
-.quota-line{margin-top:13px;padding:10px 12px;border-radius:10px;background:rgba(130,110,230,.1);border:1px solid var(--border);font-size:11px;color:#D8D3FF;line-height:1.6}
-.progress-track{height:7px;background:#263153;border-radius:20px;overflow:hidden;margin-top:10px}
-.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#8D72F5,#65C9F5);transition:width .3s}
-.history-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.history-item{padding:16px;border:1px solid var(--border);border-radius:13px;background:rgba(26,38,75,.8);min-width:0;cursor:pointer;transition:.2s;outline:none}
-.history-item:hover{transform:translateY(-3px);border-color:rgba(166,151,255,.75);background:rgba(42,53,99,.95);box-shadow:0 8px 22px rgba(92,75,180,.16)}
-.history-item:focus-visible{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(131,217,245,.2)}
-.history-item h3{font-size:13px;overflow-wrap:anywhere;margin-bottom:7px;line-height:1.5}
-.history-item p{font-size:10px;color:var(--muted);line-height:1.6}
-.history-meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.tag{font-size:9px;padding:5px 8px;border-radius:20px;background:#27365E;color:#D4D8FF}
-.demo-tag{background:#5B4523;color:#FFE1A3}
-.status-tag-ready{background:#173B38;color:#9BEBCB}
-.status-tag-processing{background:#1E365C;color:#A8D3FF}
-.status-tag-failed{background:#482433;color:#FFB4C2}
-.history-actions-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;align-items:center}
-.history-actions-row button{padding:7px 10px;font-size:10px}
-.history-open-hint{font-size:10px!important;color:#BCAEFF!important;margin-top:10px}
-.empty-state{grid-column:1/-1;text-align:center;padding:27px 14px;border:1px dashed var(--border);border-radius:13px;color:var(--muted);font-size:11px;line-height:1.7}
-.empty-state strong{display:block;font-size:14px;color:var(--white);margin-bottom:5px}
+
+.quota-line{
+ margin-top:13px;
+ padding:10px 12px;
+ border-radius:10px;
+ background:#F2F5FA;
+ border:1px solid var(--border);
+ font-size:11px;
+ color:#171717;
+ line-height:1.6
+}
+
+.progress-track{
+ height:7px;
+ background:#D5E0F0;
+ border-radius:20px;
+ overflow:hidden;
+ margin-top:10px
+}
+
+.progress-fill{
+ height:100%;
+ width:0;
+ background:linear-gradient(90deg,#91ADD2,#244B7A);
+ transition:width .3s
+}
+
+.history-list{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:11px
+}
+
+.history-item{
+ padding:16px;
+ border:1px solid var(--border);
+ border-radius:13px;
+ background:#F2F5FA;
+ min-width:0;
+ cursor:pointer;
+ transition:.2s;
+ outline:none
+}
+
+.history-item:hover{
+ transform:translateY(-3px);
+ border-color:#416FA8;
+ background:#D5E0F0;
+ box-shadow:0 8px 22px rgba(36,75,122,.12)
+}
+
+.history-item:focus-visible{
+ border-color:#244B7A;
+ box-shadow:0 0 0 3px rgba(65,111,168,.15)
+}
+
+.history-item h3{
+ font-size:13px;
+ overflow-wrap:anywhere;
+ margin-bottom:7px;
+ line-height:1.5;
+ color:#171717
+}
+
+.history-item p{
+ font-size:10px;
+ color:#454545;
+ line-height:1.6
+}
+
+.history-meta{
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+ margin:10px 0
+}
+
+.tag{
+ font-size:9px;
+ padding:5px 8px;
+ border-radius:20px;
+ background:#D5E0F0;
+ color:#171717
+}
+
+.demo-tag{background:#E6EAF1;color:#171717}
+
+.history-open-hint{
+ font-size:10px!important;
+ color:#454545!important;
+ margin-top:12px
+}
+
+.empty-state{
+ grid-column:1/-1;
+ text-align:center;
+ padding:27px 14px;
+ border:1px dashed var(--border);
+ border-radius:13px;
+ color:#454545;
+ font-size:11px;
+ line-height:1.7
+}
+
+.empty-state strong{
+ display:block;
+ font-size:14px;
+ color:#171717;
+ margin-bottom:5px
+}
+
 .hidden{display:none!important}
-.history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+
+.history-heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ width:100%
+}
+
 .history-heading .section-title{flex:1;margin-bottom:0}
-.history-toggle{white-space:nowrap;display:flex;align-items:center;gap:7px}
-.history-body{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .3s ease,opacity .25s ease}
+
+.history-toggle{
+ white-space:nowrap;
+ display:flex;
+ align-items:center;
+ gap:7px
+}
+
+.history-body{
+ display:grid;
+ grid-template-rows:1fr;
+ opacity:1;
+ transition:grid-template-rows .3s ease,opacity .25s ease
+}
+
 .history-body-inner{min-height:0;overflow:hidden}
-#historySection.history-collapsed .history-body{grid-template-rows:0fr;opacity:0}
+
+#historySection.history-collapsed .history-body{
+ grid-template-rows:0fr;
+ opacity:0
+}
+
 #historySection.history-collapsed .history-heading{margin-bottom:0}
 #historySection.history-collapsed{padding-bottom:17px}
 
-/* HISTORY SEARCH */
 .history-search{
- display:flex;align-items:center;gap:9px;
- padding:10px 12px;margin:14px 0 12px;
- border:1px solid var(--border);border-radius:11px;
- background:rgba(26,38,75,.65);
+ display:flex;
+ align-items:center;
+ gap:9px;
+ padding:10px 12px;
+ margin:14px 0 12px;
+ border:1px solid var(--border);
+ border-radius:11px;
+ background:#F2F5FA
 }
+
 .history-search>span{font-size:15px}
+
 .history-search input{
- flex:1;min-width:0;border:0;outline:none;background:transparent;
- color:var(--white);font-size:12px;padding:3px 0;
+ flex:1;
+ min-width:0;
+ border:0;
+ outline:none;
+ background:transparent;
+ color:#171717;
+ font-size:12px;
+ padding:3px 0
 }
-.history-search input::placeholder{color:var(--muted)}
+
+.history-search input::placeholder{color:#666666}
+
 .history-search:focus-within{
- border-color:rgba(166,151,255,.75);
- box-shadow:0 0 0 3px rgba(131,217,245,.08)
+ border-color:#416FA8;
+ box-shadow:0 0 0 3px rgba(65,111,168,.10)
 }
+
 #clearHistorySearchBtn{padding:7px 10px;font-size:10px}
 
-/* STUDY SCREEN */
-.study-top{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-bottom:13px}
-.study-top-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.study-top .study-title-area{display:none!important}
-.study-progress{height:6px;background:#263153;border-radius:20px;overflow:hidden;margin:12px 0}
-.study-progress div{height:100%;background:linear-gradient(90deg,#9B75FF,#65D2F3);width:0;transition:width .3s}
-.study-count{text-align:center;font-size:10px;color:var(--muted);margin-bottom:12px}
-.card-meta-badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
-.study-nav-row{display:flex;gap:9px;margin-top:10px}
-.study-nav-row button{flex:1;padding:10px 12px}
-.study-layout{display:grid;grid-template-columns:minmax(0,1fr) 125px;gap:15px;align-items:center}
-.card-stage{min-width:0;perspective:1200px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
-.card-stage.dragging{cursor:grabbing}
-.study-card{position:relative;min-height:255px;transform-style:preserve-3d;transition:transform .48s;will-change:transform}
-.study-card.flipped{transform:rotateY(180deg)}
-.study-face{position:absolute;inset:0;min-height:255px;border-radius:18px;padding:25px 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(190,174,255,.4);box-shadow:0 0 25px rgba(132,101,255,.12);overflow-wrap:anywhere}
-.study-front{background:radial-gradient(circle at top right,#39316F,#18264B 65%)}
-.study-back{background:radial-gradient(circle at top right,#255C80,#19294E 65%);transform:rotateY(180deg)}
-.study-face small{font-size:9px;letter-spacing:2px;color:#C8BCFF;margin-bottom:16px;font-weight:800}
-.study-face strong{font-size:17px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-.flip-btn{display:block;width:100%;margin-top:12px}
-.pixie-area{text-align:center}
-
-/* STATIC PIXIE MASCOT */
-.pixie-area img{
- width:105px;
- height:105px;
- object-fit:contain;
- filter:drop-shadow(0 0 13px rgba(153,123,255,.35));
+.study-top{
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ gap:12px;
+ margin-bottom:13px
 }
-.pixie-area p{font-size:10px;color:#D8D2FF;line-height:1.5;margin-top:7px}
 
-.hint-panel{border:1px solid var(--border);border-radius:13px;margin-top:15px;overflow:hidden}
-.hint-toggle{width:100%;border:0;background:#1B2850;color:#E8DEFF;padding:12px;text-align:left;font-size:12px;font-weight:750;display:flex;justify-content:space-between}
-.hint-content{padding:13px;background:#121E3D}
-.hint-content p{font-size:11px;color:#D9DDF5;line-height:1.7}
-.rag-study-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px solid var(--border)}
-.rag-study-row input{flex:1;min-width:175px;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:#1A264B;color:var(--white);font-size:11px;outline:none}
-.rag-study-row input:focus{border-color:rgba(166,151,255,.75)}
-.rag-study-reply{margin-top:10px;padding:11px;border-radius:10px;background:#172448;border:1px solid rgba(131,217,245,.25);font-size:11px;line-height:1.65;color:#E5ECFF;white-space:pre-line}
-.rag-study-cite{margin-top:7px;font-size:10px;color:#9BEBCB}
-.study-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px;align-items:stretch}
+.study-top-actions{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ flex-shrink:0
+}
+
+.study-top .study-title-area{display:none!important}
+
+.study-progress{
+ height:6px;
+ background:#D5E0F0;
+ border-radius:20px;
+ overflow:hidden;
+ margin:12px 0
+}
+
+.study-progress div{
+ height:100%;
+ background:linear-gradient(90deg,#91ADD2,#244B7A);
+ width:0;
+ transition:width .3s
+}
+
+.study-count{
+ text-align:center;
+ font-size:10px;
+ color:#454545;
+ margin-bottom:12px
+}
+
+.study-layout{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:15px;
+ align-items:center
+}
+
+.card-stage{
+ min-width:0;
+ perspective:1200px;
+ touch-action:pan-y;
+ user-select:none;
+ -webkit-user-select:none;
+ cursor:grab
+}
+
+.card-stage.dragging{cursor:grabbing}
+
+.study-card{
+ position:relative;
+ min-height:255px;
+ transform-style:preserve-3d;
+ transition:transform .48s;
+ will-change:transform
+}
+
+.study-card.flipped{transform:rotateY(180deg)}
+
+.study-face{
+ position:absolute;
+ inset:0;
+ min-height:255px;
+ border-radius:18px;
+ padding:25px 20px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ text-align:center;
+ backface-visibility:hidden;
+ -webkit-backface-visibility:hidden;
+ border:1px solid #91ADD2;
+ box-shadow:0 8px 24px rgba(36,75,122,.13);
+ overflow-wrap:anywhere
+}
+
+.study-front{
+ background:linear-gradient(145deg,#FFFFFF,#F2F5FA)
+}
+
+.study-back{
+ background:linear-gradient(145deg,#D5E0F0,#B9CDE5);
+ transform:rotateY(180deg)
+}
+
+.study-face small{
+ font-size:9px;
+ letter-spacing:2px;
+ color:#244B7A;
+ margin-bottom:16px;
+ font-weight:800
+}
+
+.study-face strong{
+ font-size:17px;
+ line-height:1.65;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ color:#171717
+}
+
+.flip-btn{display:block;width:100%;margin-top:12px}
+
+/* Pixie hint assistance remains available. */
+
+.hint-panel{
+ border:1px solid var(--border);
+ border-radius:13px;
+ margin-top:15px;
+ overflow:hidden
+}
+
+.hint-toggle{
+ width:100%;
+ border:0;
+ background:#D5E0F0;
+ color:#171717;
+ padding:12px;
+ text-align:left;
+ font-size:12px;
+ font-weight:750;
+ display:flex;
+ justify-content:space-between
+}
+
+.hint-content{
+ padding:13px;
+ background:#F2F5FA
+}
+
+.hint-content p{
+ font-size:11px;
+ color:#171717;
+ line-height:1.7
+}
+
+.study-actions{
+ display:flex;
+ gap:9px;
+ flex-wrap:wrap;
+ margin-top:14px;
+ align-items:stretch
+}
+
 .study-actions>button{flex:1;min-width:115px;min-height:42px}
-.celebration{display:none;text-align:center;margin-top:15px;padding:20px 14px;border:1px solid rgba(143,124,255,.4);border-radius:15px;background:linear-gradient(135deg,#30265B,#192A50)}
-.celebration.show{display:block}
-.celebration h3{font-size:19px;color:#E5D8FF;margin-bottom:7px}
-.celebration p{font-size:12px;color:#D8DDF8;line-height:1.7}
-.celebration .quote{color:#C5B5FF;margin:9px 0 13px;font-weight:650}
-.small-note{font-size:10px;color:var(--muted);text-align:center;line-height:1.6;margin-top:13px}
-.options-wrap{position:relative;flex:0 0 auto}
-.options-menu{display:none;position:absolute;right:0;bottom:48px;top:auto;z-index:5;min-width:205px;padding:7px;background:#182448;border:1px solid var(--border);border-radius:11px;box-shadow:0 10px 25px #0008}
-.options-menu.open{display:block}
-.options-menu button{display:block;width:100%;padding:10px;border:0;background:transparent;color:#E8E8FF;text-align:left;font-size:11px;border-radius:7px}
-.options-menu button:hover{background:#293761}
 
-/* MOBILE FULLSCREEN STUDY MODE */
+.celebration{
+ display:none;
+ text-align:center;
+ margin-top:15px;
+ padding:20px 14px;
+ border:1px solid #91ADD2;
+ border-radius:15px;
+ background:linear-gradient(135deg,#D5E0F0,#F2F5FA)
+}
+
+.celebration.show{display:block}
+
+.celebration h3{
+ font-size:19px;
+ color:#171717;
+ margin-bottom:7px
+}
+
+.celebration p{
+ font-size:12px;
+ color:#171717;
+ line-height:1.7
+}
+
+.celebration .quote{
+ color:#244B7A;
+ margin:9px 0 13px;
+ font-weight:650
+}
+
+.small-note{
+ font-size:10px;
+ color:#454545;
+ text-align:center;
+ line-height:1.6;
+ margin-top:13px
+}
+
+.options-wrap{position:relative;flex:0 0 auto}
+
+.options-menu{
+ display:none;
+ position:absolute;
+ right:0;
+ bottom:48px;
+ top:auto;
+ z-index:5;
+ min-width:205px;
+ padding:7px;
+ background:#FFFFFF;
+ border:1px solid var(--border);
+ border-radius:11px;
+ box-shadow:0 10px 25px rgba(36,75,122,.15)
+}
+
+.options-menu.open{display:block}
+
+.options-menu button{
+ display:block;
+ width:100%;
+ padding:10px;
+ border:0;
+ background:transparent;
+ color:#171717;
+ text-align:left;
+ font-size:11px;
+ border-radius:7px
+}
+
+.options-menu button:hover{background:#D5E0F0}
+
 @media(max-width:480px){
+
  html.study-mode,
  body.study-mode{
-  width:100%;height:100%;min-height:100%;margin:0;
-  overflow:hidden;background:#080D20;
+  width:100%;
+  height:100%;
+  min-height:100%;
+  margin:0;
+  overflow:hidden;
+  background:#F2F5FA
  }
+
  body.study-mode .notes-page{
-  width:100%;max-width:none;min-height:100dvh;height:100dvh;
-  margin:0;padding:0;
+  width:100%;
+  max-width:none;
+  min-height:100dvh;
+  height:100dvh;
+  margin:0;
+  padding:0
  }
- body.study-mode .notes-page>:not(#studySection){display:none!important}
+
+ body.study-mode .notes-page>:not(#studySection){
+  display:none!important
+ }
+
  body.study-mode #studySection{
-  display:flex!important;flex-direction:column;position:fixed;inset:0;
-  z-index:99999;width:100%;height:100vh;height:100dvh;
-  max-height:100dvh;min-height:100dvh;overflow-y:auto;overflow-x:hidden;
-  overscroll-behavior:contain;margin:0;padding:12px;
+  display:flex!important;
+  flex-direction:column;
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  max-height:100dvh;
+  min-height:100dvh;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  margin:0;
+  padding:12px;
   padding-top:max(12px,env(safe-area-inset-top));
   padding-bottom:max(16px,env(safe-area-inset-bottom));
-  border:0;border-radius:0;box-shadow:none;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
   background:
-   radial-gradient(ellipse at 15% 10%,rgba(104,76,190,.28),transparent 38%),
-   radial-gradient(ellipse at 90% 85%,rgba(49,107,173,.2),transparent 38%),
-   radial-gradient(circle at 50% 50%,#121B3A 0,#080D20 75%);
+   radial-gradient(ellipse at 15% 10%,rgba(145,173,210,.25),transparent 38%),
+   radial-gradient(ellipse at 90% 85%,rgba(36,75,122,.12),transparent 38%),
+   #F2F5FA
  }
+
  body.study-mode #studySection>*{
-  width:100%;max-width:1000px;margin-left:auto;margin-right:auto;flex-shrink:0;
+  width:100%;
+  max-width:1000px;
+  margin-left:auto;
+  margin-right:auto;
+  flex-shrink:0
  }
+
  body.study-mode .study-top{
-  justify-content:flex-end;min-height:40px;padding-bottom:10px;
-  border-bottom:1px solid rgba(174,164,255,.15);margin-bottom:12px;
+  justify-content:flex-end;
+  min-height:40px;
+  padding-bottom:10px;
+  border-bottom:1px solid rgba(36,75,122,.2);
+  margin-bottom:12px
  }
+
  body.study-mode .study-top-actions .secondary-btn{padding:10px 15px}
- body.study-mode .study-layout{grid-template-columns:minmax(0,1fr);gap:10px}
- body.study-mode .study-card,
- body.study-mode .study-face{min-height:clamp(220px,36vh,330px)}
- body.study-mode .study-face{padding:22px 15px}
- body.study-mode .study-face strong{font-size:clamp(16px,4.5vw,21px);line-height:1.55}
- body.study-mode .pixie-area{
-  display:flex;align-items:center;justify-content:center;gap:10px;text-align:left;
+
+ body.study-mode .study-layout{
+  grid-template-columns:minmax(0,1fr);
+  gap:10px
  }
- body.study-mode .pixie-area img{width:58px;height:58px}
- body.study-mode .pixie-area p{font-size:10px;margin-top:0}
+
+ body.study-mode .study-card,
+ body.study-mode .study-face{
+  min-height:clamp(220px,36vh,330px)
+ }
+
+ body.study-mode .study-face{padding:22px 15px}
+
+ body.study-mode .study-face strong{
+  font-size:clamp(16px,4.5vw,21px);
+  line-height:1.55
+ }
+
  body.study-mode .study-progress{margin:10px 0}
  body.study-mode .study-count{margin-bottom:10px}
  body.study-mode .hint-panel{margin-top:12px}
  body.study-mode .study-actions{gap:7px;margin-top:12px}
- body.study-mode .study-actions>button{min-width:0;padding:11px 7px;font-size:10px}
+
+ body.study-mode .study-actions>button{
+  min-width:0;
+  padding:11px 7px;
+  font-size:10px
+ }
+
  body.study-mode .celebration h3{font-size:17px}
  body.study-mode .celebration p{font-size:11px}
  body.study-mode .small-note{margin-top:10px}
 }
 
 @media(max-width:620px){
+
  .notes-page{padding:12px 10px 25px}
  .page-heading{padding:21px 16px}
  .page-heading h1{font-size:21px}
  .history-list{grid-template-columns:1fr}
  .section-card{padding:13px}
- .study-layout{grid-template-columns:minmax(0,1fr) 85px;gap:8px}
- .pixie-area img{width:78px;height:78px}
+ .study-layout{grid-template-columns:minmax(0,1fr);gap:8px}
  .study-card,.study-face{min-height:235px}
  .study-face{padding:17px 12px}
  .study-face strong{font-size:15px}
@@ -242,10 +768,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
  .history-heading .section-title{align-items:flex-start}
  .history-toggle{padding:9px 10px;font-size:10px}
 }
+
 @media(max-width:360px){
+
  body.study-mode .study-card,
  body.study-mode .study-face{min-height:210px}
- body.study-mode .study-top-actions .secondary-btn{font-size:10px;padding:8px 12px}
+
+ body.study-mode .study-top-actions .secondary-btn{
+  font-size:10px;
+  padding:8px 12px
+ }
 }
 </style>
 </head>
@@ -273,14 +805,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
  </div>
 
- <div class="testing-panel hidden" id="testingPanel">
+ <div class="testing-panel">
   <strong>🧪 Frontend Testing Mode</strong>
-  <p id="testingDescription">Testing mode is OFF.</p>
+  <p id="testingDescription">Testing mode is OFF. Enable it to test the upload interface and sample flashcards without a backend. Demo cards are not generated from your uploaded notes.</p>
   <button class="secondary-btn" id="toggleTestingBtn" type="button">Enable Testing Mode</button>
  </div>
 
  <div class="upload-box">
-  <div class="upload-icon">🌌</div>
   <h3>Give Your Notes to Pixie!</h3>
   <p>Upload PDF, PowerPoint or Word files.<br>Supported: PDF, PPT, PPTX, DOC, DOCX.<br>Maximum file size: 25 MB.</p>
   <input type="file" id="pdfInput" accept=".pdf,.ppt,.pptx,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
@@ -299,7 +830,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <div class="history-heading">
   <div class="section-title">
    <div>
-    <h2>My History 💜</h2>
+    <h2>My History</h2>
     <p>Your saved files and their flashcards. Tap any note to start studying.</p>
    </div>
   </div>
@@ -310,7 +841,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <div class="history-body" id="historyBody">
   <div class="history-body-inner">
 
-   <!-- SEARCH SAVED NOTES BY FILE NAME -->
    <div class="history-search">
     <span aria-hidden="true">🔎</span>
     <input
@@ -350,7 +880,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
    <div class="card-stage" id="cardStage">
     <div class="study-card" id="studyCard">
      <div class="study-face study-front">
-      <div class="card-meta-badges" id="cardBadges"></div>
       <small>QUESTION</small>
       <strong id="cardQuestion">Choose a flashcard deck from your History.</strong>
      </div>
@@ -361,33 +890,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
     </div>
    </div>
    <button class="primary-btn flip-btn" id="flipBtn">Flip to Reveal Answer</button>
-   <div class="study-nav-row">
-    <button class="secondary-btn" id="prevCardBtn" type="button">← Previous Card</button>
-    <button class="secondary-btn" id="nextInlineBtn" type="button">Next Card →</button>
-   </div>
   </div>
-  <aside class="pixie-area">
-   <img src="images/pixie-mascot.webp" alt="Pixie mascot" onerror="this.style.display='none'">
-   <p>Hi, I'm Pixie!<br>Let's make learning magical ✨</p>
-  </aside>
  </div>
 
  <div class="hint-panel">
   <button class="hint-toggle" id="hintToggle"><span>✨ Ask Pixie</span><span id="hintChevron">⌄</span></button>
   <div class="hint-content hidden" id="hintContent">
-   <p id="hintText">Need a little help? Ask Pixie for a hint or ask a question about these notes!</p>
+   <p id="hintText">Need a little help? Ask Pixie for a hint!</p>
    <button class="secondary-btn" id="askHintBtn" style="margin-top:10px">Ask for Hint</button>
-   <div class="rag-study-row">
-    <input type="text" id="ragStudyInput" placeholder="Ask Pixie a doubt about this card or uploaded notes..." autocomplete="off">
-    <button type="button" class="primary-btn" id="ragStudyBtn">Ask Pixie ✨</button>
-   </div>
-   <div class="rag-study-reply hidden" id="ragStudyReply"></div>
   </div>
  </div>
 
  <div class="study-actions">
   <button class="secondary-btn" id="reviseAgainBtn">↻ Revise Again</button>
-  <button class="primary-btn" id="gotItBtn">Got It! 💜</button>
+  <button class="primary-btn" id="gotItBtn">Got It!</button>
   <div class="options-wrap">
    <button class="secondary-btn" id="moreOptionsBtn">⋯ More Options</button>
    <div class="options-menu" id="optionsMenu">
@@ -398,7 +914,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  </div>
 
  <div class="celebration" id="celebration">
-  <h3>YAYYY! YOU DID IT! 🎉</h3>
+  <h3>YAYYY! YOU DID IT! ✨</h3>
   <p>Pixie is SO proud of you!</p>
   <p class="quote" id="motivationalQuote"></p>
   <button class="primary-btn" id="nextCardBtn">Next Flashcard →</button>
@@ -410,8 +926,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <script>
 const email=(localStorage.getItem("studentEmail")||"guest").trim().toLowerCase();
+const historyKey="pixieiq_pdf_history_"+email;
 const historyCollapsedKey="pixieiq_history_collapsed_"+email;
 const demoDecksKey="pixieiq_demo_decks_"+email;
+const testingModeKey="pixieiq_testing_mode_"+email;
 
 const FREE_MONTHLY_LIMIT=3;
 const MAX_FILE_SIZE=25*1024*1024;
@@ -438,29 +956,16 @@ const mimeTypes={
  docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 };
 
-let history=[];
+let history=readStore(historyKey,[]);
 let demoDecks=readStore(demoDecksKey,{});
 let selectedFile=null,currentDeck=null,currentCards=[],currentIndex=0,quoteIndex=0;
-let understood=new Set(),reviseSet=new Set(),hintOpen=false,celebrated=false,quota=null;
+let understood=new Set(),hintOpen=false,celebrated=false,quota=null;
 let dragging=false,dragStartX=0,dragDeltaX=0,suppressClick=false;
 let fileValidationInProgress=false;
-let testingMode=false;
-let historyPollTimer=null;
+let testingMode=readStore(testingModeKey,false)===true;
 
-function hasAuthSession(){
- return localStorage.getItem("isLoggedIn")==="true"&&Boolean(localStorage.getItem("examiq_token"));
-}
-function hasBackendApi(){
- return Boolean(window.PIXIEIQ_API&&typeof window.PIXIEIQ_API.getUploadQuota==="function"&&typeof window.PIXIEIQ_API.analyzeNotes==="function");
-}
-function getSelectedExamName(){
- return localStorage.getItem("selectedExam_"+email)||localStorage.getItem("selectedExam")||"";
-}
-
-/* HISTORY SEARCH STATE */
 let historySearchTerm="";
 
-/* MOBILE / DESKTOP STUDY MODE */
 const mobileStudyQuery=window.matchMedia("(max-width: 480px)");
 
 function isMobileStudyViewport(){
@@ -605,24 +1110,31 @@ function showStatus(message,type="info",showUpgrade=false){
  box.appendChild(messageText);
  if(showUpgrade){
   const upgrade=document.createElement("button");
-  upgrade.className="primary-btn";upgrade.textContent="Explore PixieIQ Premium ✨";
+  upgrade.className="primary-btn";upgrade.textContent="Explore PixieIQ Premium";
   upgrade.addEventListener("click",openSubscription);box.appendChild(upgrade);
  }
 }
 function setTestingMode(enabled){
- testingMode=Boolean(enabled)&&!hasBackendApi();
- const panel=document.getElementById("testingPanel");
- if(panel)panel.classList.toggle("hidden",hasBackendApi());
+ testingMode=Boolean(enabled);writeStore(testingModeKey,testingMode);
  document.getElementById("toggleTestingBtn").textContent=testingMode?"Disable Testing Mode":"Enable Testing Mode";
- document.getElementById("choosePdfBtn").disabled=!testingMode&&!(hasBackendApi()&&hasAuthSession());
+ document.getElementById("testingDescription").textContent=testingMode
+ ?"Testing mode is ON. You can test file selection and demo flashcards. Demo cards are not generated from your uploaded notes."
+ :"Testing mode is OFF. Enable it to test the upload interface and sample flashcards without a backend. Demo cards are not generated from your uploaded notes.";
+ document.getElementById("quotaText").textContent=testingMode
+ ?"Testing Mode is ON. No real upload quota is checked or consumed. Demo decks are saved only in this browser."
+ :"Backend upload quota is not connected. Enable Testing Mode to test the frontend.";
+ document.getElementById("choosePdfBtn").disabled=!testingMode&&!window.PIXIEIQ_API;
  updateUploadButton();
+ if(enabled)showStatus("Testing Mode enabled! Demo cards are not generated from your notes.","warning");
+ else{
+  clearSelectedFile();
+  showStatus("Testing Mode disabled. Real uploads will remain unavailable until the backend APIs are connected.","info");
+ }
 }
 document.getElementById("toggleTestingBtn").addEventListener("click",()=>setTestingMode(!testingMode));
 function updateUploadButton(){
- const readyForUpload=testingMode||(hasBackendApi()&&hasAuthSession());
- const quotaBlocked=!testingMode&&quota&&!isPremium()&&quota.allowed===false;
- document.getElementById("choosePdfBtn").disabled=!readyForUpload||quotaBlocked;
- document.getElementById("uploadBtn").disabled=!selectedFile||fileValidationInProgress||quotaBlocked;
+ document.getElementById("choosePdfBtn").disabled=!testingMode&&!(window.PIXIEIQ_API&&typeof window.PIXIEIQ_API.getUploadQuota==="function");
+ document.getElementById("uploadBtn").disabled=!selectedFile||fileValidationInProgress;
 }
 function openSubscription(){
  const api=window.PIXIEIQ_API;
@@ -632,8 +1144,7 @@ function openSubscription(){
 function updateStats(){
  document.getElementById("totalNotes").textContent=history.length;
  document.getElementById("totalCards").textContent=history.reduce((n,x)=>n+(Number(x.flashcardCount)||0),0);
- const totalRevised=history.reduce((n,x)=>n+(Number(x.cardsReviewed)||0),0);
- document.getElementById("revisedCards").textContent=totalRevised||understood.size;
+ document.getElementById("revisedCards").textContent=understood.size;
 }
 
 /* HISTORY COLLAPSE */
@@ -672,41 +1183,23 @@ function isPremium(){return Boolean(quota&&String(quota.plan).toLowerCase()==="p
 function uploadsUsed(){return Math.max(0,Number(quota?.uploadsUsed)||0)}
 function renderQuota(){
  const line=document.getElementById("quotaText");
- if(testingMode){line.textContent="🧪 Testing Mode is ON. No real upload quota is checked or consumed.";return}
+ if(testingMode){line.textContent="Testing Mode is ON. No real upload quota is checked or consumed.";return}
  if(!quota){line.textContent="Backend upload quota is not connected.";return}
- if(isPremium()){line.textContent="✨ Premium Plan: Unlimited notes uploads while your subscription is active.";return}
+ if(isPremium()){line.textContent="Premium Plan: Unlimited notes uploads while your subscription is active.";return}
  const remaining=Math.max(0,FREE_MONTHLY_LIMIT-uploadsUsed());
  line.textContent=remaining===0
  ?"Free plan: 3 of 3 monthly uploads used. Upgrade to Premium for unlimited uploads."
  :"Free Plan: "+uploadsUsed()+" of "+FREE_MONTHLY_LIMIT+" uploads used this month · "+remaining+" uploads remaining.";
 }
 async function refreshQuota(){
- if(!hasAuthSession()){
-  quota=null;
-  document.getElementById("quotaText").textContent="Please log in to your student account to upload notes and track monthly usage.";
-  updateUploadButton();
-  return false;
- }
  const api=window.PIXIEIQ_API;
- if(!api||typeof api.getUploadQuota!=="function"){quota=null;renderQuota();updateUploadButton();return false}
+ if(!api||typeof api.getUploadQuota!=="function"){quota=null;renderQuota();return false}
  try{
   const result=await api.getUploadQuota();
   if(!result||!result.plan)throw new Error("Invalid upload quota response.");
-  quota={
-   plan:String(result.plan).toLowerCase(),
-   uploadsUsed:Number(result.uploadsUsed)||0,
-   monthlyLimit:result.monthlyLimit===null||result.monthlyLimit===undefined?FREE_MONTHLY_LIMIT:Number(result.monthlyLimit),
-   remaining:result.remaining===undefined?null:result.remaining===null?null:Number(result.remaining),
-   allowed:result.allowed!==false,
-   monthKey:result.monthKey||""
-  };
-  renderQuota();updateUploadButton();return true;
- }catch(error){
-  quota=null;
-  document.getElementById("quotaText").textContent=error.message||"Unable to connect to Notes & Flashcards backend.";
-  updateUploadButton();
-  return false;
- }
+  quota={plan:String(result.plan).toLowerCase(),uploadsUsed:Number(result.uploadsUsed)||0,monthlyLimit:Number(result.monthlyLimit)||FREE_MONTHLY_LIMIT,remaining:result.remaining===undefined?null:Number(result.remaining),monthKey:result.monthKey||""};
+  renderQuota();return true;
+ }catch(error){quota=null;renderQuota();return false}
 }
 function showFreeLimitMessage(){
  showStatus("You've reached your free upload limit! You've used all 3 free uploads this month. Upgrade to PixieIQ Premium for unlimited uploads.","warning",true);
@@ -741,17 +1234,14 @@ document.getElementById("exitStudyBtn").addEventListener("click",exitStudyMode);
 
 /* FILE SELECTION */
 document.getElementById("choosePdfBtn").addEventListener("click",()=>{
- if(!hasAuthSession()&&!testingMode){
-  showStatus("Please log in first to upload study notes.","warning");return;
- }
- if(!testingMode&&!hasBackendApi()){
-  showStatus("Notes & Flashcards backend API is not connected.","error");return;
+ if(!testingMode){
+  showStatus("Enable Testing Mode to test file selection. Real uploads need the backend APIs.","warning");return;
  }
  document.getElementById("pdfInput").click();
 });
 document.getElementById("pdfInput").addEventListener("change",async e=>{
  const file=e.target.files[0];clearSelectedFile();if(!file)return;
- if(!testingMode&&(!hasBackendApi()||!hasAuthSession())){showStatus("Please log in to upload files.","warning");e.target.value="";return}
+ if(!testingMode){showStatus("Enable Testing Mode before selecting a file for frontend testing.","warning");e.target.value="";return}
  const extension=getFileType(file);
  if(!allowedExtensions.includes(extension)){showStatus("Unsupported format. Select PDF, PPT, PPTX, DOC or DOCX.","error");e.target.value="";return}
  if(file.size>MAX_FILE_SIZE){showStatus("This file is larger than 25 MB. Please choose a smaller file.","error");e.target.value="";return}
@@ -760,17 +1250,16 @@ document.getElementById("pdfInput").addEventListener("change",async e=>{
  document.getElementById("choosePdfBtn").disabled=true;
  document.getElementById("uploadBtn").disabled=true;
  document.getElementById("fileName").textContent="Checking "+file.name+" for readable content...";
- showStatus("Pixie is inspecting your "+extension.toUpperCase()+" file. ✨","info");
+ showStatus("Pixie is checking your file for blank pages and readable study material.","info");
  try{
   const validation=await validateFileContent(file);
   if(!validation.valid){clearSelectedFile();showStatus(validation.reason||"This file appears to be blank.","error");return}
   selectedFile=file;
   document.getElementById("fileName").textContent=file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB";
-  if(validation.requiresOCR)showStatus("Image/scanned pages detected — Pixie backend OCR will extract the text automatically! Click 'Analyze & Create Flashcards ✨'.","info");
-  else if(validation.requiresBackendCheck)showStatus("Legacy "+extension.toUpperCase()+" file ready — Pixie backend will extract and analyze its full contents! Click 'Analyze & Create Flashcards ✨'.","info");
-  else showStatus("Your "+extension.toUpperCase()+" file is validated and ready! Click 'Analyze & Create Flashcards ✨' to generate flashcards.","success");
+  if(validation.requiresBackendCheck||validation.requiresOCR)showStatus(validation.warning+" In Testing Mode, this only tests the frontend. Real content validation requires the backend.","warning");
+  else showStatus("Your "+extension.toUpperCase()+" file passed the browser's basic content check and is ready for the demo flow.","success");
  }catch(error){clearSelectedFile();showStatus(error.message||"Pixie couldn't inspect this file.","error")}
- finally{fileValidationInProgress=false;updateUploadButton()}
+ finally{fileValidationInProgress=false;document.getElementById("choosePdfBtn").disabled=!testingMode;updateUploadButton()}
 });
 
 /* DEMO FLASHCARDS */
@@ -804,34 +1293,45 @@ document.getElementById("uploadBtn").addEventListener("click",async()=>{
    const validation=await validateFileContent(uploadedFile);
    if(!validation.valid){clearSelectedFile();showStatus(validation.reason,"error");return}
    document.getElementById("uploadProgressTrack").classList.remove("hidden");
-   document.getElementById("uploadProgress").style.width="18%";
-   showStatus("Pixie is extracting the full document and generating flashcards... ✨","info");
-   const result=await api.analyzeNotes(
-    uploadedFile,
-    {
-     studentEmail:email,fileName:uploadedFile.name,originalFileName:uploadedFile.name,
-     fileExtension:extension,fileType:extension,mimeType:uploadedFile.type||mimeTypes[extension],
-     fileSize:uploadedFile.size,exam:getSelectedExamName()
-    },
-    (pct,statusMsg)=>{
-     document.getElementById("uploadProgress").style.width=Math.max(20,Math.min(95,Number(pct)||50))+"%";
-     if(statusMsg)showStatus(statusMsg,"info");
-    }
-   );
+   document.getElementById("uploadProgress").style.width="15%";
+   showStatus("Pixie is analyzing your file and preparing your flashcards.","info");
+   const result=await api.analyzeNotes(uploadedFile,{
+    studentEmail:email,fileName:uploadedFile.name,originalFileName:uploadedFile.name,
+    fileExtension:extension,fileType:extension,mimeType:uploadedFile.type||mimeTypes[extension],fileSize:uploadedFile.size
+   });
    if(isEmptyFileError(result)){clearSelectedFile();showEmptyFileMessage();return}
    if(result&&result.code==="FREE_UPLOAD_LIMIT_REACHED"){await refreshQuota();showFreeLimitMessage();return}
    if(!result||!result.note||!Array.isArray(result.flashcards)||!result.flashcards.length)throw new Error("The backend did not return a saved file and flashcards.");
-   await refreshHistory();
+   const note=result.note,noteId=note.id??result.id;
+   if(noteId===undefined||noteId===null||String(noteId).trim()==="")throw new Error("The backend did not return a unique note ID.");
+   const fileName=note.fileName||note.originalFileName||note.original_filename||uploadedFile.name;
+   const deck={
+    id:String(noteId),fileName,originalFileName:fileName,title:fileName,
+    fileType:note.fileType||note.fileExtension||extension,subject:note.subject||"Notes",
+    exam:note.exam||"",uploadedAt:note.uploadedAt||note.createdAt||new Date().toISOString(),
+    flashcardCount:result.flashcards.length
+   };
+   history=history.filter(x=>String(x.id)!==deck.id);history.unshift(deck);writeStore(historyKey,history);
+   renderHistory();updateStats();await refreshQuota();
    clearSelectedFile();
    document.getElementById("uploadProgress").style.width="100%";
-   showStatus("Generated "+result.flashcards.length+" flashcards from "+uploadedFile.name+"! ✨","success");
-   const noteId=result.note.id??result.documentId;
-   await openDeck(noteId,result);
+   await openDeck(deck.id,result);
    return;
   }
+
+  const validation=await validateFileContent(uploadedFile);
+  if(!validation.valid){clearSelectedFile();showStatus(validation.reason||"This file appears to be blank.","error");return}
+  document.getElementById("uploadProgressTrack").classList.remove("hidden");
+  document.getElementById("uploadProgress").style.width="35%";
+  showStatus("Testing Mode: creating a sample flashcard deck. These cards are not generated from your file.","warning");
+  await new Promise(resolve=>setTimeout(resolve,500));
+  document.getElementById("uploadProgress").style.width="75%";
+  const deck=createDemoDeck(uploadedFile);
+  renderHistory();updateStats();clearSelectedFile();
+  document.getElementById("uploadProgress").style.width="100%";
+  await openDeck(deck.id);
  }catch(error){
   if(isEmptyFileError(error)){clearSelectedFile();showEmptyFileMessage()}
-  else if(error&&error.code==="FREE_UPLOAD_LIMIT_REACHED"){await refreshQuota();showFreeLimitMessage()}
   else showStatus(error.message||"Something went wrong. Please try again.","error");
  }finally{
   updateUploadButton();
@@ -842,58 +1342,30 @@ document.getElementById("uploadBtn").addEventListener("click",async()=>{
  }
 });
 
-/* HISTORY - AUTOMATIC SERVER LOADING & STATUS POLLING */
-function normalizeHistoryItem(n){
- const fileName=n.fileName||n.originalFileName||n.original_filename||n.title||"My Notes";
- return {
-  id:String(n.id),
-  documentId:String(n.documentId||n.id),
-  deckId:n.deckId?String(n.deckId):null,
-  fileName,originalFileName:fileName,title:fileName,
-  fileType:n.fileType||n.fileFormat||n.fileExtension||getFileExtension(fileName),
-  subject:n.subject||"Study Notes",
-  exam:n.exam||"",
-  processingStatus:String(n.processingStatus||"COMPLETED").toUpperCase(),
-  progressPercent:Number(n.progressPercent)||100,
-  statusMessage:n.statusMessage||"",
-  errorCode:n.errorCode||"",
-  ocrUsed:Boolean(n.ocrUsed),
-  uploadedAt:n.uploadedAt||n.createdAt,
-  flashcardCount:Number(n.flashcardCount)||0,
-  cardsReviewed:Number(n.cardsReviewed)||0,
-  gotItCount:Number(n.gotItCount)||0,
-  reviseAgainCount:Number(n.reviseAgainCount)||0,
-  lastRevisionDate:n.lastRevisionDate||null
- };
-}
-
-function scheduleProcessingPoll(){
- if(historyPollTimer){clearTimeout(historyPollTimer);historyPollTimer=null}
- const hasPending=history.some(h=>h.processingStatus==="PROCESSING"||h.processingStatus==="PENDING");
- if(hasPending&&hasBackendApi()&&hasAuthSession()){
-  historyPollTimer=setTimeout(refreshHistory,3000);
- }
-}
-
+/* HISTORY - AUTOMATIC LOADING */
 async function refreshHistory(){
- if(!hasAuthSession()){history=[];renderHistory();updateStats();await refreshQuota();return}
+ if(testingMode){renderHistory();updateStats();renderQuota();return}
  const api=window.PIXIEIQ_API;
  if(api&&typeof api.listNotes==="function"){
   try{
    const serverItems=await api.listNotes();
    if(Array.isArray(serverItems)){
-    history=serverItems.filter(n=>n&&n.id!==undefined&&n.id!==null).map(normalizeHistoryItem);
+    const demoItems=history.filter(n=>n.isDemo);
+    const serverHistory=serverItems.filter(n=>n&&n.id!==undefined&&n.id!==null).map(n=>{
+     const fileName=n.fileName||n.originalFileName||n.original_filename||n.title||"My Notes";
+     return {id:String(n.id),fileName,originalFileName:fileName,title:fileName,fileType:n.fileType||n.fileExtension||getFileExtension(fileName),subject:n.subject||"",exam:n.exam||"",uploadedAt:n.uploadedAt||n.createdAt,flashcardCount:Number(n.flashcardCount)||0};
+    });
+    history=[...demoItems,...serverHistory];writeStore(historyKey,history);
    }
   }catch(e){
    console.warn("Could not load saved History from the server:",e);
-   showStatus(e.message||"Couldn't load saved History from the server.","warning");
+   showStatus("Couldn't load the latest saved history from the server. Showing previously saved entries.","warning");
   }
  }
  renderHistory();updateStats();await refreshQuota();
- scheduleProcessingPoll();
 }
 
-/* RENDER HISTORY WITH STATUS, SEARCH, DOWNLOAD, DELETE */
+/* RENDER HISTORY WITH FILE-NAME SEARCH */
 function renderHistory(){
  const list=document.getElementById("historyList");
 
@@ -904,7 +1376,7 @@ function renderHistory(){
 
  const filteredHistory=history.filter(n=>{
   const fileName=n.fileName||n.originalFileName||n.title||"My Notes";
-  return String(fileName).toLowerCase().includes(historySearchTerm)||String(n.subject||"").toLowerCase().includes(historySearchTerm);
+  return String(fileName).toLowerCase().includes(historySearchTerm);
  });
 
  if(!filteredHistory.length){
@@ -914,64 +1386,23 @@ function renderHistory(){
 
  list.innerHTML=filteredHistory.map(n=>{
   const fileName=n.fileName||n.originalFileName||n.title||"My Notes",extension=n.fileType||getFileExtension(fileName);
-  const st=n.processingStatus||"COMPLETED";
-  const stClass=st==="FAILED"?"status-tag-failed":(st==="PROCESSING"||st==="PENDING"?"status-tag-processing":"status-tag-ready");
-  const stText=st==="FAILED"?"Failed":(st==="PROCESSING"||st==="PENDING"?"Processing "+(n.progressPercent||15)+"%":"Ready");
-  const revTag=(n.cardsReviewed>0||n.lastRevisionDate)?'<span class="tag">✓ '+n.gotItCount+'/'+(n.flashcardCount||0)+' Mastered</span>':"";
-  const ocrTag=n.ocrUsed?'<span class="tag">OCR Read</span>':"";
-  const errNote=st==="FAILED"&&n.statusMessage?'<p style="color:#FFB4C2;margin-top:6px">'+safe(n.statusMessage)+'</p>':"";
   return `<article class="history-item" role="button" tabindex="0" data-open-deck="${safe(n.id)}" aria-label="Open flashcards for ${safe(fileName)}">
    <h3>📘 ${safe(fileName)}</h3>
    <p>${safe(n.subject||"Study notes")} ${n.exam?"· "+safe(n.exam):""}</p>
    <div class="history-meta">
     <span class="tag">${safe(String(extension).toUpperCase())} File</span>
     <span class="tag">${Number(n.flashcardCount)||0} Flashcards</span>
-    <span class="tag ${stClass}">${safe(stText)}</span>
-    ${ocrTag}${revTag}
+    ${n.isDemo?'<span class="tag demo-tag">DEMO DECK</span>':""}
     <span class="tag">Added ${safe(dateText(n.uploadedAt))}</span>
    </div>
-   ${errNote}
-   <div class="history-actions-row">
-    ${st==="COMPLETED"?'<button type="button" class="primary-btn" data-study-id="'+safe(n.id)+'">Study Cards</button>':""}
-    <button type="button" class="secondary-btn" data-download-id="${safe(n.documentId||n.id)}" data-filename="${safe(fileName)}">⬇ Notes</button>
-    <button type="button" class="danger-btn" data-delete-id="${safe(n.documentId||n.id)}" data-filename="${safe(fileName)}">🗑 Delete</button>
-   </div>
+   <p class="history-open-hint">Tap anywhere on this file to study its flashcards →</p>
   </article>`;
  }).join("");
 
  list.querySelectorAll("[data-open-deck]").forEach(item=>{
   const open=()=>openDeck(item.dataset.openDeck);
-  item.addEventListener("click",e=>{if(!e.target.closest("button"))open()});
-  item.addEventListener("keydown",e=>{if(!e.target.closest("button")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open()}});
- });
- list.querySelectorAll("[data-study-id]").forEach(btn=>{
-  btn.addEventListener("click",e=>{e.stopPropagation();openDeck(btn.dataset.studyId)});
- });
- list.querySelectorAll("[data-download-id]").forEach(btn=>{
-  btn.addEventListener("click",async e=>{
-   e.stopPropagation();
-   try{await window.PIXIEIQ_API.downloadOriginalFile(btn.dataset.downloadId,btn.dataset.filename)}
-   catch(err){showStatus(err.message||"Could not download notes file.","error")}
-  });
- });
- list.querySelectorAll("[data-delete-id]").forEach(btn=>{
-  btn.addEventListener("click",async e=>{
-   e.stopPropagation();
-   const fname=btn.dataset.filename||"this document";
-   if(!confirm('Delete "'+fname+'" and its flashcards?'))return;
-   btn.disabled=true;
-   try{
-    await window.PIXIEIQ_API.deleteNote(btn.dataset.deleteId);
-    if(currentDeck&&String(currentDeck.documentId||currentDeck.id)===String(btn.dataset.deleteId)){
-     exitStudyMode();currentDeck=null;currentCards=[];
-    }
-    showStatus('Deleted "'+fname+'" cleanly.',"info");
-    await refreshHistory();
-   }catch(err){
-    btn.disabled=false;
-    showStatus(err.message||"Could not delete document.","error");
-   }
-  });
+  item.addEventListener("click",open);
+  item.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}});
  });
 }
 
@@ -983,60 +1414,29 @@ async function getSavedDeck(id){
 }
 async function openDeck(id,alreadyLoaded=null){
  try{
-  const foundMeta=history.find(n=>String(n.id)===String(id))||{};
-  if(!alreadyLoaded&&foundMeta.processingStatus==="FAILED"){
-   showStatus(foundMeta.statusMessage||"Processing failed for this file. Please delete it or upload a clean copy.","error");return;
+  let data;
+  if(String(id).startsWith("demo-")){
+   data=demoDecks[id];
+   if(!data)throw new Error("This demo deck is no longer available in this browser. Create another demo deck.");
+  }else{
+   if(testingMode)throw new Error("This is not a demo deck. Real saved decks need the backend connection.");
+   data=alreadyLoaded||await getSavedDeck(id);
   }
-  if(!alreadyLoaded&&(foundMeta.processingStatus==="PROCESSING"||foundMeta.processingStatus==="PENDING")){
-   showStatus("This file is still being processed. Checking latest status...","info");
-   await refreshHistory();return;
-  }
-  const data=alreadyLoaded||await getSavedDeck(id);
   if(!data||!Array.isArray(data.flashcards)||!data.flashcards.length)throw new Error("No flashcards were found for this saved file.");
-  const returnedNote=data.note||{};
+  const savedMeta=history.find(n=>String(n.id)===String(id))||{},returnedNote=data.note||{};
   currentDeck={
-   ...foundMeta,...returnedNote,
-   id:String(returnedNote.id||id),
-   documentId:String(returnedNote.documentId||returnedNote.id||id),
-   deckId:String(returnedNote.deckId||(data.deck&&data.deck.id)||id)
+   ...returnedNote,...savedMeta,id:String(id),
+   fileName:returnedNote.fileName||returnedNote.originalFileName||returnedNote.original_filename||savedMeta.fileName||savedMeta.originalFileName||savedMeta.title||"Your Flashcards",
+   isDemo:String(id).startsWith("demo-")
   };
   currentCards=data.flashcards.map((c,i)=>({
-   id:String(c.id||i),question:c.question||c.front||"",answer:c.answer||c.back||"",
-   hint:c.hint||"",chapter:c.chapter||c.topic||"General",
-   difficulty:c.difficulty||"MEDIUM",revisionStatus:c.revisionStatus||"NEW",
-   sourceExcerpt:c.sourceExcerpt||""
+   id:String(c.id||i),question:c.question||c.front||"",answer:c.answer||c.back||"",hint:c.hint||"",chapter:c.chapter||c.topic||"General"
   }));
-
-  const prog=data.progress||{};
-  const gotList=Array.isArray(prog.gotItIds)?prog.gotItIds.map(String):currentCards.filter(c=>c.revisionStatus==="GOT_IT").map(c=>c.id);
-  const revList=Array.isArray(prog.reviseAgainIds)?prog.reviseAgainIds.map(String):currentCards.filter(c=>c.revisionStatus==="REVISE_AGAIN").map(c=>c.id);
-  understood=new Set(gotList);
-  reviseSet=new Set(revList);
-  const savedIdx=Number(prog.currentIndex);
-  currentIndex=Number.isFinite(savedIdx)&&savedIdx>=0&&savedIdx<currentCards.length?savedIdx:0;
-  quoteIndex=0;
+  currentIndex=0;quoteIndex=0;understood=new Set();
   resetCard();enterStudyMode();
  }catch(e){
   clearStudyFullscreen();
   showStatus(e.message,"error");
- }
-}
-
-async function persistRevisionProgress(payload){
- if(!currentDeck||!hasBackendApi()||!hasAuthSession())return;
- const deckOrDocId=currentDeck.deckId||currentDeck.documentId||currentDeck.id;
- try{
-  const prog=await window.PIXIEIQ_API.saveProgress(deckOrDocId,payload);
-  const idx=history.findIndex(h=>String(h.documentId||h.id)===String(currentDeck.documentId||currentDeck.id));
-  if(idx>=0&&prog){
-   history[idx].cardsReviewed=Number(prog.cardsReviewed)||0;
-   history[idx].gotItCount=Number(prog.gotItCount)||0;
-   history[idx].reviseAgainCount=Number(prog.reviseAgainCount)||0;
-   history[idx].lastRevisionDate=prog.lastRevisionDate||history[idx].lastRevisionDate;
-   updateStats();
-  }
- }catch(err){
-  console.warn("Could not save revision progress:",err);
  }
 }
 
@@ -1047,27 +1447,15 @@ function resetCard(){
  card.classList.remove("flipped");card.style.transform="";
  document.getElementById("cardQuestion").textContent=c.question;
  document.getElementById("cardAnswer").textContent=c.answer;
- const badges=document.getElementById("cardBadges");
- if(badges){
-  const statusBadge=understood.has(c.id)?'<span class="tag status-tag-ready">GOT IT</span>':(reviseSet.has(c.id)?'<span class="tag demo-tag">REVISE AGAIN</span>':"");
-  badges.innerHTML='<span class="tag">'+safe(c.difficulty||"MEDIUM")+'</span>'+statusBadge;
- }
  document.getElementById("flipBtn").textContent="Flip to Reveal Answer";
  document.getElementById("hintContent").classList.add("hidden");
  document.getElementById("hintChevron").textContent="⌄";
- document.getElementById("hintText").textContent="Need a little help? Ask Pixie for a hint or ask a question about these notes!";
- const ragReplyEl=document.getElementById("ragStudyReply");
- if(ragReplyEl){ragReplyEl.classList.add("hidden");ragReplyEl.textContent=""}
- const ragInp=document.getElementById("ragStudyInput");
- if(ragInp)ragInp.value="";
+ document.getElementById("hintText").textContent="Need a little help? Ask Pixie for a hint!";
  hintOpen=false;celebrated=false;
  document.getElementById("celebration").classList.remove("show");
  document.getElementById("studyCount").textContent="Card "+(currentIndex+1)+" of "+currentCards.length+" · "+(c.chapter||"General");
- document.getElementById("studyProgressFill").style.width=((currentIndex+1)/currentCards.length*100)+"%";
- const prevBtn=document.getElementById("prevCardBtn"),nextBtn=document.getElementById("nextInlineBtn");
- if(prevBtn)prevBtn.disabled=currentIndex<=0;
- if(nextBtn)nextBtn.disabled=currentIndex>=currentCards.length-1;
- updateStats();
+ document.getElementById("studyProgressFill").style.width=(currentIndex/currentCards.length*100)+"%";
+ document.getElementById("revisedCards").textContent=understood.size;
 }
 function flip(){
  if(!currentCards.length)return;
@@ -1075,77 +1463,30 @@ function flip(){
  document.getElementById("flipBtn").textContent=card.classList.contains("flipped")?"Flip Back to Question":"Flip to Reveal Answer";
 }
 document.getElementById("flipBtn").addEventListener("click",flip);
-document.getElementById("prevCardBtn").addEventListener("click",()=>moveCard(-1));
-document.getElementById("nextInlineBtn").addEventListener("click",()=>moveCard(1));
 document.getElementById("hintToggle").addEventListener("click",()=>{
  hintOpen=!hintOpen;document.getElementById("hintContent").classList.toggle("hidden",!hintOpen);
  document.getElementById("hintChevron").textContent=hintOpen?"⌃":"⌄";
 });
 document.getElementById("askHintBtn").addEventListener("click",()=>{
  const c=currentCards[currentIndex];if(!c)return;
- let txt=c.hint||"Try breaking the question into smaller parts. Recall the main concept, then connect it to the details. You can do it! 💜";
- if(c.sourceExcerpt)txt+='\n\nSource cue: "'+c.sourceExcerpt+'"';
- document.getElementById("hintText").textContent=txt;
+ document.getElementById("hintText").textContent=c.hint||"Try breaking the question into smaller parts. Recall the main concept, then connect it to the details. You can do it!";
 });
-async function askPixieStudyRag(){
- const inp=document.getElementById("ragStudyInput"),btn=document.getElementById("ragStudyBtn"),box=document.getElementById("ragStudyReply");
- const q=(inp.value||"").trim();
- if(!q||!currentDeck||!hasBackendApi()||!hasAuthSession())return;
- btn.disabled=true;
- box.classList.remove("hidden");
- box.textContent="Pixie is searching your uploaded notes & flashcards... ✨";
- try{
-  const c=currentCards[currentIndex];
-  const res=await window.PIXIEIQ_API.askPixie(q,{
-   documentId:currentDeck.documentId,
-   deckId:currentDeck.deckId,
-   currentCard:c?{question:c.question,answer:c.answer,topic:c.chapter}:null
-  });
-  box.innerHTML="";
-  const ansDiv=document.createElement("div");
-  ansDiv.textContent=(res&&res.answer)||"No grounded answer found in these notes.";
-  box.appendChild(ansDiv);
-  if(res&&Array.isArray(res.citations)&&res.citations.length){
-   const cite=document.createElement("div");
-   cite.className="rag-study-cite";
-   cite.textContent="Source: "+res.citations.map(x=>(x.sectionLabel||"Notes")+(x.topic?" ("+x.topic+")":"")).join(" · ");
-   box.appendChild(cite);
-  }
- }catch(err){
-  box.textContent=err.message||"Could not reach Pixie RAG assistant right now.";
- }finally{
-  btn.disabled=false;
- }
-}
-document.getElementById("ragStudyBtn").addEventListener("click",askPixieStudyRag);
-document.getElementById("ragStudyInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();askPixieStudyRag()}});
-document.getElementById("reviseAgainBtn").addEventListener("click",()=>{
- if(!currentCards.length)return;
- const card=currentCards[currentIndex];
- card.revisionStatus="REVISE_AGAIN";
- understood.delete(card.id);reviseSet.add(card.id);
- resetCard();
- persistRevisionProgress({cardId:card.id,status:"REVISE_AGAIN",currentIndex});
-});
+document.getElementById("reviseAgainBtn").addEventListener("click",resetCard);
 document.getElementById("gotItBtn").addEventListener("click",()=>{
  if(!currentCards.length||celebrated)return;
- celebrated=true;
- const card=currentCards[currentIndex];
- card.revisionStatus="GOT_IT";
- reviseSet.delete(card.id);understood.add(card.id);
- persistRevisionProgress({cardId:card.id,status:"GOT_IT",currentIndex});
+ celebrated=true;understood.add(currentCards[currentIndex].id);
+ document.getElementById("revisedCards").textContent=understood.size;
  document.getElementById("motivationalQuote").textContent=quotes[quoteIndex];
  quoteIndex=(quoteIndex+1)%quotes.length;
  document.getElementById("celebration").classList.add("show");
  document.getElementById("celebration").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
 document.getElementById("nextCardBtn").addEventListener("click",()=>{
- if(currentIndex<currentCards.length-1){currentIndex++;resetCard();persistRevisionProgress({currentIndex})}
+ if(currentIndex<currentCards.length-1){currentIndex++;resetCard()}
  else{
   document.getElementById("celebration").classList.remove("show");
-  document.getElementById("studyCount").textContent="You completed this flashcard deck! 🎉";
+  document.getElementById("studyCount").textContent="You completed this flashcard deck!";
   document.getElementById("studyProgressFill").style.width="100%";
-  persistRevisionProgress({currentIndex});
  }
 });
 function moveCard(direction){
@@ -1154,7 +1495,6 @@ function moveCard(direction){
  const card=document.getElementById("studyCard");
  card.animate([{opacity:1,transform:"translateX(0)"},{opacity:0,transform:"translateX("+(direction<0?"-55px":"55px")+")"}],{duration:130,easing:"ease-in",fill:"forwards"}).onfinish=()=>{
   currentIndex=next;resetCard();
-  persistRevisionProgress({currentIndex});
   card.animate([{opacity:0,transform:"translateX("+(direction<0?"55px":"-55px")+")"},{opacity:1,transform:"translateX(0)"}],{duration:190,easing:"ease-out"});
  };
 }
@@ -1190,28 +1530,29 @@ document.addEventListener("click",e=>{
 });
 document.getElementById("startBeginningBtn").addEventListener("click",()=>{
  if(!currentCards.length)return;
- currentIndex=0;
- currentCards.forEach(c=>{c.revisionStatus="NEW"});
- understood.clear();reviseSet.clear();
- resetCard();document.getElementById("optionsMenu").classList.remove("open");
- persistRevisionProgress({reset:true});
+ currentIndex=0;resetCard();document.getElementById("optionsMenu").classList.remove("open");
 });
 document.getElementById("restartChapterBtn").addEventListener("click",()=>{
  if(!currentCards.length)return;
  const chapter=currentCards[currentIndex].chapter;
  const first=currentCards.findIndex(c=>c.chapter===chapter);
- currentCards.forEach(c=>{if(c.chapter===chapter){c.revisionStatus="NEW";understood.delete(c.id);reviseSet.delete(c.id)}});
  currentIndex=first>=0?first:0;resetCard();
  document.getElementById("optionsMenu").classList.remove("open");
- persistRevisionProgress({resetChapter:chapter});
 });
 
 /* INITIALIZE */
 async function init(){
+ renderHistory();updateStats();
  setHistoryCollapsed(Boolean(readStore(historyCollapsedKey,false)),false);
- setTestingMode(false);
- await refreshQuota();
- await refreshHistory();
+ setTestingMode(testingMode);
+ if(!testingMode){
+  await refreshQuota();
+  await refreshHistory();
+ }else{
+  renderQuota();
+  renderHistory();
+  updateStats();
+ }
 }
 init();
 </script>
