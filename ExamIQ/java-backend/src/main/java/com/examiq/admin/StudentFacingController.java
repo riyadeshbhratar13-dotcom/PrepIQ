@@ -48,12 +48,14 @@ public class StudentFacingController {
         User u = me(token);
         String name = ExamAccess.canonical(Db.text(body, "examName"));
         if (!ExamAccess.isKnownExam(name)) throw Db.bad("Unknown exam");
-        String enrolled = access.enrolled(u);
-        if (enrolled == null) {
-            u.setEnrolledExam(name);              // one-time free enrollment
-        } else {
-            access.require(u, name);              // 403 EXAM_LOCKED for any other exam
-            u.setEnrolledExam(enrolled);          // keep the original enrollment (also saves it for older accounts)
+        if (access.isLockEnabled()) {
+            String enrolled = access.enrolled(u);
+            if (enrolled == null) {
+                u.setEnrolledExam(name);              // one-time free enrollment
+            } else {
+                access.require(u, name);              // 403 EXAM_LOCKED for any other exam
+                u.setEnrolledExam(enrolled);          // keep the original enrollment (also saves it for older accounts)
+            }
         }
         u.setSelectedExam(name);
         db.save(u);
@@ -67,7 +69,8 @@ public class StudentFacingController {
 
     private Map<String, Object> accessView(User u) {
         Map<String, Object> m = new java.util.LinkedHashMap<>();
-        m.put("enrolledExam", access.enrolled(u));
+        m.put("lockEnabled", access.isLockEnabled());
+        m.put("enrolledExam", access.isLockEnabled() ? access.enrolled(u) : null);
         m.put("selectedExam", u.getSelectedExam());
         m.put("allowed", access.allowedExams(u));
         m.put("exams", ExamAccess.EXAMS);

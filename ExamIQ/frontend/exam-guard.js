@@ -12,13 +12,14 @@
   const canon = n => ALIASES[n] || n;
   const token = () => localStorage.getItem("examiq_token") || "";
 
-  const state = { loaded: false, enrolled: null, allowed: [], price: 499 };
+  const state = { lockEnabled: false, loaded: false, enrolled: null, allowed: [], price: 499 };
 
   const ready = fetch(API + "/me/access", { headers: { "X-Auth-Token": token() } })
     .then(r => (r.ok ? r.json() : null))
     .then(d => {
       if (!d) return;
       state.loaded = true;
+      state.lockEnabled = Boolean(d.lockEnabled);
       state.enrolled = d.enrolledExam || null;
       state.allowed = (d.allowed || []).map(canon);
       if (d.price) state.price = d.price;
@@ -26,14 +27,15 @@
     })
     .catch(() => {});   // backend down: leave dropdowns alone, the backend still enforces
 
-  const isAllowed = v => !v || !state.loaded || (state.enrolled === null ? true : state.allowed.includes(canon(v)));
+  const isAllowed = v => !v || !state.loaded || !state.lockEnabled || (state.enrolled === null ? true : state.allowed.includes(canon(v)));
 
   function lockOptions(sel) {
-    if (!state.loaded || state.enrolled === null) return;
+    if (!state.loaded) return;
+    const enforce = state.lockEnabled && state.enrolled !== null;
     sel._guardBusy = true;
     [...sel.options].forEach(o => {
       if (!o.value) return;
-      const ok = isAllowed(o.value);
+      const ok = !enforce || isAllowed(o.value);
       o.disabled = false;
       const plain = o.textContent.replace(/^🔒\s*/, "");
       o.textContent = ok ? plain : "🔒 " + plain;
@@ -106,6 +108,10 @@
       const v = sel.value;
       if (!v) return;
       await ready;
+      if (!state.lockEnabled) {
+        prev = v;
+        return;
+      }
       if (state.loaded && state.enrolled === null) {
         const ok = confirm('Enroll in "' + v + '"?\n\nYou can use only this exam for free and cannot change it later. Other exams are locked until they are unlocked for you.');
         if (!ok) { e.stopImmediatePropagation(); sel.value = prev; return; }
@@ -138,6 +144,10 @@
 
     ready.then(() => {
       lockOptions(sel);
+      if (!state.lockEnabled) {
+        prev = sel.value;
+        return;
+      }
       if (state.loaded && state.enrolled === null) {
         if (sel.querySelector('option[value=""]')) {
           sel.value = "";

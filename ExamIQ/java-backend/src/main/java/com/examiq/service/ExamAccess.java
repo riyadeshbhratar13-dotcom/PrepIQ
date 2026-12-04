@@ -37,8 +37,16 @@ public class ExamAccess {
     @Value("${examiq.exam.price:499}")
     private int price;
 
+    /** Hold exam lock until final release; set examiq.exam.lock.enabled=true to re-enable. */
+    @Value("${examiq.exam.lock.enabled:false}")
+    private boolean lockEnabled;
+
     public int price() {
         return price;
+    }
+
+    public boolean isLockEnabled() {
+        return lockEnabled;
     }
 
     public static String canonical(String name) {
@@ -68,6 +76,9 @@ public class ExamAccess {
     }
 
     public Set<String> allowedExams(User u) {
+        if (!lockEnabled) {
+            return new LinkedHashSet<>(EXAMS);
+        }
         Set<String> allowed = new LinkedHashSet<>();
         if (enrolled(u) != null) allowed.add(enrolled(u));
         db.list(UnlockedExam.class, "select x from UnlockedExam x where x.userId = :id", "id", u.getId())
@@ -75,8 +86,9 @@ public class ExamAccess {
         return allowed;
     }
 
-    /** Staff accounts are never locked out. Students need the exam enrolled or unlocked. */
+    /** Staff accounts are never locked out. Students need the exam enrolled or unlocked when lock is enabled. */
     public boolean canUse(User u, String exam) {
+        if (!lockEnabled) return true;
         if (!"STUDENT".equalsIgnoreCase(u.getRole())) return true;
         return allowedExams(u).contains(canonical(exam));
     }

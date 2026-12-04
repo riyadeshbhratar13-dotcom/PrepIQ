@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,46 +7,125 @@
 <title>PixieIQ | PYQ Centre</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-body{background:#EAF2FA;color:#142B4A;padding:30px}.container{max-width:1100px;margin:auto}
-.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}.logo{font-size:27px;font-weight:800;color:#142B4A}.logo span{color:#49749B}.back{text-decoration:none;color:#315C85;font-weight:bold}
-.welcome{margin-bottom:25px}.welcome h1{font-size:30px;margin-bottom:8px}.welcome p,.muted{color:#8293A7}
+body{background:#EAF2FA;color:#142B4A;padding:30px}
+.container{max-width:1100px;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.logo{font-size:27px;font-weight:800;color:#142B4A}
+.logo span{color:#49749B}
+.back{text-decoration:none;color:#315C85;font-weight:bold}
+.welcome{margin-bottom:25px}
+.welcome h1{font-size:30px;margin-bottom:8px}
+.welcome p,.muted{color:#8293A7}
 .exam-box,.section{background:white;padding:25px;border-radius:16px;margin-bottom:22px;box-shadow:0 4px 15px rgba(20,43,74,.05)}
-label{display:block;margin-bottom:10px;font-weight:bold}select,input{width:100%;padding:13px;border:1px solid #DCE5EF;border-radius:9px;outline:none;color:#142B4A;background:white}.variant-box{margin-top:18px}
-.tabs{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}.tab{padding:12px 20px;border:0;border-radius:9px;background:#DCE5EF;color:#315C85;cursor:pointer;font-weight:bold}.tab.active{background:#315C85;color:white}
-.paper-card{border:1px solid #DCE5EF;border-radius:12px;padding:18px;margin-top:15px;background:white}.paper-card h3{margin-bottom:8px;overflow-wrap:anywhere}.paper-card p{color:#8293A7;font-size:14px;margin-bottom:12px;line-height:1.5}
+label{display:block;margin-bottom:10px;font-weight:bold}
+select,input{width:100%;padding:13px;border:1px solid #DCE5EF;border-radius:9px;outline:none;color:#142B4A;background:white}
+.variant-box{margin-top:18px}
+.tabs{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:12px 20px;border:0;border-radius:9px;background:#DCE5EF;color:#315C85;cursor:pointer;font-weight:bold}
+.tab.active{background:#315C85;color:white}
+.paper-card{border:1px solid #DCE5EF;border-radius:12px;padding:18px;margin-top:15px;background:white}
+.paper-card h3{margin-bottom:8px;overflow-wrap:anywhere}
+.paper-card p{color:#8293A7;font-size:14px;margin-bottom:12px;line-height:1.5}
 .small-btn{display:inline-block;padding:9px 15px;border:0;border-radius:8px;background:#315C85;color:white;cursor:pointer;margin:4px 5px 4px 0;text-decoration:none;font-size:13px}
-.upload-area{border:2px dashed #A9C7E8;border-radius:12px;padding:25px 15px;text-align:center;margin-top:15px;background:#F5F9FD}.upload-area p{color:#8293A7;margin:10px 0}.upload-area input{background:white}.primary-btn{background:#315C85;color:white;border:0;padding:13px 22px;border-radius:9px;cursor:pointer;font-weight:bold}.primary-btn:disabled{opacity:.6;cursor:not-allowed}
-.hidden{display:none!important}.info{background:#EAF2FA;padding:15px;border-radius:10px;margin-bottom:15px;color:#315C85;line-height:1.6}.message{display:none;padding:13px;border-radius:9px;margin-top:15px;line-height:1.5}.message.success{display:block;background:#E4F3EA;color:#21613C}.message.error{display:block;background:#FCE8E8;color:#A12B2B}
-.filter-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-top:20px}.empty-state{text-align:center;padding:30px 15px;color:#8293A7;background:#F5F9FD;border-radius:12px;margin-top:20px}.empty-state h3{color:#315C85;margin-bottom:8px}select:disabled{background:#F1F4F8;cursor:not-allowed}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat{background:#F5F9FD;border:1px solid #DCE5EF;border-radius:12px;padding:16px}.stat strong{display:block;font-size:25px;color:#315C85}.stat span{font-size:13px;color:#8293A7}
-.table-wrap{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:580px}th,td{text-align:left;padding:12px;border-bottom:1px solid #E5ECF3;vertical-align:top;font-size:14px}th{color:#315C85;background:#F5F9FD}.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#EAF2FA;color:#315C85;font-size:12px;font-weight:700}.pill.exact{background:#E4F3EA;color:#21613C}.pill.similar{background:#FFF2D8;color:#8A5B00}.pill.out{background:#FCE8E8;color:#A12B2B}.section-heading{margin-top:26px;margin-bottom:8px;color:#142B4A}.notice{font-size:13px;color:#8293A7;line-height:1.5;margin-top:10px}.progress-line{height:8px;background:#EAF2FA;border-radius:20px;overflow:hidden;margin-top:8px}.progress-line div{height:100%;background:#5B8CC0;width:0}
-@media(max-width:700px){body{padding:15px}.welcome h1{font-size:24px}.exam-box,.section{padding:18px}.filter-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.upload-area{border:2px dashed #A9C7E8;border-radius:10px;padding:13px 14px;text-align:center;margin-top:10px;background:#F5F9FD}
+.upload-area h3{font-size:17px;margin-bottom:4px}
+.upload-area p{font-size:13px;color:#8293A7;margin:5px 0 9px}
+.upload-area label{margin-top:9px!important;margin-bottom:6px}
+.upload-area input{padding:9px;background:white}
+.upload-area .primary-btn{padding:10px 16px;margin-top:7px}
+.primary-btn{background:#315C85;color:white;border:0;padding:13px 22px;border-radius:9px;cursor:pointer;font-weight:bold}
+.primary-btn:disabled{opacity:.6;cursor:not-allowed}
+.hidden{display:none!important}
+.info{background:#EAF2FA;padding:10px 13px;border-radius:10px;margin-bottom:15px;color:#315C85;line-height:1.6}
+.message{display:none;padding:13px;border-radius:9px;margin-top:15px;line-height:1.5}
+.message.success{display:block;background:#E4F3EA;color:#21613C}
+.message.error{display:block;background:#FCE8E8;color:#A12B2B}
+.filter-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-top:20px}
+.empty-state{text-align:center;padding:30px 15px;color:#8293A7;background:#F5F9FD;border-radius:12px;margin-top:20px}
+.empty-state h3{color:#315C85;margin-bottom:8px}
+select:disabled{background:#F1F4F8;cursor:not-allowed}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat{background:#F5F9FD;border:1px solid #DCE5EF;border-radius:12px;padding:16px}
+.stat strong{display:block;font-size:25px;color:#315C85}
+.stat span{font-size:13px;color:#8293A7}
+.table-wrap{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #E5ECF3;vertical-align:top;font-size:14px}
+th{color:#315C85;background:#F5F9FD}
+.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#EAF2FA;color:#315C85;font-size:12px;font-weight:700}
+.pill.exact{background:#E4F3EA;color:#21613C}
+.pill.similar{background:#FFF2D8;color:#8A5B00}
+.pill.out{background:#FCE8E8;color:#A12B2B}
+.section-heading{margin-top:26px;margin-bottom:8px;color:#142B4A}
+.notice{font-size:13px;color:#8293A7;line-height:1.5;margin-top:10px}
+.progress-line{height:8px;background:#EAF2FA;border-radius:20px;overflow:hidden;margin-top:8px}
+.progress-line div{height:100%;background:#5B8CC0;width:0}
+@media(max-width:700px){
+ body{padding:15px}
+ .welcome h1{font-size:24px}
+ .exam-box,.section{padding:18px}
+ .filter-grid{grid-template-columns:1fr}
+ .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 </head>
 <body>
 <div class="container">
- <div class="header"><div class="logo">Pixie<span>IQ</span></div><a href="./dashboard.html" class="back">← Dashboard</a></div>
- <div class="welcome"><h1>PYQ Centre 📚</h1><p>Study previous-year questions with syllabus-based insights.</p></div>
+ <div class="header">
+  <div class="logo">Pixie<span>IQ</span></div>
+  <a href="./dashboard.html" class="back">← Dashboard</a>
+ </div>
+
+ <div class="welcome">
+  <h1>PYQ Centre 📚</h1>
+  <p>Study previous-year questions with syllabus-based insights.</p>
+ </div>
+
  <div class="exam-box">
   <label for="examSelect">Select Your Target Examination</label>
   <select id="examSelect">
    <option value="">Select Examination</option>
-   <option>UPSC CSE</option><option>MPSC</option><option>SSC CGL</option><option>SSC CHSL</option><option>Banking Exams</option><option>Railway Exams</option><option>NDA</option><option>CDS</option><option>JEE Mains</option><option>JEE Advanced</option><option>NEET</option><option>MHT CET</option><option>CUET</option><option>GATE</option><option>CAT</option>
+   <option>UPSC CSE</option><option>MPSC</option>
+   <option>SSC CGL</option><option>SSC CHSL</option>
+   <option>Banking Exams</option><option>Railway Exams</option>
+   <option>NDA</option><option>CDS</option>
+   <option>JEE Mains</option><option>JEE Advanced</option>
+   <option>NEET</option><option>MHT CET</option>
+   <option>CUET</option><option>GATE</option><option>CAT</option>
   </select>
-  <div id="variantBox" class="variant-box hidden"><label for="variantSelect">Select Exam Variant / Paper</label><select id="variantSelect"></select></div>
+  <div id="variantBox" class="variant-box hidden">
+   <label for="variantSelect">Select Exam Variant / Paper</label>
+   <select id="variantSelect"></select>
+  </div>
  </div>
+
  <div class="section">
   <div class="tabs">
    <button class="tab active" onclick="showTab('library',this)">Question Paper Library</button>
    <button class="tab" onclick="showTab('analysis',this)">My PYQ Analysis</button>
   </div>
+
   <div id="library">
-   <h2>Question Paper Library</h2><p class="muted" style="margin-top:8px">Explore question papers provided by PixieIQ.</p>
+   <h2>Question Paper Library</h2>
+   <p class="muted" style="margin-top:8px">Explore question papers provided by PixieIQ.</p>
    <div class="filter-grid">
-    <div><label for="yearFilter">Filter by Year</label><select id="yearFilter"><option value="">All Years</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option></select></div>
-    <div><label for="subjectFilter">Filter by Subject</label><select id="subjectFilter" disabled><option value="">Select an exam first</option></select></div>
+    <div>
+     <label for="yearFilter">Filter by Year</label>
+     <select id="yearFilter">
+      <option value="">All Years</option>
+      <option>2026</option><option>2025</option><option>2024</option>
+      <option>2023</option><option>2022</option><option>2021</option><option>2020</option>
+     </select>
+    </div>
+    <div>
+     <label for="subjectFilter">Filter by Subject</label>
+     <select id="subjectFilter" disabled><option value="">Select an exam first</option></select>
+    </div>
    </div>
-   <div style="margin-top:15px"><label for="paperSearch">Search Papers</label><input id="paperSearch" placeholder="Search by paper name or subject..."></div>
+   <div style="margin-top:15px">
+    <label for="paperSearch">Search Papers</label>
+    <input id="paperSearch" placeholder="Search by paper name or subject...">
+   </div>
    <div id="paperList"></div>
   </div>
 
@@ -61,8 +141,8 @@ label{display:block;margin-bottom:10px;font-weight:bold}select,input{width:100%;
 
    <div class="upload-area" style="text-align:left">
     <h3>📘 Step 1: Upload Your Exam Syllabus</h3>
-    <p>Upload the syllabus PDF for the selected examination. This is used as the reference for topic matching.</p>
-    <label for="syllabusUpload" style="margin-top:18px">Syllabus PDF</label>
+    <p>Upload the syllabus PDF for the selected examination.</p>
+    <label for="syllabusUpload">Syllabus PDF</label>
     <input type="file" id="syllabusUpload" accept=".pdf,application/pdf">
     <p id="syllabusFileName"></p>
     <button class="primary-btn" id="syllabusButton" onclick="uploadSyllabus()">Save Syllabus PDF</button>
@@ -72,21 +152,22 @@ label{display:block;margin-bottom:10px;font-weight:bold}select,input{width:100%;
 
    <div class="upload-area" style="text-align:left">
     <h3>📄 Step 2: Upload Previous-Year Question Papers</h3>
-    <p>Select the subject and upload one or more PYQ PDF files.</p>
-    <label for="analysisSubject" style="margin-top:18px">Select Subject</label>
+    <p>Select the subject and upload its PYQ PDF.</p>
+    <label for="analysisSubject">Select Subject</label>
     <select id="analysisSubject" disabled><option value="">Select an exam first</option></select>
-    <label for="pdfUpload" style="margin-top:18px">Question Paper PDFs</label>
+    <label for="pdfUpload">Question Paper PDFs</label>
     <input type="file" id="pdfUpload" accept=".pdf,application/pdf" multiple>
     <p id="fileName"></p>
     <button class="primary-btn" id="uploadButton" onclick="uploadPDFs()">Upload PYQ Papers</button>
    </div>
+
    <div id="uploadMessage" class="message"></div>
 
    <div class="paper-card" style="margin-top:20px">
     <h3>🔎 Step 3: Analyze Your Papers</h3>
-    <p>PixieIQ will compare extracted questions with topics detected in your uploaded syllabus. This first version uses local text matching, not an AI service.</p>
+    <p>PixieIQ compares extracted questions with your uploaded syllabus using local text matching.</p>
     <button class="primary-btn" id="analyzeButton" onclick="runAnalysis()">Analyze My PYQs</button>
-    <p class="notice">PDFs containing scanned images without selectable text may not be readable yet. OCR support can be added later.</p>
+    <p class="notice">Scanned PDFs without selectable text need OCR, which is not included yet.</p>
     <div id="analysisMessage" class="message"></div>
    </div>
 
@@ -125,7 +206,7 @@ const SYLLABUS_STORAGE_VERSION="syllabus_v4";
 const syllabusExamNames={"JEE Mains":"JEE Main","NEET":"NEET UG"};
 
 const examSubjects={
- "UPSC CSE":["General Studies Paper I","General Studies Paper II","General Studies Paper III","General Studies Paper IV","Essay","Optional Subject"],
+ "UPSC CSE":["History","Geography","Indian Polity","Indian Economy","Environment and Ecology","Science and Technology","Current Affairs","General Studies Paper I","CSAT (General Studies Paper II)"],
  "MPSC":["History","Geography","Indian Polity","Maharashtra Polity","Economics","Science and Technology","Environment","Current Affairs","General Studies","Marathi","English"],
  "SSC CGL":["General Intelligence and Reasoning","General Awareness","Quantitative Aptitude","English Comprehension"],
  "SSC CHSL":["General Intelligence","General Awareness","Quantitative Aptitude","English Language"],
@@ -143,7 +224,9 @@ const examSubjects={
 };
 
 const examVariants={
- "MHT CET":[{value:"PCM",label:"PCM"},{value:"PCB",label:"PCB"}],
+ "MHT CET":[
+  {value:"PCM",label:"PCM"},{value:"PCB",label:"PCB"}
+ ],
  "GATE":[
   {value:"CS",label:"Computer Science (CS)"},
   {value:"DA",label:"Data Science and AI (DA)"},
@@ -153,7 +236,28 @@ const examVariants={
   {value:"CE",label:"Civil Engineering (CE)"},
   {value:"MA",label:"Mathematics (MA)"},
   {value:"CY",label:"Chemistry (CY)"},
-  {value:"PH",label:"Physics (PH)"}
+  {value:"PH",label:"Physics (PH)"},
+  {value:"AE",label:"Aerospace Engineering (AE)"},
+  {value:"AG",label:"Agricultural Engineering (AG)"},
+  {value:"AR",label:"Architecture and Planning (AR)"},
+  {value:"BM",label:"Biomedical Engineering (BM)"},
+  {value:"BT",label:"Biotechnology (BT)"},
+  {value:"CH",label:"Chemical Engineering (CH)"},
+  {value:"GG",label:"Geology and Geophysics (GG)"},
+  {value:"IN",label:"Instrumentation Engineering (IN)"},
+  {value:"MN",label:"Mining Engineering (MN)"},
+  {value:"MT",label:"Metallurgical Engineering (MT)"},
+  {value:"NM",label:"Naval Architecture and Marine Engineering (NM)"},
+  {value:"PE",label:"Petroleum Engineering (PE)"},
+  {value:"PI",label:"Production and Industrial Engineering (PI)"},
+  {value:"ST",label:"Statistics (ST)"},
+  {value:"TF",label:"Textile Engineering and Fibre Science (TF)"},
+  {value:"ES",label:"Environmental Science and Engineering (ES)"},
+  {value:"EY",label:"Ecology and Evolution (EY)"},
+  {value:"GE",label:"Geomatics Engineering (GE)"},
+  {value:"XE",label:"Engineering Sciences (XE)"},
+  {value:"XH",label:"Humanities and Social Sciences (XH)"},
+  {value:"XL",label:"Life Sciences (XL)"}
  ]
 };
 
@@ -168,10 +272,9 @@ function getVariantStorageKey(exam){
 }
 
 function getCurrentVariant(){
- if(examVariants[examSelect.value]){
-  return variantSelect.value||examVariants[examSelect.value][0].value;
- }
- return "default";
+ return examVariants[examSelect.value]
+  ?(variantSelect.value||examVariants[examSelect.value][0].value)
+  :"default";
 }
 
 function getSyllabusStorageKey(exam,variant){
@@ -179,45 +282,107 @@ function getSyllabusStorageKey(exam,variant){
  return SYLLABUS_STORAGE_VERSION+"_"+encodeURIComponent(studentEmail)+"_"+encodeURIComponent(syllabusExam)+"_"+encodeURIComponent(variant||"default");
 }
 
+/* Read subjects directly from the Syllabus Tracker's saved data. */
 function getSyllabusSubjects(exam,variant){
  if(!exam)return null;
+
  const savedData=localStorage.getItem(getSyllabusStorageKey(exam,variant));
+
  if(savedData===null)return null;
+
  try{
-  const subjects=JSON.parse(savedData);
-  return Array.isArray(subjects)?subjects.filter(s=>s&&typeof s.name==="string"&&s.name.trim()).map(s=>s.name.trim()):null;
+  const savedSubjects=JSON.parse(savedData);
+
+  if(!Array.isArray(savedSubjects))return null;
+
+  return savedSubjects
+   .filter(s=>s&&typeof s.name==="string"&&s.name.trim())
+   .map(s=>s.name.trim())
+   .filter((name,index,arr)=>arr.findIndex(x=>x.toLowerCase()===name.toLowerCase())===index);
+
  }catch(e){
-  console.error(e);
+  console.error("Could not read Syllabus Tracker subjects:",e);
   return null;
  }
 }
 
+/*
+ IMPORTANT:
+ Syllabus Tracker is now the primary source.
+ If saved subjects exist, use those instead of the old hardcoded list.
+ Hardcoded subjects are used only if no tracker data exists yet.
+*/
 function getSubjects(exam){
  if(!exam)return[];
- const syllabusSubjects=getSyllabusSubjects(exam,getCurrentVariant());
- return [...new Set(syllabusSubjects!==null?syllabusSubjects:(examSubjects[exam]||[]))];
+
+ const savedSubjects=getSyllabusSubjects(exam,getCurrentVariant());
+
+ if(savedSubjects!==null){
+  return savedSubjects;
+ }
+
+ let subjects=[...(examSubjects[exam]||[])];
+
+ if(exam==="MHT CET"&&getCurrentVariant()==="PCM"){
+  subjects=subjects.filter(x=>x!=="Biology");
+ }
+
+ if(exam==="MHT CET"&&getCurrentVariant()==="PCB"){
+  subjects=subjects.filter(x=>x!=="Mathematics");
+ }
+
+ if(exam==="GATE"){
+  const gateMap={
+   CS:["General Aptitude","Engineering Mathematics","Computer Science"],
+   DA:["General Aptitude","Data Science and AI"],
+   EC:["General Aptitude","Engineering Mathematics","Electronics and Communication"],
+   EE:["General Aptitude","Engineering Mathematics","Electrical Engineering"],
+   ME:["General Aptitude","Engineering Mathematics","Mechanical Engineering"],
+   CE:["General Aptitude","Engineering Mathematics","Civil Engineering"],
+   MA:["General Aptitude","Mathematics"],
+   CY:["General Aptitude","Chemistry"],
+   PH:["General Aptitude","Physics"]
+  };
+
+  subjects=gateMap[getCurrentVariant()]||[];
+ }
+
+ return subjects;
 }
 
 function fillSubjectDropdown(el,subjects,placeholder){
+ const previousValue=el.value;
+
  el.innerHTML="";
+
  const first=document.createElement("option");
  first.value="";
  first.textContent=placeholder;
  el.appendChild(first);
+
  if(!subjects.length){
   el.disabled=true;
+
   const op=document.createElement("option");
-  op.textContent="No subjects available in Syllabus Tracker";
+  op.value="";
+  op.textContent="No subjects available. Add subjects in Syllabus Tracker.";
   el.appendChild(op);
+
   return;
  }
+
  subjects.forEach(s=>{
   const op=document.createElement("option");
   op.value=s;
   op.textContent=s;
   el.appendChild(op);
  });
+
  el.disabled=false;
+
+ if(previousValue&&subjects.includes(previousValue)){
+  el.value=previousValue;
+ }
 }
 
 function getSubjectSelectionKey(type,exam){
@@ -225,18 +390,34 @@ function getSubjectSelectionKey(type,exam){
  return "prepiq"+type+"Subject_"+studentEmail+"_"+suffix;
 }
 
+/* Refresh both PYQ subject dropdowns from the latest tracker data. */
 function updateSubjects(){
  const exam=examSelect.value;
+ const previousLibraryValue=subjectFilter.value;
+ const previousAnalysisValue=analysisSubject.value;
+
  const subjects=getSubjects(exam);
+
  fillSubjectDropdown(subjectFilter,subjects,"All Subjects");
  fillSubjectDropdown(analysisSubject,subjects,"Select Subject");
 
  if(exam){
-  const a=localStorage.getItem(getSubjectSelectionKey("Library",exam));
-  const b=localStorage.getItem(getSubjectSelectionKey("Analysis",exam));
-  if(a&&subjects.includes(a))subjectFilter.value=a;
-  if(b&&subjects.includes(b))analysisSubject.value=b;
+  const savedLibrary=localStorage.getItem(getSubjectSelectionKey("Library",exam));
+  const savedAnalysis=localStorage.getItem(getSubjectSelectionKey("Analysis",exam));
+
+  if(savedLibrary&&subjects.includes(savedLibrary)){
+   subjectFilter.value=savedLibrary;
+  }else if(previousLibraryValue&&subjects.includes(previousLibraryValue)){
+   subjectFilter.value=previousLibraryValue;
+  }
+
+  if(savedAnalysis&&subjects.includes(savedAnalysis)){
+   analysisSubject.value=savedAnalysis;
+  }else if(previousAnalysisValue&&subjects.includes(previousAnalysisValue)){
+   analysisSubject.value=previousAnalysisValue;
+  }
  }
+
  loadLibrary();
  updateSyllabusStatus();
 }
@@ -263,23 +444,32 @@ function updateVariantDropdown(){
  });
 
  const saved=localStorage.getItem(getVariantStorageKey(exam));
- if(saved&&variants.some(v=>v.value===saved))variantSelect.value=saved;
+
+ if(saved&&variants.some(v=>v.value===saved)){
+  variantSelect.value=saved;
+ }
 
  updateSubjects();
 }
 
 variantSelect.addEventListener("change",()=>{
- if(examSelect.value)localStorage.setItem(getVariantStorageKey(examSelect.value),variantSelect.value);
+ if(examSelect.value){
+  localStorage.setItem(getVariantStorageKey(examSelect.value),variantSelect.value);
+ }
  updateSubjects();
 });
 
 subjectFilter.addEventListener("change",()=>{
- if(examSelect.value)localStorage.setItem(getSubjectSelectionKey("Library",examSelect.value),subjectFilter.value);
+ if(examSelect.value){
+  localStorage.setItem(getSubjectSelectionKey("Library",examSelect.value),subjectFilter.value);
+ }
  loadLibrary();
 });
 
 analysisSubject.addEventListener("change",()=>{
- if(examSelect.value)localStorage.setItem(getSubjectSelectionKey("Analysis",examSelect.value),analysisSubject.value);
+ if(examSelect.value){
+  localStorage.setItem(getSubjectSelectionKey("Analysis",examSelect.value),analysisSubject.value);
+ }
 });
 
 examSelect.addEventListener("change",function(){
@@ -302,7 +492,9 @@ const examAliases={"JEE Main":"JEE Mains","NEET UG":"NEET"};
 
 if(savedExam){
  const v=examAliases[savedExam]||savedExam;
- if([...examSelect.options].some(o=>o.value===v))examSelect.value=v;
+ if([...examSelect.options].some(o=>o.value===v)){
+  examSelect.value=v;
+ }
 }
 
 function escapeHTML(v){
@@ -327,8 +519,7 @@ function loadLibrary(){
  }
 
  const filtered=getLibraryPapers().filter(p=>
-  p.exam===exam&&
-  (!year||String(p.year)===year)&&
+  p.exam===exam&&(!year||String(p.year)===year)&&
   (!subject||p.subject===subject)&&
   (!search||String(p.title||"").toLowerCase().includes(search)||String(p.subject||"").toLowerCase().includes(search))
  );
@@ -350,6 +541,25 @@ function loadLibrary(){
 document.getElementById("yearFilter").addEventListener("change",loadLibrary);
 document.getElementById("paperSearch").addEventListener("input",loadLibrary);
 
+/* Refresh when the user returns from Syllabus Tracker. */
+function refreshSubjectsFromTracker(){
+ if(!examSelect.value)return;
+ updateSubjects();
+}
+
+window.addEventListener("focus",refreshSubjectsFromTracker);
+window.addEventListener("pageshow",refreshSubjectsFromTracker);
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden)refreshSubjectsFromTracker();
+});
+
+/* Also refresh when another page/tab changes localStorage. */
+window.addEventListener("storage",event=>{
+ if(event.key&&event.key.startsWith(SYLLABUS_STORAGE_VERSION+"_")){
+  refreshSubjectsFromTracker();
+ }
+});
+
 const DB_NAME="PrepIQ_PYQ_Database";
 const STORE_NAME="uploadedPDFs";
 
@@ -358,7 +568,9 @@ function openDatabase(){
   const req=indexedDB.open(DB_NAME,1);
   req.onupgradeneeded=e=>{
    const db=e.target.result;
-   if(!db.objectStoreNames.contains(STORE_NAME))db.createObjectStore(STORE_NAME,{keyPath:"id"});
+   if(!db.objectStoreNames.contains(STORE_NAME)){
+    db.createObjectStore(STORE_NAME,{keyPath:"id"});
+   }
   };
   req.onsuccess=()=>resolve(req.result);
   req.onerror=()=>reject(req.error);
@@ -380,15 +592,8 @@ async function getPDF(id){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE_NAME,"readonly");
   const req=tx.objectStore(STORE_NAME).get(id);
-  req.onsuccess=()=>{
-   const result=req.result;
-   db.close();
-   resolve(result);
-  };
-  req.onerror=()=>{
-   db.close();
-   reject(req.error);
-  };
+  req.onsuccess=()=>{const result=req.result;db.close();resolve(result);};
+  req.onerror=()=>{db.close();reject(req.error);};
  });
 }
 
@@ -397,14 +602,8 @@ async function getAllRecords(){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE_NAME,"readonly");
   const req=tx.objectStore(STORE_NAME).getAll();
-  req.onsuccess=()=>{
-   db.close();
-   resolve(req.result||[]);
-  };
-  req.onerror=()=>{
-   db.close();
-   reject(req.error);
-  };
+  req.onsuccess=()=>{db.close();resolve(req.result||[]);};
+  req.onerror=()=>{db.close();reject(req.error);};
  });
 }
 
@@ -444,7 +643,10 @@ async function extractPDFText(blob){
 
    txt=txt.replace(/\s+/g," ").trim();
 
-   if(!txt||/Keep practising on the ExamGOAL app/i.test(txt)||/Google Play|GET IT ON/i.test(txt)||/pdf\.questions\.examgoal\.com/i.test(txt)||/^P\s*Y\s*Q\s*P\s*D\s*F$/i.test(txt))return;
+   if(!txt||/Keep practising on the ExamGOAL app/i.test(txt)||
+      /Google Play|GET IT ON/i.test(txt)||
+      /pdf\.questions\.examgoal\.com/i.test(txt)||
+      /^P\s*Y\s*Q\s*P\s*D\s*F$/i.test(txt))return;
 
    pageText+=txt+"\n";
   });
@@ -467,6 +669,94 @@ async function isValidPDF(file){
  }catch(e){
   return{valid:false,reason:"Unable to read this file."};
  }
+}
+
+const SUBJECT_FINGERPRINTS={
+ "Physics":["kinematics","newton","velocity","acceleration","displacement","force","momentum","work energy","power","gravitation","thermodynamics","oscillation","wave","optics","electric field","magnetic field","current electricity","resistance","capacitance","induction","semiconductor","dimension","units and measurement","projectile","friction","torque","inertia"],
+ "Chemistry":["atomic structure","mole concept","stoichiometry","chemical bonding","periodic table","chemical kinetics","equilibrium","thermochemistry","enthalpy","organic chemistry","hydrocarbon","isomerism","electrochemistry","redox","coordination compound","oxidation","reduction","acid","base","salt","chemical reaction","solution","molarity","covalent","ionic bond"],
+ "Mathematics":["calculus","differentiation","integration","matrices","determinants","probability","permutation","combination","coordinate geometry","trigonometry","vector","complex number","sequence and series","binomial theorem","quadratic equation","limit","continuity","statistics","differential equation"],
+ "Biology":["cell biology","genetics","evolution","ecology","photosynthesis","respiration","human physiology","reproduction","biodiversity","biotechnology","plant kingdom","animal kingdom","morphology","anatomy","taxonomy","molecular basis of inheritance"],
+ "History":["indus valley","vedic period","mauryan","gupta","mughal","sultanate","freedom struggle","national movement","british rule","ancient india","medieval india","modern india","governor general","congress session"],
+ "Geography":["latitude","longitude","monsoon","climate","river system","soil","agriculture","plateau","mountain","ocean current","earthquake","volcano","mineral resource","population geography","physical geography"],
+ "Indian Polity":["constitution of india","fundamental rights","directive principles","parliament","president of india","prime minister","supreme court","high court","federalism","panchayati raj","election commission","constitutional amendment","governor","lok sabha","rajya sabha"],
+ "Indian Economy":["gdp","inflation","fiscal policy","monetary policy","repo rate","reserve bank","budget","balance of payments","unemployment","poverty","economic survey","taxation","banking","public finance","national income"],
+ "Environment and Ecology":["biodiversity","ecosystem","food chain","food web","climate change","greenhouse gas","conservation","national park","wildlife sanctuary","pollution","wetland","biosphere reserve","environmental impact","carbon sink"],
+ "Science and Technology":["artificial intelligence","space technology","satellite","isro","biotechnology","nanotechnology","quantum computing","semiconductor","vaccine","missile technology","nuclear energy","gene editing"],
+ "General Studies Paper I":["history","geography","polity","economy","environment","science and technology","current affairs","constitution","international relations","governance"],
+ "CSAT (General Studies Paper II)":["comprehension","logical reasoning","analytical ability","decision making","problem solving","basic numeracy","data interpretation","percentage","ratio","average","profit and loss","time and work"],
+ "General Studies Paper II":["comprehension","logical reasoning","analytical ability","decision making","problem solving","basic numeracy","data interpretation"],
+ "General Studies Paper III":["economy","agriculture","science and technology","environment","disaster management","internal security","infrastructure"],
+ "General Studies Paper IV":["ethics","integrity","aptitude","emotional intelligence","probity","attitude","case study"]
+};
+
+function cleanText(s){
+ return String(s||"").toLowerCase()
+  .replace(/https?:\/\/\S+/g," ")
+  .replace(/[^a-z0-9%+.#-]+/g," ")
+  .replace(/\s+/g," ").trim();
+}
+
+function countFingerprintHits(text,terms){
+ const t=" "+cleanText(text)+" ";
+ return terms.reduce((n,term)=>n+(t.includes(" "+cleanText(term)+" ")?1:0),0);
+}
+
+function detectExamFromText(text){
+ const t=cleanText(text);
+ if(/upsc|union public service commission|civil services examination|civil services preliminary|ias examination/.test(t))return"UPSC CSE";
+ if(/jee main|jee advanced|joint entrance examination|national testing agency.*jee/.test(t))return"JEE";
+ if(/neet ug|national eligibility cum entrance test|neet examination/.test(t))return"NEET";
+ if(/mht cet|maharashtra health and technical common entrance/.test(t))return"MHT CET";
+ if(/gate examination|graduate aptitude test in engineering/.test(t))return"GATE";
+ return"";
+}
+
+async function validateExamAndSubject(file,exam,subject,isSyllabus=false){
+ let text="";
+
+ try{
+  text=await extractPDFText(file);
+ }catch(e){
+  return{valid:false,reason:"PixieIQ could not read this PDF to verify its exam and subject. Please use a text-readable PDF."};
+ }
+
+ if(!text||text.replace(/\s/g,"").length<80){
+  return{valid:false,reason:"This PDF has too little selectable text to verify. Scanned PDFs need OCR support, which is not available yet."};
+ }
+
+ const detected=detectExamFromText(text+" "+file.name);
+ const expected=(exam==="JEE Mains"||exam==="JEE Advanced")?"JEE":exam;
+
+ if(detected&&detected!==expected){
+  return{valid:false,reason:"This document appears to be for "+detected+", but you selected "+exam+". Please choose the correct exam or upload the matching PDF."};
+ }
+
+ if(!detected&&isSyllabus){
+  return{valid:false,reason:"PixieIQ could not confidently identify this as a "+exam+" syllabus. Check the PDF and try again."};
+ }
+
+ if(!isSyllabus){
+  const terms=SUBJECT_FINGERPRINTS[subject];
+
+  if(terms){
+   const hits=countFingerprintHits(text,terms);
+
+   if(hits<2){
+    return{valid:false,reason:"The PDF does not contain enough "+subject+" topics. You selected "+subject+", but the paper may belong to another subject. Please check your selection."};
+   }
+
+   const alternatives=Object.entries(SUBJECT_FINGERPRINTS)
+    .filter(([name])=>name!==subject&&(examSubjects[exam]||[]).includes(name))
+    .map(([name,words])=>({name,hits:countFingerprintHits(text,words)}))
+    .sort((a,b)=>b.hits-a.hits);
+
+   if(alternatives.length&&alternatives[0].hits>=hits+2){
+    return{valid:false,reason:"This PDF looks more like "+alternatives[0].name+" than "+subject+". Select "+alternatives[0].name+" and upload it again."};
+   }
+  }
+ }
+
+ return{valid:true,detectedExam:detected||"Not identified",text};
 }
 
 function getCurrentScope(){
@@ -501,7 +791,9 @@ function updateSyllabusStatus(){
  const el=document.getElementById("syllabusStatus");
  if(!el)return;
  const r=getSyllabusRecord();
- el.textContent=r?`Saved syllabus: ${r.name} · Uploaded ${r.date}. You can replace it by uploading another syllabus.`:"No syllabus uploaded for this exam and variant yet.";
+ el.textContent=r?
+  `Saved syllabus: ${r.name} · Uploaded ${r.date}. You can replace it by uploading another syllabus.`:
+  "No syllabus uploaded for this exam and variant yet.";
 }
 
 function getUploadCount(){
@@ -540,11 +832,20 @@ async function uploadSyllabus(){
  }
 
  button.disabled=true;
- button.textContent="Saving syllabus...";
+ button.textContent="Checking syllabus...";
 
  try{
+  const match=await validateExamAndSubject(file,examSelect.value,"Syllabus",true);
+
+  if(!match.valid){
+   showMessage("syllabusMessage",match.reason,"error");
+   return;
+  }
+
+  button.textContent="Saving syllabus...";
   const old=getSyllabusRecord();
   const id=old?.id||("syllabus_"+Date.now()+"_"+Math.random().toString(36).slice(2));
+
   const rec={
    id,
    type:"syllabus",
@@ -608,22 +909,35 @@ async function uploadPDFs(){
  }
 
  button.disabled=true;
- button.textContent="Validating PDFs...";
+ button.textContent="Checking exam and subject...";
 
  try{
-  for(const f of files){
-   const v=await isValidPDF(f);
-   if(!v.valid){
-    showMessage("uploadMessage",f.name+": "+v.reason,"error");
-    return;
-   }
-  }
-
-  button.textContent="Saving PDFs...";
-  const history=getHistory();
+  const validFiles=[];
 
   for(const file of files){
+   const basic=await isValidPDF(file);
+
+   if(!basic.valid){
+    showMessage("uploadMessage",file.name+": "+basic.reason,"error");
+    return;
+   }
+
+   const check=await validateExamAndSubject(file,exam,subject,false);
+
+   if(!check.valid){
+    showMessage("uploadMessage","Upload rejected — "+file.name+". "+check.reason,"error");
+    return;
+   }
+
+   validFiles.push(file);
+  }
+
+  button.textContent="Saving verified PDFs...";
+  const history=getHistory();
+
+  for(const file of validFiles){
    const id=(crypto.randomUUID?crypto.randomUUID():"pyq_"+Date.now()+"_"+Math.random().toString(36).slice(2));
+
    const rec={
     id,
     type:"pyq",
@@ -633,21 +947,23 @@ async function uploadPDFs(){
     subject,
     date:new Date().toLocaleDateString()
    };
+
    await savePDF(file,rec);
    history.unshift(rec);
   }
 
   saveHistory(history);
-  localStorage.setItem("pyqUploadCount_"+studentEmail,used+files.length);
+  localStorage.setItem("pyqUploadCount_"+studentEmail,used+validFiles.length);
   input.value="";
   document.getElementById("fileName").textContent="";
-  showMessage("uploadMessage",files.length+" PYQ PDF(s) saved successfully. You can now run syllabus-based analysis.","success");
+
+  showMessage("uploadMessage",validFiles.length+" verified PYQ PDF(s) saved for "+exam+" — "+subject+".","success");
   updateUploadCount();
   renderHistory();
 
  }catch(e){
   console.error(e);
-  showMessage("uploadMessage","Unable to save PDFs. Check browser storage and try again.","error");
+  showMessage("uploadMessage","Unable to verify or save PDFs. Please try again.","error");
  }finally{
   button.disabled=false;
   button.textContent="Upload PYQ Papers";
@@ -687,10 +1003,7 @@ function renderHistory(){
 async function downloadPDF(id){
  try{
   const r=await getPDF(id);
-  if(!r?.fileBlob){
-   alert("PDF not found in browser storage.");
-   return;
-  }
+  if(!r?.fileBlob){alert("PDF not found in browser storage.");return;}
   const url=URL.createObjectURL(r.fileBlob);
   const a=document.createElement("a");
   a.href=url;
@@ -731,12 +1044,7 @@ function closeExtractedText(){
  document.getElementById("extractedTextSection").classList.add("hidden");
 }
 
-// Text processing helpers for the first, API-free analysis version.
 const STOPWORDS=new Set("the and for with from that this these those into about over under between through explain describe discuss what which when where why how are was were has have had can could should would will shall a an of to in on at by as is be or it its their your our also than then them they he she we you do does did not no if using used use based following each any all other more most such given find calculate determine obtain show state define compare list write derive prove draw figure example paper chapter unit marks q question answer topic syllabus".split(" "));
-
-function cleanText(s){
- return String(s||"").toLowerCase().replace(/https?:\/\/\S+/g," ").replace(/[^a-z0-9%+.#-]+/g," ").replace(/\s+/g," ").trim();
-}
 
 function tokens(s){
  return new Set(cleanText(s).split(" ").filter(w=>w.length>2&&!STOPWORDS.has(w)&&!/^\d+$/.test(w)));
@@ -751,11 +1059,15 @@ function similarity(a,b){
 }
 
 function parseSyllabusTopics(text){
- const lines=String(text||"").split(/\n+/).map(x=>x.replace(/^[\s•●▪◦\-*]+/,"").replace(/\s+/g," ").trim()).filter(Boolean);
+ const lines=String(text||"").split(/\n+/)
+  .map(x=>x.replace(/^[\s•●▪◦\-*]+/,"").replace(/\s+/g," ").trim())
+  .filter(Boolean);
+
  const topics=[];
 
  for(let line of lines){
   line=line.replace(/^\d+(?:\.\d+)*[.)]?\s*/,"").trim();
+
   if(line.length<4||line.length>180)continue;
   if(/^(page\s+\d+|unit\s+\d+\s*:?$|semester\s+\d+|contents|syllabus|www\.|http)/i.test(line))continue;
   if(/^[\d\W]+$/.test(line))continue;
@@ -766,11 +1078,14 @@ function parseSyllabusTopics(text){
    topics.push(cleaned);
   }
  }
+
  return topics.slice(0,500);
 }
 
 function extractQuestions(text){
- const raw=String(text||"").replace(/\r/g,"\n").split(/\n+/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
+ const raw=String(text||"").replace(/\r/g,"\n")
+  .split(/\n+/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
+
  const out=[];
  let current=null;
 
@@ -787,7 +1102,8 @@ function extractQuestions(text){
 
   const m=line.match(/^(?:Q(?:uestion)?\s*)?\(?((?:\d{1,3}|[a-z])[.)]?)\)?\s*[:.)-]\s+(.+)$/i);
 
-  const looksLikeQuestion=/\?\s*$/.test(line)||/^(explain|describe|define|discuss|what|why|how|which|state|derive|calculate|write|compare|differentiate|find|prove|list|mention|analyze|analyse)\b/i.test(line);
+  const looksLikeQuestion=/\?\s*$/.test(line)||
+   /^(explain|describe|define|discuss|what|why|how|which|state|derive|calculate|write|compare|differentiate|find|prove|list|mention|analyze|analyse)\b/i.test(line);
 
   if(m){
    push();
@@ -805,7 +1121,8 @@ function extractQuestions(text){
  push();
 
  if(out.length<2){
-  const chunks=String(text||"").split(/(?<=[?])\s+/).map(x=>x.trim()).filter(x=>x.length>=25&&tokens(x).size>=4);
+  const chunks=String(text||"").split(/(?<=[?])\s+/)
+   .map(x=>x.trim()).filter(x=>x.length>=25&&tokens(x).size>=4);
   chunks.forEach((q,i)=>out.push({number:String(i+1),text:q}));
  }
 
@@ -824,10 +1141,7 @@ function matchTopic(question,topics){
 
  for(const topic of topics){
   const score=similarity(question,topic);
-  if(score>bestScore){
-   bestScore=score;
-   best=topic;
-  }
+  if(score>bestScore){bestScore=score;best=topic;}
  }
 
  return bestScore>=0.16?{topic:best,score:bestScore}:null;
@@ -963,7 +1277,6 @@ async function runAnalysis(){
 
   const exactGroups=Object.values(exactMap).filter(g=>g.length>1);
   const uniqueQuestions=Object.values(exactMap).map(g=>g[0]);
-
   const inSyllabus=uniqueQuestions.filter(q=>q.status==="In syllabus");
   const outOfSyllabus=uniqueQuestions.filter(q=>q.status==="Out of syllabus");
 
@@ -987,12 +1300,12 @@ async function runAnalysis(){
    uniqueQuestions:uniqueQuestions.length,
    exactRepeatedGroups:exactGroups.length,
    similarRepeatedGroups:similarGroups.length,
-   inSyllabus:inSyllabus,
-   outOfSyllabus:outOfSyllabus,
-   exactGroups:exactGroups,
-   similarGroups:similarGroups,
-   topicStats:topicStats,
-   paperErrors:paperErrors
+   inSyllabus,
+   outOfSyllabus,
+   exactGroups,
+   similarGroups,
+   topicStats,
+   paperErrors
   };
 
   localStorage.setItem(scopeKey("pixieiqPyqAnalysis"),JSON.stringify(result));
@@ -1022,42 +1335,42 @@ function renderAnalysisResults(data){
 
  root.classList.remove("hidden");
 
- const paperErrors=(data.paperErrors||[]).length
-  ?`<div class="info" style="margin-top:15px"><strong>Some files need attention</strong><br>${data.paperErrors.map(escapeHTML).join("<br>")}</div>`
-  :"";
+ const paperErrors=(data.paperErrors||[]).length?
+  `<div class="info" style="margin-top:15px"><strong>Some files need attention</strong><br>${data.paperErrors.map(escapeHTML).join("<br>")}</div>`:
+  "";
 
- const topicRows=data.topicStats.length
-  ?data.topicStats.map(t=>`<tr><td>${escapeHTML(t.topic)}</td><td>${t.count}</td><td>${t.repeated}</td></tr>`).join("")
-  :'<tr><td colspan="3">No syllabus topics were confidently matched. Check the extracted syllabus and question text.</td></tr>';
+ const topicRows=data.topicStats.length?
+  data.topicStats.map(t=>`<tr><td>${escapeHTML(t.topic)}</td><td>${t.count}</td><td>${t.repeated}</td></tr>`).join(""):
+  '<tr><td colspan="3">No syllabus topics were confidently matched. Check the extracted syllabus and question text.</td></tr>';
 
- const exactHtml=data.exactGroups.length
-  ?data.exactGroups.map(g=>`
+ const exactHtml=data.exactGroups.length?
+  data.exactGroups.map(g=>`
    <div class="paper-card">
     <h4>${escapeHTML(g[0].text)}</h4>
     <p><span class="pill exact">Exact repeat</span> Appeared ${g.length} times</p>
     ${g.map(q=>`<p>• ${escapeHTML(q.paper)} · ${escapeHTML(q.year)} · Q. ${escapeHTML(q.number)}</p>`).join("")}
    </div>
-  `).join("")
-  :'<div class="empty-state">No exact repeated questions detected.</div>';
+  `).join(""):
+  '<div class="empty-state">No exact repeated questions detected.</div>';
 
- const similarHtml=data.similarGroups.length
-  ?data.similarGroups.map((g,i)=>`
+ const similarHtml=data.similarGroups.length?
+  data.similarGroups.map((g,i)=>`
    <div class="paper-card">
     <p><span class="pill similar">Similar question group ${i+1}</span></p>
     ${g.map(q=>`<p>• ${escapeHTML(q.text)}<br><small>${escapeHTML(q.paper)} · ${escapeHTML(q.year)} · Q. ${escapeHTML(q.number)}</small></p>`).join("")}
    </div>
-  `).join("")
-  :'<div class="empty-state">No similar question groups detected with the current matching threshold.</div>';
+  `).join(""):
+  '<div class="empty-state">No similar question groups detected with the current matching threshold.</div>';
 
- const outHtml=data.outOfSyllabus.length
-  ?data.outOfSyllabus.map(q=>`
+ const outHtml=data.outOfSyllabus.length?
+  data.outOfSyllabus.map(q=>`
    <div class="paper-card">
     <p>${escapeHTML(q.text)}</p>
     <p>${escapeHTML(q.paper)} · ${escapeHTML(q.year)} · Q. ${escapeHTML(q.number)}</p>
     <span class="pill out">Out of syllabus / no confident match</span>
    </div>
-  `).join("")
-  :'<div class="empty-state">No out-of-syllabus questions were detected.</div>';
+  `).join(""):
+  '<div class="empty-state">No out-of-syllabus questions were detected.</div>';
 
  const recommendations=data.topicStats.slice(0,5).map((t,i)=>
   `<p>${i+1}. <strong>${escapeHTML(t.topic)}</strong> — ${t.count} matched question(s), ${t.repeated} repeated question appearance(s).</p>`
@@ -1099,7 +1412,6 @@ function renderAnalysisResults(data){
 
    <h3 class="section-heading">✨ Smart Topic Recommendations</h3>
    <div class="info">${recommendations}</div>
-
    <button class="small-btn" onclick="downloadAnalysis()">Download Analysis Report</button>
   </div>
  `;
@@ -1107,11 +1419,7 @@ function renderAnalysisResults(data){
 
 function downloadAnalysis(){
  const data=getLastAnalysis();
-
- if(!data){
-  alert("No analysis report is available.");
-  return;
- }
+ if(!data){alert("No analysis report is available.");return;}
 
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
@@ -1122,13 +1430,12 @@ function downloadAnalysis(){
  URL.revokeObjectURL(url);
 }
 
-// Initial page setup
+/* Initial page setup */
 updateVariantDropdown();
 updateUploadCount();
 renderHistory();
 updateSyllabusStatus();
 renderAnalysisResults();
-
 </script>
 </body>
 </html>

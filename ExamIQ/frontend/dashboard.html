@@ -110,31 +110,22 @@ body {
     50% { transform:scale(1.15); }
 }
 
-.profile-pill {
-    background:var(--icy);
-    color:var(--navy);
-    padding:8px 11px;
-    border-radius:22px;
-    font-size:11px;
-    font-weight:700;
-    text-decoration:none;
-    border:1px solid var(--silver);
-    max-width:95px;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-}
+.more-header { position:relative; }
 
-.logout-btn {
+.more-header-btn {
     background:var(--navy);
     color:white;
     border:none;
     padding:9px 11px;
     border-radius:10px;
     font-size:11px;
-    font-weight:600;
+    font-weight:700;
     cursor:pointer;
+    white-space:nowrap;
 }
+
+.more-header-btn:active { transform:scale(.96); }
+.more-header-btn[aria-expanded="true"] { background:var(--ocean); }
 
 .dashboard-layout {
     display:block;
@@ -746,8 +737,7 @@ body {
     margin:0;
 }
 
-.mobile-nav a,
-.mobile-nav button {
+.mobile-nav a {
     flex:1;
     display:flex;
     flex-direction:column;
@@ -763,6 +753,7 @@ body {
     cursor:pointer;
     min-width:0;
     padding:5px 1px;
+    text-align:center;
 }
 
 .mobile-nav .nav-icon {
@@ -770,49 +761,58 @@ body {
     line-height:1.2;
 }
 
-.mobile-nav a.active,
-.mobile-nav button.active {
-    color:#397EDB;
-}
-
-.mobile-nav a.active .nav-icon,
-.mobile-nav button.active .nav-icon {
-    transform:scale(1.1);
-}
+.mobile-nav a.active { color:#397EDB; }
+.mobile-nav a.active .nav-icon { transform:scale(1.1); }
 
 /* MORE MENU */
 
 .more-menu {
     display:none;
-    position:fixed;
-    bottom:96px;
-    left:50%;
-    transform:translateX(-50%);
-    width:406px;
-    max-width:calc(100% - 24px);
+    position:absolute;
+    top:calc(100% + 10px);
+    right:0;
+    width:190px;
     background:white;
     border:1px solid var(--silver);
-    border-radius:17px;
-    padding:12px;
+    border-radius:15px;
+    padding:10px;
     box-shadow:0 8px 30px rgba(20,43,74,.17);
-    z-index:499;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:8px;
+    z-index:600;
+    grid-template-columns:1fr;
+    gap:6px;
 }
 
 .more-menu.open { display:grid; }
 
-.more-menu a {
+.more-menu a,
+.more-menu button {
+    display:block;
+    width:100%;
+    text-align:left;
     text-decoration:none;
     background:#F0F5FB;
     color:var(--navy);
-    padding:13px 10px;
-    border-radius:11px;
+    padding:12px 11px;
+    border:none;
+    border-radius:10px;
     font-size:12px;
     font-weight:600;
+    cursor:pointer;
 }
 
-.more-menu a:active { background:var(--icy); }
+.more-menu a:active,
+.more-menu button:active { background:var(--icy); }
+
+.more-menu .menu-divider {
+    height:1px;
+    background:var(--silver);
+    margin:3px 0;
+}
+
+.more-menu .logout-menu-btn {
+    background:#FFF0F0;
+    color:#A63446;
+}
 
 /* MOBILE */
 
@@ -846,17 +846,13 @@ body {
         padding:8px 5px;
         padding-bottom:calc(8px + env(safe-area-inset-bottom));
     }
-
-    .more-menu {
-        bottom:calc(83px + env(safe-area-inset-bottom));
-    }
 }
 
 @media(max-width:360px) {
     .navbar { padding:13px 9px; }
     .logo { font-size:19px; }
-    .profile-pill { max-width:70px; }
     .streak-counter { padding:7px 8px; }
+    .more-header-btn { padding:8px 9px; }
 
     .dashboard-layout {
         padding-left:11px;
@@ -868,6 +864,93 @@ body {
     .quick-card p { font-size:10px; }
 
     .streak-modal { padding:20px 14px; }
+    .mobile-nav a { font-size:9px; }
+    .mobile-nav .nav-icon { font-size:18px; }
+}
+
+/* FULLSCREEN FLASHCARD MODE — MOBILE ONLY */
+
+@media (max-width:480px) {
+
+    html.flashcard-fullscreen,
+    body.flashcard-fullscreen {
+        width:100% !important;
+        height:100% !important;
+        min-height:100% !important;
+        margin:0 !important;
+        padding:0 !important;
+        overflow:hidden !important;
+        background:#080d20 !important;
+    }
+
+    body.flashcard-fullscreen .app-shell {
+        position:fixed !important;
+        inset:0 !important;
+        width:100% !important;
+        max-width:100% !important;
+        height:100vh !important;
+        height:100dvh !important;
+        min-height:100dvh !important;
+        margin:0 !important;
+        padding:0 !important;
+        border:0 !important;
+        border-radius:0 !important;
+        box-shadow:none !important;
+        overflow:hidden !important;
+        background:#080d20 !important;
+    }
+
+    body.flashcard-fullscreen .navbar,
+    body.flashcard-fullscreen .mobile-nav,
+    body.flashcard-fullscreen .streak-overlay {
+        display:none !important;
+    }
+
+    body.flashcard-fullscreen .dashboard-layout {
+        display:block !important;
+        position:fixed !important;
+        inset:0 !important;
+        width:100vw !important;
+        max-width:100vw !important;
+        height:100vh !important;
+        height:100dvh !important;
+        min-height:100dvh !important;
+        margin:0 !important;
+        padding:0 !important;
+        overflow:visible !important;
+        z-index:99998 !important;
+    }
+
+    body.flashcard-fullscreen .main-content {
+        display:block !important;
+        width:100% !important;
+        height:100% !important;
+        min-height:100% !important;
+        margin:0 !important;
+        padding:0 !important;
+    }
+
+    body.flashcard-fullscreen #pageFrame {
+        display:block !important;
+        position:fixed !important;
+        inset:0 !important;
+        width:100vw !important;
+        max-width:100vw !important;
+        height:100vh !important;
+        height:100dvh !important;
+        min-height:100dvh !important;
+        margin:0 !important;
+        padding:0 !important;
+        border:0 !important;
+        border-radius:0 !important;
+        background:#080d20 !important;
+        overflow:hidden !important;
+        z-index:99999 !important;
+    }
+
+    body.flashcard-fullscreen #dashboardHome {
+        display:none !important;
+    }
 }
 </style>
 </head>
@@ -891,11 +974,27 @@ body {
             <span id="headerStreakCount">0</span>
         </button>
 
-        <a href="profile.html" class="profile-pill" id="studentProfile">
-            👤 Student
-        </a>
+        <div class="more-header">
+            <button
+                type="button"
+                class="more-header-btn"
+                id="moreToggle"
+                aria-expanded="false">
+                ☰ More
+            </button>
 
-        <button class="logout-btn" onclick="logout()">Logout</button>
+            <div class="more-menu" id="moreMenu">
+                <a href="profile.html">👤 Profile</a>
+                <a href="test-result.html">📊 Test Results</a>
+                <div class="menu-divider"></div>
+                <button
+                    type="button"
+                    class="logout-menu-btn"
+                    onclick="logout()">
+                    🚪 Logout
+                </button>
+            </div>
+        </div>
 
     </div>
 </header>
@@ -1076,9 +1175,11 @@ body {
         </p>
 
         <img
-            src="images/pixie.webp"
+            src="images/pixie-streak-celebration.gif"
+            onerror="this.onerror=null;this.src='images/pixie.webp';"
             alt="Pixie celebrating"
             class="pixie-celebration"
+            style="border-radius:24px;"
             id="celebrationPixie">
 
         <div class="celebration-flame">
@@ -1145,26 +1246,6 @@ body {
 
 </div>
 
-<!-- MORE MENU -->
-
-<div class="more-menu" id="moreMenu">
-
-    <a href="mock-test.html">📝 AI Mock Tests</a>
-    <a href="test-result.html">📊 Test Results</a>
-    <a href="study-planner.html">📅 Study Planner</a>
-
-    <a href="answer-evaluation.html" data-feature="answerEvaluation">
-        ✍️ Answer Evaluation
-    </a>
-
-    <a href="current-affairs.html" data-feature="currentAffairs">
-        📰 Current Affairs
-    </a>
-
-    <a href="profile.html">👤 My Profile</a>
-
-</div>
-
 <!-- BOTTOM NAVIGATION -->
 
 <nav class="mobile-nav" aria-label="Mobile Navigation">
@@ -1186,15 +1267,15 @@ body {
         <span>PYQs</span>
     </a>
 
+    <a href="notes-flashcards.html" data-page="notes-flashcards.html">
+        <span class="nav-icon">🗂️</span>
+        <span>Notes & Cards</span>
+    </a>
+
     <a href="pixie.html" data-page="pixie.html">
         <span class="nav-icon">✨</span>
         <span>Pixie</span>
     </a>
-
-    <button type="button" id="moreToggle" aria-expanded="false">
-        <span class="nav-icon">☰</span>
-        <span>More</span>
-    </button>
 
 </nav>
 
@@ -1219,9 +1300,6 @@ const studentEmail = localStorage.getItem("studentEmail") || "guest";
 
 document.getElementById("welcomeMessage").textContent =
     "Welcome back, " + studentName + "! 👋";
-
-document.getElementById("studentProfile").textContent =
-    "👤 " + studentName;
 
 /* EXAM CONFIGURATION */
 
@@ -1347,7 +1425,7 @@ function restoreSelectedExam() {
         applyExamFeatures(validExam, false);
     } else {
         document.getElementById("examNotice").textContent =
-            "Select your target exam to enroll (1 free exam included).";
+            "Select your target exam to personalize your preparation dashboard.";
     }
 }
 
@@ -1355,7 +1433,7 @@ restoreSelectedExam();
 
 if (window.ExamGuard && ExamGuard.ready) {
     ExamGuard.ready.then(() => {
-        if (ExamGuard.state.loaded && ExamGuard.state.enrolled === null) {
+        if (ExamGuard.state.lockEnabled && ExamGuard.state.loaded && ExamGuard.state.enrolled === null) {
             examSelect.value = "";
             document.getElementById("examNotice").textContent =
                 "Select your target exam to enroll (1 free exam included).";
@@ -1590,6 +1668,7 @@ document.addEventListener("keydown",function(event) {
 
     if (event.key === "Escape") {
         closeStreakModal();
+        closeMoreMenu();
     }
 
 });
@@ -1749,6 +1828,7 @@ async function loadDashboard() {
 const embeddedPages = new Set([
     "syllabus.html",
     "pyq.html",
+    "notes-flashcards.html",
     "mock-test.html",
     "test-result.html",
     "study-planner.html",
@@ -1766,6 +1846,92 @@ const moreToggle = document.getElementById("moreToggle");
 let frameResizeObserver = null;
 let frameMutationObserver = null;
 let frameHeightTimer = null;
+let flashcardModeObserver = null;
+
+/* IMPROVED FULLSCREEN FLASHCARD DETECTION */
+
+function clearFlashcardFullscreen() {
+    document.documentElement.classList.remove("flashcard-fullscreen");
+    document.body.classList.remove("flashcard-fullscreen");
+
+    if (flashcardModeObserver) {
+        flashcardModeObserver.disconnect();
+        flashcardModeObserver = null;
+    }
+}
+
+/* Detect study mode anywhere inside the flashcard page. */
+
+function isFlashcardStudyMode(frameDocument) {
+    if (!frameDocument || !frameDocument.body) {
+        return false;
+    }
+
+    return (
+        frameDocument.documentElement.classList.contains("study-mode") ||
+        frameDocument.body.classList.contains("study-mode") ||
+        !!frameDocument.querySelector(".study-mode")
+    );
+}
+
+function updateFlashcardFullscreen() {
+    try {
+        const frameDocument = pageFrame.contentDocument;
+
+        if (!frameDocument || !frameDocument.body) return;
+
+        const isStudying = isFlashcardStudyMode(frameDocument);
+
+        document.documentElement.classList.toggle(
+            "flashcard-fullscreen",
+            isStudying
+        );
+
+        document.body.classList.toggle(
+            "flashcard-fullscreen",
+            isStudying
+        );
+
+    } catch(error) {
+        console.log("Flashcard fullscreen detection unavailable.");
+    }
+}
+
+function watchFlashcardMode() {
+    if (flashcardModeObserver) {
+        flashcardModeObserver.disconnect();
+        flashcardModeObserver = null;
+    }
+
+    try {
+        const frameDocument = pageFrame.contentDocument;
+
+        if (!frameDocument || !frameDocument.body) return;
+
+        flashcardModeObserver = new MutationObserver(() => {
+            updateFlashcardFullscreen();
+        });
+
+        /*
+          Watch class changes throughout the iframe document.
+          Also watch inserted and removed elements.
+        */
+
+        flashcardModeObserver.observe(frameDocument.documentElement, {
+            attributes:true,
+            attributeFilter:["class"],
+            childList:true,
+            subtree:true
+        });
+
+        updateFlashcardFullscreen();
+
+    } catch(error) {
+        console.log("Could not monitor flashcard study mode.");
+    }
+}
+
+/* CHECK EXAM FEATURE ACCESS */
 
 function canOpenPage(pageFile) {
 
@@ -1800,10 +1966,10 @@ function canOpenPage(pageFile) {
     return true;
 }
 
-function closeMoreMenu() {
+/* MORE MENU */
 
+function closeMoreMenu() {
     moreMenu.classList.remove("open");
-    moreToggle.classList.remove("active");
     moreToggle.setAttribute("aria-expanded","false");
 }
 
@@ -1816,20 +1982,6 @@ function setActiveNav(pageFile) {
             link.dataset.page === pageFile
         );
     });
-
-    const morePages = [
-        "mock-test.html",
-        "test-result.html",
-        "study-planner.html",
-        "answer-evaluation.html",
-        "current-affairs.html",
-        "profile.html"
-    ];
-
-    moreToggle.classList.toggle(
-        "active",
-        morePages.includes(pageFile)
-    );
 }
 
 function stopFrameObservers() {
@@ -1850,6 +2002,8 @@ function stopFrameObservers() {
     }
 }
 
+/* SYNC EMBEDDED PAGE HEIGHT */
+
 function syncFrameHeight() {
 
     if (
@@ -1862,6 +2016,15 @@ function syncFrameHeight() {
         const doc = pageFrame.contentDocument;
 
         if (!doc.body) return;
+
+        if (
+            isFlashcardStudyMode(doc) ||
+            document.body.classList.contains("flashcard-fullscreen")
+        ) {
+            pageFrame.style.height = "100dvh";
+            updateFlashcardFullscreen();
+            return;
+        }
 
         const body = doc.body;
 
@@ -1889,6 +2052,8 @@ function scheduleFrameHeight() {
     },100);
 }
 
+/* OPEN PAGE */
+
 function openPage(targetHref,pushHash=true) {
 
     const cleanFile = (targetHref || "dashboard.html")
@@ -1905,6 +2070,7 @@ function openPage(targetHref,pushHash=true) {
         !embeddedPages.has(cleanFile)
     ) {
 
+        clearFlashcardFullscreen();
         stopFrameObservers();
 
         pageFrame.classList.add("hidden");
@@ -1932,6 +2098,7 @@ function openPage(targetHref,pushHash=true) {
         pageFrame.classList.add("hidden");
         pageFrame.style.height = "0px";
 
+        clearFlashcardFullscreen();
         setActiveNav("dashboard.html");
 
         return;
@@ -1947,6 +2114,7 @@ function openPage(targetHref,pushHash=true) {
 
     if (!currentSrc.endsWith(targetSrc)) {
 
+        clearFlashcardFullscreen();
         stopFrameObservers();
 
         pageFrame.style.height = "0px";
@@ -1955,6 +2123,7 @@ function openPage(targetHref,pushHash=true) {
     } else {
 
         syncFrameHeight();
+        updateFlashcardFullscreen();
 
     }
 
@@ -1972,6 +2141,7 @@ function openPage(targetHref,pushHash=true) {
 pageFrame.addEventListener("load",() => {
 
     stopFrameObservers();
+    watchFlashcardMode();
 
     try {
 
@@ -2008,6 +2178,29 @@ pageFrame.addEventListener("load",() => {
                 max-width:100% !important;
                 margin:0 !important;
                 padding:0 !important;
+            }
+
+            body.study-mode,
+            body.study-mode .notes-page {
+                width:100% !important;
+                height:100dvh !important;
+                min-height:100dvh !important;
+                margin:0 !important;
+                padding:0 !important;
+                overflow:hidden !important;
+                background:#080d20 !important;
+            }
+
+            body.study-mode #studySection {
+                position:fixed !important;
+                inset:0 !important;
+                width:100vw !important;
+                height:100dvh !important;
+                min-height:100dvh !important;
+                max-height:100dvh !important;
+                margin:0 !important;
+                border-radius:0 !important;
+                z-index:999999 !important;
             }
         `;
 
@@ -2047,6 +2240,7 @@ pageFrame.addEventListener("load",() => {
 
             setTimeout(() => {
                 syncFrameHeight();
+                updateFlashcardFullscreen();
                 loadDashboard();
             },150);
         });
@@ -2055,6 +2249,7 @@ pageFrame.addEventListener("load",() => {
 
             setTimeout(() => {
                 syncFrameHeight();
+                updateFlashcardFullscreen();
                 loadDashboard();
             },100);
         });
@@ -2083,6 +2278,7 @@ pageFrame.addEventListener("load",() => {
         }
 
         syncFrameHeight();
+        updateFlashcardFullscreen();
 
         setTimeout(syncFrameHeight,200);
         setTimeout(syncFrameHeight,600);
@@ -2126,7 +2322,7 @@ document.addEventListener("click",e => {
     }
 });
 
-/* MORE MENU */
+/* TOP RIGHT MORE BUTTON */
 
 moreToggle.addEventListener("click",e => {
 
@@ -2134,13 +2330,13 @@ moreToggle.addEventListener("click",e => {
 
     const isOpen = moreMenu.classList.toggle("open");
 
-    moreToggle.classList.toggle("active",isOpen);
-
     moreToggle.setAttribute(
         "aria-expanded",
         String(isOpen)
     );
 });
+
+/* CLOSE MORE WHEN CLICKING OUTSIDE */
 
 document.addEventListener("click",e => {
 
@@ -2181,6 +2377,7 @@ if (window.location.hash) {
 /* LOGOUT */
 
 function logout() {
+    clearFlashcardFullscreen();
 
     localStorage.removeItem("isLoggedIn");
     localStorage.removeItem("userRole");
