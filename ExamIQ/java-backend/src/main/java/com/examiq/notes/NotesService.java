@@ -14,6 +14,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
@@ -46,9 +47,16 @@ public class NotesService {
     @Value("${python.ai.service.url:http://localhost:5000}")
     private String pythonAiUrl;
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate = createRestTemplate();
     private final ObjectMapper mapper = new ObjectMapper();
     private final ExecutorService executor = Executors.newFixedThreadPool(3);
+
+    private static RestTemplate createRestTemplate() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5_000);
+        factory.setReadTimeout(180_000);
+        return new RestTemplate(factory);
+    }
 
     @PreDestroy
     public void shutdown() {
@@ -134,8 +142,8 @@ public class NotesService {
         doc.mimeType = stored.mimeType();
         doc.storagePath = stored.storageRelativePath();
         doc.fileSize = stored.fileSize();
-        doc.subject = (subject != null && !subject.isBlank()) ? subject.trim() : null;
-        doc.exam = (exam != null && !exam.isBlank()) ? exam.trim() : u.getSelectedExam();
+        doc.subject = (subject != null && !subject.isBlank()) ? truncate(subject.trim(), 115) : null;
+        doc.exam = (exam != null && !exam.isBlank()) ? truncate(exam.trim(), 115) : truncate(u.getSelectedExam(), 115);
         doc.processingStatus = "PROCESSING";
         doc.progressPercent = 15;
         doc.statusMessage = "Validating & extracting document text...";
@@ -211,11 +219,11 @@ public class NotesService {
             doc.statusMessage = "Saving deck and flashcards...";
             doc.pageCount = intVal(aiData.get("pageCount"), 1);
             doc.ocrUsed = Boolean.TRUE.equals(aiData.get("ocrUsed"));
-            doc.aiProvider = strVal(aiData.get("aiProvider"), "pixie-nlp");
+            doc.aiProvider = truncate(strVal(aiData.get("aiProvider"), "pixie-nlp"), 60);
             doc.wordCount = intVal(aiData.get("wordCount"), 0);
             doc.extractedPreview = strVal(aiData.get("extractedPreview"), "");
             if (doc.subject == null || doc.subject.isBlank()) {
-                doc.subject = strVal(aiData.get("detectedSubject"), "Study Notes");
+                doc.subject = truncate(strVal(aiData.get("detectedSubject"), "Study Notes"), 115);
             }
 
             // Charge monthly quota atomically ONLY after extraction & AI analysis succeed cleanly
@@ -243,9 +251,9 @@ public class NotesService {
             FlashcardDeck deck = new FlashcardDeck();
             deck.documentId = doc.id;
             deck.userId = u.getId();
-            deck.title = doc.originalFilename;
-            deck.subject = doc.subject;
-            deck.exam = doc.exam;
+            deck.title = truncate(doc.originalFilename, 295);
+            deck.subject = truncate(doc.subject, 115);
+            deck.exam = truncate(doc.exam, 115);
             deck.cardCount = rawCards.size();
             deck = db.save(deck);
 
@@ -586,16 +594,16 @@ public class NotesService {
             }
             deck.currentIndex = 0;
         } else if (resetChapter != null && !resetChapter.isBlank()) {
-            int firstInChapter = 0;
+            int firstInChapter = -1;
             for (int i = 0; i < cards.size(); i++) {
                 Flashcard c = cards.get(i);
                 if (resetChapter.equalsIgnoreCase(c.chapter)) {
-                    if (firstInChapter == 0) firstInChapter = i;
+                    if (firstInChapter < 0) firstInChapter = i;
                     c.revisionStatus = "NEW";
                     db.save(c);
                 }
             }
-            deck.currentIndex = firstInChapter;
+            deck.currentIndex = Math.max(0, firstInChapter);
         } else {
             // Apply single-card status update or bulk map/arrays
             Long targetCardId = parseLong(body.get("cardId"));

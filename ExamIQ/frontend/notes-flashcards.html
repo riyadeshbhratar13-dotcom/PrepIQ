@@ -1081,7 +1081,7 @@ function clearSelectedFile(){
 
 /* FILE VALIDATION */
 async function validatePDF(file){
- if(!window.pdfjsLib)throw new Error("PDF validation library could not load. Please refresh the page and try again.");
+ if(!window.pdfjsLib)return {valid:true,requiresBackendCheck:true,warning:"Browser preview library unavailable; Pixie backend will extract and validate your PDF."};
  window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
  const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
  if(!pdf.numPages)return {valid:false,reason:"This PDF has no pages."};
@@ -1101,7 +1101,7 @@ async function validatePDF(file){
  return {valid:false,reason:"This PDF appears to be blank. No readable text or page images were found."};
 }
 async function validateDOCX(file){
- if(!window.mammoth)throw new Error("Word validation library could not load. Please refresh the page and try again.");
+ if(!window.mammoth)return {valid:true,requiresBackendCheck:true,warning:"Browser preview library unavailable; Pixie backend will extract and validate your Word document."};
  const buffer=await file.arrayBuffer();
  const result=await window.mammoth.extractRawText({arrayBuffer:buffer});
  if((result.value||"").replace(/\s+/g,"").length>0)return {valid:true,hasText:true};
@@ -1113,7 +1113,7 @@ async function validateDOCX(file){
  return {valid:false,reason:"This Word document appears to be blank. No readable text was found."};
 }
 async function validatePPTX(file){
- if(!window.JSZip)throw new Error("PowerPoint validation library could not load. Please refresh the page and try again.");
+ if(!window.JSZip)return {valid:true,requiresBackendCheck:true,warning:"Browser preview library unavailable; Pixie backend will extract and validate your PowerPoint presentation."};
  const zip=await window.JSZip.loadAsync(await file.arrayBuffer());
  const slidePaths=Object.keys(zip.files).filter(path=>/^ppt\/slides\/slide\d+\.xml$/i.test(path)&&!zip.files[path].dir);
  if(!slidePaths.length)return {valid:false,reason:"No slides were found in this PowerPoint presentation."};
@@ -1300,7 +1300,7 @@ document.getElementById("pdfInput").addEventListener("change",async e=>{
   selectedFile=file;
   document.getElementById("fileName").textContent=file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB";
   if(validation.requiresOCR)showStatus("Image/scanned pages detected — Pixie backend OCR will extract the text automatically! Click 'Analyze & Create Flashcards ✨'.","info");
-  else if(validation.requiresBackendCheck)showStatus("Legacy "+extension.toUpperCase()+" file ready — Pixie backend will extract and analyze its full contents! Click 'Analyze & Create Flashcards ✨'.","info");
+  else if(validation.requiresBackendCheck)showStatus(validation.warning||("File ready — Pixie backend will extract and analyze "+extension.toUpperCase()+" contents! Click 'Analyze & Create Flashcards ✨'."),"info");
   else showStatus("Your "+extension.toUpperCase()+" file is validated and ready! Click 'Analyze & Create Flashcards ✨' to generate flashcards.","success");
  }catch(error){clearSelectedFile();showStatus(error.message||"Pixie couldn't inspect this file.","error")}
  finally{fileValidationInProgress=false;updateUploadButton()}
@@ -1602,7 +1602,17 @@ document.getElementById("askHintBtn").addEventListener("click",()=>{
 async function askPixieStudyRag(){
  const inp=document.getElementById("ragStudyInput"),btn=document.getElementById("ragStudyBtn"),box=document.getElementById("ragStudyReply");
  const q=(inp.value||"").trim();
- if(!q||!currentDeck||!hasBackendApi()||!hasAuthSession())return;
+ if(!q){
+  box.classList.remove("hidden");
+  box.textContent="Type a question above and Pixie will answer directly from your uploaded notes and flashcards.";
+  inp.focus();
+  return;
+ }
+ if(!currentDeck||!hasBackendApi()||!hasAuthSession()){
+  box.classList.remove("hidden");
+  box.textContent="Please log in and open a flashcard deck first to ask Pixie about your notes.";
+  return;
+ }
  btn.disabled=true;
  box.classList.remove("hidden");
  box.textContent="Pixie is searching your uploaded notes & flashcards... ✨";

@@ -193,8 +193,11 @@ async function handleUserMessage(text) {
     const lower = text.toLowerCase();
     const results = JSON.parse(localStorage.getItem("examiq_results") || "[]");
     const latest = results[results.length - 1];
+    const token = localStorage.getItem("examiq_token") || "";
+    const selectedDocId = ragScopeEl.value ? Number(ragScopeEl.value) : null;
+    const isExplicitNotesQuery = lower.includes("note") || lower.includes("flashcard") || lower.includes("pdf") || lower.includes("deck") || selectedDocId !== null;
 
-    if (lower.includes("study") || lower.includes("plan") || lower.includes("today")) {
+    if (selectedDocId === null && !isExplicitNotesQuery && (lower.includes("study") || lower.includes("plan") || lower.includes("today"))) {
         try {
             const examId = targetExam.toLowerCase().includes("jee") ? 1 : targetExam.toLowerCase().includes("neet") ? 2 : targetExam.toLowerCase().includes("ssc") ? 3 : 4;
             const res = await fetch(AI_BASE + "/api/ai/study-plan", {
@@ -213,7 +216,7 @@ async function handleUserMessage(text) {
         return;
     }
 
-    if (lower.includes("weak") || lower.includes("score") || lower.includes("improve")) {
+    if (selectedDocId === null && !isExplicitNotesQuery && (lower.includes("weak") || lower.includes("score") || lower.includes("improve"))) {
         if (latest && latest.weakTopics && latest.weakTopics.length) {
             addMessage(`In your last ${latest.exam} test (${latest.score}%), focus on: ${latest.weakTopics.join(", ")}. Practice 10 targeted questions from those topics before your next test!`, "bot");
         } else {
@@ -222,14 +225,10 @@ async function handleUserMessage(text) {
         return;
     }
 
-    if (lower.includes("motivate") || lower.includes("tired") || lower.includes("stress")) {
+    if (selectedDocId === null && !isExplicitNotesQuery && (lower.includes("motivate") || lower.includes("tired") || lower.includes("stress"))) {
         addMessage(`You've got this, ${studentName}! ✨ Consistency beats intensity — even 2 focused chapters today brings you closer to cracking ${targetExam}!`, "bot");
         return;
     }
-
-    const token = localStorage.getItem("examiq_token") || "";
-    const selectedDocId = ragScopeEl.value ? Number(ragScopeEl.value) : null;
-    const isExplicitNotesQuery = lower.includes("note") || lower.includes("flashcard") || lower.includes("pdf") || lower.includes("deck") || selectedDocId !== null;
 
     if (token && (indexedNotesCount > 0 || isExplicitNotesQuery)) {
         try {
@@ -248,8 +247,16 @@ async function handleUserMessage(text) {
                     addMessage(rag.answer, "bot");
                     return;
                 }
+            } else if (isExplicitNotesQuery) {
+                addMessage("I couldn't reach your uploaded Notes & Flashcards service right now. Please make sure the backend is running and try again.", "bot");
+                return;
             }
-        } catch (_) {}
+        } catch (_) {
+            if (isExplicitNotesQuery) {
+                addMessage("I couldn't reach your uploaded Notes & Flashcards service right now. Please check your connection and try again.", "bot");
+                return;
+            }
+        }
     }
 
     try {
