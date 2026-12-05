@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrepIQ | Mnemonics</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+body { background: linear-gradient(160deg, #EAF2FA 0%, #F2EEFF 100%); color: #142B4A; min-height: 100vh; padding: 28px 18px; }
+.container { max-width: 880px; margin: auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; gap: 12px; }
+.logo { font-size: 24px; font-weight: 800; color: #315C85; text-decoration: none; }
+.back { text-decoration: none; color: #315C85; font-weight: 700; font-size: 14px; }
+.card { background: white; border: 1px solid #DCE5EF; border-radius: 18px; padding: 24px; margin-bottom: 16px; box-shadow: 0 6px 20px rgba(20,43,74,0.04); }
+.mnemonic-card { background: #EAF2FA; border-radius: 14px; padding: 18px; margin-bottom: 12px; border-left: 4px solid #315C85; }
+.mnemonic-card h3 { margin-bottom: 6px; color: #142B4A; }
+.mnemonic-card p { color: #6F8299; font-size: 14px; line-height: 1.6; }
+.mnemonic-tag { display: inline-block; background: #315C85; color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-right: 6px; margin-bottom: 8px; }
+.search-box { padding: 12px 16px; border: 1px solid #DCE5EF; border-radius: 10px; width: 100%; font-size: 14px; margin-bottom: 18px; background: white; }
+.btn { padding: 11px 20px; border-radius: 10px; background: #315C85; color: white; text-decoration: none; font-weight: 600; display: inline-block; margin-top: 14px; border: none; cursor: pointer; font-size: 14px; }
+.btn:hover { background: #23476A; }
+.empty-state { text-align: center; padding: 40px; color: #6F8299; }
+</style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <a href="dashboard.html" class="logo">PrepIQ 🩵</a>
+        <a href="dashboard.html" class="back">← Back to Dashboard</a>
+    </header>
+
+    <h1 style="margin-bottom: 8px;">Mnemonics & Memory Aids 🧠</h1>
+    <p style="color: #6F8299; margin-bottom: 18px;">Quick memory tricks to help you remember key concepts for your exams.</p>
+
+    <input type="text" id="mnemonicSearch" class="search-box" placeholder="Search mnemonics by topic or exam...">
+
+    <div id="mnemonicList"></div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 12px;">Add Your Own Mnemonic</h3>
+        <p style="color: #6F8299; margin-bottom: 12px;">Create a personal memory aid for any topic you're studying.</p>
+        <input type="text" id="newMnemonicTopic" placeholder="Topic (e.g., Planets, Taxonomy)" style="padding: 12px; border: 1px solid #DCE5EF; border-radius: 10px; width: 100%; margin-bottom: 12px; font-size: 14px;">
+        <input type="text" id="newMnemonicText" placeholder="Mnemonic (e.g., My Very Educated Mother Just Served Us Noodles)" style="padding: 12px; border: 1px solid #DCE5EF; border-radius: 10px; width: 100%; margin-bottom: 12px; font-size: 14px;">
+        <button class="btn" onclick="addMnemonic()">Save Mnemonic</button>
+    </div>
+</div>
+
+<script>
+const defaultMnemonics = [
+    { topic: "Planets Order", mnemonic: "My Very Educated Mother Just Served Us Noodles", exam: "General", explanation: "Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune" },
+    { topic: "Taxonomy Ranks", mnemonic: "Did King Phillip Come Over For Good Spaghetti?", exam: "NEET / Biology", explanation: "Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species" },
+    { topic: "Rainbow Colors", mnemonic: "VIBGYOR", exam: "General Science", explanation: "Violet, Indigo, Blue, Green, Yellow, Orange, Red" },
+    { topic: "Trigonometry Signs", mnemonic: "All Students Take Calculus", exam: "JEE / Math", explanation: "All positive (Q1), Sine positive (Q2), Tangent positive (Q3), Cosine positive (Q4)" },
+    { topic: "Oxidation Rules", mnemonic: "OIL RIG", exam: "JEE / NEET Chemistry", explanation: "Oxidation Is Loss, Reduction Is Gain (of electrons)" },
+    { topic: "Constitution Articles", mnemonic: "246 Lists, 263 Council, 280 Finance", exam: "UPSC / MPSC Polity", explanation: "Article 246 (Three Lists), Article 263 (Inter-State Council), Article 280 (Finance Commission)" },
+    { topic: "BODMAS", mnemonic: "Brackets, Orders, Division, Multiplication, Addition, Subtraction", exam: "SSC / Banking Math", explanation: "Order of operations in mathematical expressions" }
+];
+
+let mnemonics = JSON.parse(localStorage.getItem("prepiq_mnemonics") || "[]");
+if (!mnemonics.length) mnemonics = [...defaultMnemonics];
+
+const searchInput = document.getElementById("mnemonicSearch");
+const mnemonicList = document.getElementById("mnemonicList");
+
+function renderMnemonics(filter = "") {
+    const term = filter.toLowerCase();
+    const filtered = mnemonics.filter(m =>
+        m.topic.toLowerCase().includes(term) ||
+        m.mnemonic.toLowerCase().includes(term) ||
+        m.exam.toLowerCase().includes(term)
+    );
+
+    if (!filtered.length) {
+        mnemonicList.innerHTML = '<div class="empty-state">No mnemonics found matching your search.</div>';
+        return;
+    }
+
+    mnemonicList.innerHTML = filtered.map(m => `
+        <div class="mnemonic-card">
+            <div>
+                <span class="mnemonic-tag">${m.exam}</span>
+                <h3>${m.topic}</h3>
+                <p><strong>Mnemonic:</strong> ${m.mnemonic}</p>
+                <p><strong>Stands for:</strong> ${m.explanation}</p>
+            </div>
+        </div>
+    `).join("");
+}
+
+searchInput.addEventListener("input", (e) => renderMnemonics(e.target.value));
+
+function addMnemonic() {
+    const topic = document.getElementById("newMnemonicTopic").value.trim();
+    const text = document.getElementById("newMnemonicText").value.trim();
+
+    if (!topic || !text) {
+        alert("Please enter both topic and mnemonic text.");
+        return;
+    }
+
+    mnemonics.push({
+        topic,
+        mnemonic: text,
+        exam: "Custom",
+        explanation: "User-created mnemonic"
+    });
+
+    localStorage.setItem("prepiq_mnemonics", JSON.stringify(mnemonics));
+    document.getElementById("newMnemonicTopic").value = "";
+    document.getElementById("newMnemonicText").value = "";
+    renderMnemonics();
+}
+
+renderMnemonics();
+</script>
+
+<script src="config.js"></script>
+
+</body>
+</html>

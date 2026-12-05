@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrepIQ | Study History</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+body { background: linear-gradient(160deg, #EAF2FA 0%, #F2EEFF 100%); color: #142B4A; min-height: 100vh; padding: 28px 18px; }
+.container { max-width: 880px; margin: auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; gap: 12px; }
+.logo { font-size: 24px; font-weight: 800; color: #315C85; text-decoration: none; }
+.back { text-decoration: none; color: #315C85; font-weight: 700; font-size: 14px; }
+.card { background: white; border: 1px solid #DCE5EF; border-radius: 18px; padding: 24px; margin-bottom: 16px; box-shadow: 0 6px 20px rgba(20,43,74,0.04); }
+.history-card { border: 1px solid #DCE5EF; border-radius: 14px; padding: 18px; margin-bottom: 12px; background: white; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.history-info h4 { margin-bottom: 4px; color: #142B4A; }
+.history-info p { color: #6F8299; font-size: 13px; margin-bottom: 0; }
+.history-meta { display: flex; gap: 8px; font-size: 12px; color: #6F8299; margin-bottom: 8px; }
+.score-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.score-badge.high { background: #DDF1E7; color: #276749; }
+.score-badge.medium { background: #FFF0D9; color: #925400; }
+.score-badge.low { background: #FDECEF; color: #A63446; }
+.empty-state { text-align: center; padding: 40px; color: #6F8299; }
+.btn { padding: 11px 20px; border-radius: 10px; background: #315C85; color: white; text-decoration: none; font-weight: 600; display: inline-block; margin-top: 14px; border: none; cursor: pointer; font-size: 14px; }
+.btn:hover { background: #23476A; }
+</style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <a href="dashboard.html" class="logo">PrepIQ 🩵</a>
+        <a href="dashboard.html" class="back">← Back to Dashboard</a>
+    </header>
+
+    <h1 style="margin-bottom: 8px;">Study History 🕘</h1>
+    <p style="color: #6F8299; margin-bottom: 18px;">Track your mock tests, syllabus progress, and study sessions over time.</p>
+
+    <div id="historyList"></div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 12px;">Quick Actions</h3>
+        <p style="color: #6F8299; margin-bottom: 12px;">Start a new study session or review your progress.</p>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="mock-test.html" class="btn">Take a Mock Test</a>
+            <a href="syllabus.html" class="btn" style="background: #DCE5EF; color: #142B4A;">Update Syllabus</a>
+            <a href="test-result.html" class="btn">View All Test Results</a>
+        </div>
+    </div>
+</div>
+
+<script>
+const defaultHistory = [
+    { activity: "JEE Mains Mock Test", exam: "JEE Mains", score: 78, date: "2026-01-15", type: "mock-test" },
+    { activity: "Physics Syllabus Progress", exam: "JEE Mains", score: 65, date: "2026-01-14", type: "syllabus" },
+    { topic: "Current Affairs Digest", exam: "UPSC CSE", score: 100, date: "2026-01-13", type: "current-affairs" },
+    { activity: "Answer Evaluation", exam: "UPSC CSE", score: 82, date: "2026-01-12", type: "answer-evaluation" },
+    { activity: "NEET Mock Test", exam: "NEET", score: 71, date: "2026-01-10", type: "mock-test" }
+];
+
+let history = JSON.parse(localStorage.getItem("prepiq_study_history") || "[]");
+if (!history.length) history = [...defaultHistory];
+
+const historyList = document.getElementById("historyList");
+
+function getScoreClass(score) {
+    if (score >= 70) return "high";
+    if (score >= 50) return "medium";
+    return "low";
+}
+
+function renderHistory() {
+    if (!history.length) {
+        historyList.innerHTML = '<div class="empty-state">No study history yet. Start taking mock tests or updating your syllabus to see your progress here.</div>';
+        return;
+    }
+
+    const sorted = [...history].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    historyList.innerHTML = sorted.map(item => {
+        const badgeClass = getScoreClass(item.score);
+        const dateStr = new Date(item.date).toLocaleDateString();
+        const typeLabel = item.type === "mock-test" ? "Mock Test" :
+                          item.type === "syllabus" ? "Syllabus Progress" :
+                          item.type === "current-affairs" ? "Current Affairs" :
+                          item.type === "answer-evaluation" ? "Answer Evaluation" : "Study Session";
+
+        return `
+            <div class="history-card">
+                <div class="history-info">
+                    <h4>${item.activity || item.topic}</h4>
+                    <div class="history-meta">
+                        <span>🎯 ${item.exam}</span>
+                        <span>📝 ${typeLabel}</span>
+                        <span>📅 ${dateStr}</span>
+                    </div>
+                    <p>${item.type === "mock-test" ? `Scored ${item.score}% on this practice test.` : item.type === "syllabus" ? `Updated ${item.score}% of your syllabus chapters.` : item.type === "current-affairs" ? "Completed today's current affairs review." : item.type === "answer-evaluation" ? `Evaluated an answer with ${item.score}% accuracy.` : "Completed a study session."}</p>
+                </div>
+                <span class="score-badge ${badgeClass}">${item.score}%</span>
+            </div>
+        `;
+    }).join("");
+}
+
+renderHistory();
+</script>
+
+<script src="config.js"></script>
+
+</body>
+</html>
