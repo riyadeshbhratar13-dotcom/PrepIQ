@@ -1,0 +1,1878 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixieIQ | Syllabus Tracker</title>
+
+<style>
+:root {
+    --navy:#142B4A;
+    --blue:#315C85;
+    --powder:#A9C7E8;
+    --ice:#EAF2FA;
+    --silver:#DCE5EF;
+    --muted:#8293A7;
+    --white:#FFFFFF;
+    --green:#39785C;
+    --green-bg:#DDF1E7;
+    --orange:#A66A24;
+    --orange-bg:#FFF0D9;
+}
+
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:var(--ice);
+    color:var(--navy);
+}
+
+header {
+    background:var(--navy);
+    color:white;
+    padding:20px 6%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+header h2 { margin:0; }
+
+header a {
+    color:white;
+    text-decoration:none;
+    background:#315C85;
+    padding:10px 16px;
+    border-radius:9px;
+}
+
+.container {
+    max-width:1050px;
+    margin:30px auto;
+    padding:0 18px;
+}
+
+h1 { margin-bottom:8px; }
+
+.subtitle {
+    color:var(--muted);
+    margin-top:0;
+}
+
+.panel {
+    background:white;
+    padding:22px;
+    border-radius:16px;
+    margin-bottom:20px;
+    box-shadow:0 4px 18px rgba(20,43,74,.06);
+}
+
+label {
+    display:block;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+
+select,input {
+    width:100%;
+    padding:12px;
+    border:1px solid var(--silver);
+    border-radius:9px;
+    font-size:14px;
+    color:var(--navy);
+    background:white;
+}
+
+select:focus,input:focus {
+    outline:2px solid var(--powder);
+}
+
+.selector-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:18px;
+}
+
+.progress-top {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+}
+
+.progress-track {
+    height:11px;
+    background:var(--silver);
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:14px;
+}
+
+.progress-fill {
+    height:100%;
+    width:0%;
+    background:var(--green);
+    transition:width .2s;
+}
+
+.stats {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:15px;
+}
+
+.stat {
+    background:var(--ice);
+    padding:9px 13px;
+    border-radius:9px;
+    font-size:13px;
+}
+
+.subject-card {
+    background:white;
+    border:1px solid var(--silver);
+    border-radius:13px;
+    margin-bottom:13px;
+    overflow:hidden;
+}
+
+.subject-head {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:17px;
+}
+
+.expand-btn {
+    border:0;
+    background:transparent;
+    color:var(--navy);
+    font-weight:bold;
+    cursor:pointer;
+    flex:1;
+    text-align:left;
+    font-size:15px;
+    min-width:0;
+}
+
+.subject-info {
+    display:block;
+    color:var(--muted);
+    font-size:12px;
+    margin-top:5px;
+}
+
+.arrow {
+    display:inline-block;
+    margin-right:8px;
+}
+
+.delete-btn {
+    background:#FCEBEC;
+    color:#A33C42;
+    border:0;
+    border-radius:8px;
+    padding:8px 11px;
+    cursor:pointer;
+}
+
+.subject-content {
+    display:none;
+    padding:0 17px 17px;
+}
+
+.subject-card.open .subject-content {
+    display:block;
+}
+
+.chapter-row {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(145px,190px) auto;
+    align-items:center;
+    gap:10px;
+    padding:11px 0;
+    border-top:1px solid #EDF1F5;
+}
+
+.chapter-name {
+    font-size:14px;
+    overflow-wrap:anywhere;
+}
+
+.status {
+    font-size:13px;
+    padding:9px;
+}
+
+.chapter-delete {
+    background:transparent;
+    color:#A33C42;
+    border:0;
+    cursor:pointer;
+    font-size:17px;
+}
+
+.add-row {
+    display:flex;
+    gap:9px;
+    margin-top:15px;
+}
+
+.add-row input { flex:1; }
+
+.primary-btn {
+    border:0;
+    background:var(--blue);
+    color:white;
+    border-radius:9px;
+    padding:11px 16px;
+    cursor:pointer;
+    white-space:nowrap;
+}
+
+.primary-btn:hover { background:var(--navy); }
+
+.secondary-btn {
+    border:0;
+    background:var(--ice);
+    color:var(--navy);
+    border-radius:9px;
+    padding:11px 16px;
+    cursor:pointer;
+}
+
+.empty {
+    text-align:center;
+    padding:30px;
+    color:var(--muted);
+}
+
+.note {
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.6;
+    margin-top:12px;
+}
+
+@media(max-width:600px) {
+    .chapter-row {
+        grid-template-columns:1fr;
+    }
+    .chapter-delete {
+        justify-self:end;
+    }
+    .add-row {
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>PixieIQ 🩵</h2>
+    <a href="dashboard.html">← Dashboard</a>
+</header>
+
+<main class="container">
+
+    <h1>Syllabus Tracker</h1>
+    <p class="subtitle">Organise your subjects, track chapters and monitor your preparation.</p>
+
+    <section class="panel">
+        <div class="selector-grid">
+
+            <div>
+                <label for="examSelect">Select your exam</label>
+                <select id="examSelect"></select>
+            </div>
+
+            <div id="variantArea" style="display:none">
+                <label id="variantLabel" for="variantSelect">Choose your paper</label>
+                <select id="variantSelect"></select>
+            </div>
+
+        </div>
+        <p class="note" id="examNote"></p>
+    </section>
+
+    <section class="panel">
+        <div class="progress-top">
+            <div>
+                <strong>Overall Syllabus Progress</strong>
+                <div class="subtitle" id="progressText">0% completed</div>
+            </div>
+            <h2 id="progressPercent">0%</h2>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="stats">
+            <span class="stat" id="totalStat">Total: 0</span>
+            <span class="stat" id="completedStat">Completed: 0</span>
+            <span class="stat" id="progressStat">In Progress: 0</span>
+            <span class="stat" id="pendingStat">Not Started: 0</span>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="progress-top">
+            <h2>My Subjects</h2>
+            <button class="primary-btn" id="addSubjectBtn">+ Add Subject</button>
+        </div>
+        <p class="subtitle">Expand any subject to update its individual chapters.</p>
+        <div id="subjectsArea"></div>
+    </section>
+
+</main>
+
+<script src="config.js"></script>
+<script src="exam-guard.js"></script>
+<script>ExamGuard.attach("examSelect");</script>
+<script>
+const API_BASE = (window.EXAMIQ_CONFIG && typeof window.EXAMIQ_CONFIG.API_BASE === "string") ? window.EXAMIQ_CONFIG.API_BASE : "http://localhost:8080";
+/* -----------------------------------------
+   EXAM SYLLABUS DATA
+------------------------------------------ */
+
+const syllabusData = {
+
+"UPSC CSE": [
+["Prelims General Studies",[
+"Current Events",
+"History of India and Indian National Movement",
+"Indian and World Geography",
+"Indian Polity and Governance",
+"Indian Economy and Social Development",
+"Environment, Ecology and Biodiversity",
+"General Science"
+]],
+["Prelims CSAT",[
+"Comprehension",
+"Interpersonal and Communication Skills",
+"Logical Reasoning",
+"Analytical Ability",
+"Decision Making",
+"Problem Solving",
+"General Mental Ability",
+"Basic Numeracy",
+"Data Interpretation"
+]],
+["Mains GS Paper I",[
+"Indian Heritage and Culture",
+"Modern Indian History",
+"World History",
+"Indian Society",
+"Physical Geography",
+"Resources and Industries",
+"Geophysical Phenomena"
+]],
+["Mains GS Paper II",[
+"Indian Constitution",
+"Federalism",
+"Parliament and State Legislatures",
+"Executive and Judiciary",
+"Governance",
+"Social Justice",
+"International Relations"
+]],
+["Mains GS Paper III",[
+"Indian Economy",
+"Budgeting",
+"Agriculture",
+"Science and Technology",
+"Environment",
+"Disaster Management",
+"Internal Security"
+]],
+["Mains GS Paper IV",[
+"Ethics and Human Interface",
+"Attitude",
+"Emotional Intelligence",
+"Thinkers and Philosophers",
+"Public Service Values",
+"Probity in Governance",
+"Case Studies"
+]],
+["Mains Essay",[
+"Essay Practice",
+"Social Issues",
+"Political Issues",
+"Economic Issues",
+"Environmental Issues",
+"Science and Technology Issues"
+]]
+],
+
+"MPSC": [
+["Prelims General Studies",[
+"History of India",
+"History of Maharashtra",
+"Geography of India",
+"Geography of Maharashtra",
+"Indian Constitution",
+"Maharashtra Administration",
+"Indian Economy",
+"Maharashtra Economy",
+"Environment and Ecology",
+"General Science",
+"Current Affairs"
+]],
+["Prelims CSAT",[
+"Comprehension",
+"Logical Reasoning",
+"Analytical Ability",
+"Decision Making",
+"Basic Numeracy",
+"Data Interpretation",
+"Interpersonal Skills"
+]],
+["Mains Marathi",[
+"Marathi Grammar",
+"Vocabulary",
+"Comprehension",
+"Translation",
+"Precis Writing",
+"Essay Writing"
+]],
+["Mains English",[
+"English Grammar",
+"Vocabulary",
+"Comprehension",
+"Precis Writing",
+"Translation",
+"Essay Writing"
+]],
+["Mains Essay",[
+"Social Issues",
+"Political Issues",
+"Economic Issues",
+"Environmental Issues",
+"Maharashtra-related Issues"
+]],
+["Mains General Studies I",[
+"Indian Heritage and Culture",
+"Modern Indian History",
+"Maharashtra History",
+"Indian Society",
+"Geography of India",
+"Geography of Maharashtra"
+]],
+["Mains General Studies II",[
+"Indian Constitution",
+"Governance",
+"Public Administration",
+"Social Justice",
+"International Relations"
+]],
+["Mains General Studies III",[
+"Indian Economy",
+"Maharashtra Economy",
+"Agriculture",
+"Science and Technology",
+"Environment",
+"Disaster Management"
+]],
+["Mains General Studies IV",[
+"Ethics",
+"Integrity",
+"Attitude",
+"Emotional Intelligence",
+"Public Service Values",
+"Case Studies"
+]]
+],
+
+"SSC CGL": [
+["General Intelligence and Reasoning",[
+"Analogies",
+"Classification",
+"Series",
+"Coding and Decoding",
+"Blood Relations",
+"Direction and Distance",
+"Order and Ranking",
+"Syllogism",
+"Venn Diagrams",
+"Non-Verbal Reasoning"
+]],
+["Quantitative Aptitude",[
+"Number System",
+"Percentage",
+"Ratio and Proportion",
+"Average",
+"Profit and Loss",
+"Simple and Compound Interest",
+"Time and Work",
+"Time Speed and Distance",
+"Algebra",
+"Geometry",
+"Mensuration",
+"Trigonometry",
+"Data Interpretation"
+]],
+["English Comprehension",[
+"Vocabulary",
+"Grammar",
+"Sentence Improvement",
+"Error Detection",
+"Fill in the Blanks",
+"Idioms and Phrases",
+"One Word Substitution",
+"Active and Passive Voice",
+"Direct and Indirect Speech",
+"Reading Comprehension"
+]],
+["General Awareness",[
+"History",
+"Geography",
+"Indian Polity",
+"Economics",
+"General Science",
+"Environment",
+"Current Affairs"
+]],
+["Computer Knowledge",[
+"Computer Fundamentals",
+"Hardware and Software",
+"Operating Systems",
+"Internet and Email",
+"Office Applications",
+"Cyber Security"
+]]
+],
+
+"SSC CHSL": [
+["General Intelligence",[
+"Analogy",
+"Classification",
+"Series",
+"Coding and Decoding",
+"Blood Relations",
+"Direction Test",
+"Venn Diagrams",
+"Non-Verbal Reasoning"
+]],
+["Quantitative Aptitude",[
+"Number System",
+"Percentage",
+"Ratio and Proportion",
+"Average",
+"Profit and Loss",
+"Interest",
+"Time and Work",
+"Time Speed and Distance",
+"Algebra",
+"Geometry",
+"Mensuration",
+"Data Interpretation"
+]],
+["English Language",[
+"Vocabulary",
+"Grammar",
+"Sentence Structure",
+"Error Detection",
+"Fill in the Blanks",
+"Synonyms and Antonyms",
+"Idioms and Phrases",
+"Reading Comprehension"
+]],
+["General Awareness",[
+"History",
+"Geography",
+"Indian Polity",
+"Economics",
+"General Science",
+"Current Affairs"
+]],
+["Computer Knowledge",[
+"Computer Fundamentals",
+"Computer Hardware",
+"Software",
+"Operating Systems",
+"Internet",
+"Cyber Security"
+]]
+],
+
+"Banking Exams": [
+["Reasoning Ability",[
+"Puzzles",
+"Seating Arrangement",
+"Input Output",
+"Syllogism",
+"Inequality",
+"Coding and Decoding",
+"Blood Relations",
+"Direction Sense",
+"Alphanumeric Series",
+"Logical Reasoning"
+]],
+["Quantitative Aptitude",[
+"Number Series",
+"Simplification",
+"Approximation",
+"Percentage",
+"Ratio and Proportion",
+"Average",
+"Profit and Loss",
+"Simple and Compound Interest",
+"Time and Work",
+"Time Speed and Distance",
+"Data Interpretation"
+]],
+["English Language",[
+"Reading Comprehension",
+"Cloze Test",
+"Error Detection",
+"Sentence Improvement",
+"Para Jumbles",
+"Fill in the Blanks",
+"Vocabulary"
+]],
+["General and Financial Awareness",[
+"Current Affairs",
+"Banking Awareness",
+"RBI and Monetary Policy",
+"Financial Institutions",
+"Economy",
+"Government Schemes"
+]],
+["Computer Aptitude",[
+"Computer Fundamentals",
+"Hardware and Software",
+"Operating Systems",
+"Networking",
+"Internet",
+"Cyber Security"
+]]
+],
+
+"Railway Exams": [
+["Mathematics",[
+"Number System",
+"BODMAS",
+"Decimals and Fractions",
+"LCM and HCF",
+"Ratio and Proportion",
+"Percentage",
+"Mensuration",
+"Time and Work",
+"Time Speed and Distance",
+"Simple and Compound Interest",
+"Profit and Loss",
+"Algebra",
+"Geometry",
+"Trigonometry",
+"Statistics"
+]],
+["General Intelligence and Reasoning",[
+"Analogies",
+"Classification",
+"Series",
+"Coding and Decoding",
+"Mathematical Operations",
+"Relationships",
+"Direction Sense",
+"Syllogism",
+"Venn Diagrams",
+"Statement and Conclusion",
+"Decision Making"
+]],
+["General Awareness",[
+"Current Affairs",
+"Indian History",
+"Geography",
+"Indian Polity",
+"Indian Economy",
+"General Science",
+"Environment",
+"Sports",
+"Culture"
+]],
+["General Science",[
+"Physics",
+"Chemistry",
+"Life Sciences"
+]]
+],
+
+"NDA": [
+["Mathematics",[
+"Algebra",
+"Matrices and Determinants",
+"Trigonometry",
+"Analytical Geometry",
+"Differential Calculus",
+"Integral Calculus",
+"Differential Equations",
+"Vector Algebra",
+"Statistics",
+"Probability"
+]],
+["English",[
+"Grammar and Usage",
+"Vocabulary",
+"Comprehension",
+"Sentence Arrangement"
+]],
+["Physics",[
+"Physical Properties and States of Matter",
+"Motion",
+"Force and Laws of Motion",
+"Work, Energy and Power",
+"Heat",
+"Sound",
+"Light",
+"Electricity",
+"Magnetism"
+]],
+["Chemistry",[
+"Elements and Compounds",
+"Chemical Reactions",
+"Air and Water",
+"Acids, Bases and Salts",
+"Carbon and its Compounds"
+]],
+["General Science",[
+"Living Organisms",
+"Human Body",
+"Food and Nutrition",
+"Solar System",
+"Scientific Developments"
+]],
+["History and Freedom Movement",[
+"Ancient Indian History",
+"Medieval Indian History",
+"Modern Indian History",
+"Indian Freedom Movement",
+"World History"
+]],
+["Geography",[
+"Earth and its Structure",
+"Latitude and Longitude",
+"Climate",
+"Natural Resources",
+"Indian Geography",
+"World Geography"
+]],
+["Current Events",[
+"National Events",
+"International Events",
+"Sports",
+"Defence",
+"Science and Technology"
+]]
+],
+
+"CDS": [
+["English",[
+"Reading Comprehension",
+"Grammar",
+"Vocabulary",
+"Sentence Completion",
+"Error Detection",
+"Ordering of Words"
+]],
+["General Knowledge",[
+"Physics",
+"Chemistry",
+"Biology",
+"History",
+"Geography",
+"Indian Polity",
+"Economics",
+"Environment",
+"Current Affairs"
+]],
+["Elementary Mathematics",[
+"Arithmetic",
+"Number System",
+"Algebra",
+"Trigonometry",
+"Geometry",
+"Mensuration",
+"Statistics"
+]]
+],
+
+"JEE Main": [
+["Physics",[
+"Units and Measurements",
+"Kinematics",
+"Laws of Motion",
+"Work, Energy and Power",
+"Rotational Motion",
+"Gravitation",
+"Properties of Solids and Liquids",
+"Thermodynamics",
+"Kinetic Theory of Gases",
+"Oscillations and Waves",
+"Electrostatics",
+"Current Electricity",
+"Magnetic Effects of Current and Magnetism",
+"Electromagnetic Induction and Alternating Currents",
+"Electromagnetic Waves",
+"Optics",
+"Dual Nature of Matter and Radiation",
+"Atoms and Nuclei",
+"Electronic Devices",
+"Experimental Skills"
+]],
+["Chemistry",[
+"Some Basic Concepts in Chemistry",
+"Atomic Structure",
+"Chemical Bonding and Molecular Structure",
+"Chemical Thermodynamics",
+"Solutions",
+"Equilibrium",
+"Redox Reactions and Electrochemistry",
+"Chemical Kinetics",
+"Classification of Elements and Periodicity",
+"p-Block Elements",
+"d- and f-Block Elements",
+"Coordination Compounds",
+"Purification and Characterisation of Organic Compounds",
+"Some Basic Principles of Organic Chemistry",
+"Hydrocarbons",
+"Organic Compounds Containing Halogens",
+"Organic Compounds Containing Oxygen",
+"Organic Compounds Containing Nitrogen",
+"Biomolecules",
+"Principles Related to Practical Chemistry"
+]],
+["Mathematics",[
+"Sets, Relations and Functions",
+"Complex Numbers and Quadratic Equations",
+"Matrices and Determinants",
+"Permutations and Combinations",
+"Binomial Theorem",
+"Sequences and Series",
+"Limits, Continuity and Differentiability",
+"Integral Calculus",
+"Differential Equations",
+"Coordinate Geometry",
+"Three Dimensional Geometry",
+"Vector Algebra",
+"Statistics and Probability",
+"Trigonometry"
+]]
+],
+
+"JEE Advanced": [
+["Physics",[
+"General Physics and Measurement",
+"Kinematics",
+"Laws of Motion",
+"Work, Energy and Power",
+"Rotational Motion",
+"Gravitation",
+"Mechanics of Solids and Fluids",
+"Thermal Physics",
+"Electrostatics",
+"Current Electricity",
+"Magnetism",
+"Electromagnetic Induction",
+"Alternating Current",
+"Electromagnetic Waves",
+"Optics",
+"Modern Physics"
+]],
+["Chemistry",[
+"General Topics and Mole Concept",
+"Atomic Structure",
+"Chemical Bonding",
+"States of Matter",
+"Chemical Thermodynamics",
+"Chemical and Ionic Equilibrium",
+"Electrochemistry",
+"Chemical Kinetics",
+"Solid State",
+"Solutions",
+"Periodic Properties",
+"Hydrogen",
+"s-Block Elements",
+"p-Block Elements",
+"d- and f-Block Elements",
+"Coordination Compounds",
+"Metallurgy",
+"Qualitative Analysis",
+"Organic Chemistry Fundamentals",
+"Hydrocarbons",
+"Organic Compounds Containing Halogens",
+"Organic Compounds Containing Oxygen",
+"Organic Compounds Containing Nitrogen",
+"Biomolecules",
+"Polymers",
+"Chemistry in Everyday Life"
+]],
+["Mathematics",[
+"Sets, Relations and Functions",
+"Algebra",
+"Matrices and Determinants",
+"Trigonometry",
+"Analytical Geometry",
+"Sequences and Series",
+"Differential Calculus",
+"Integral Calculus",
+"Differential Equations",
+"Vectors",
+"Probability",
+"Statistics"
+]]
+],
+
+"NEET UG": [
+["Physics",[
+"Physics and Measurement",
+"Kinematics",
+"Laws of Motion",
+"Work, Energy and Power",
+"Rotational Motion",
+"Gravitation",
+"Properties of Solids and Liquids",
+"Thermodynamics",
+"Kinetic Theory of Gases",
+"Oscillations and Waves",
+"Electrostatics",
+"Current Electricity",
+"Magnetic Effects of Current and Magnetism",
+"Electromagnetic Induction and Alternating Current",
+"Electromagnetic Waves",
+"Optics",
+"Dual Nature of Matter and Radiation",
+"Atoms and Nuclei",
+"Electronic Devices",
+"Experimental Skills"
+]],
+["Chemistry",[
+"Some Basic Concepts",
+"Atomic Structure",
+"Chemical Bonding",
+"Chemical Thermodynamics",
+"Solutions",
+"Equilibrium",
+"Redox Reactions",
+"Electrochemistry",
+"Chemical Kinetics",
+"Periodic Classification",
+"p-Block Elements",
+"d- and f-Block Elements",
+"Coordination Compounds",
+"Organic Chemistry Basics",
+"Hydrocarbons",
+"Organic Compounds Containing Halogens",
+"Organic Compounds Containing Oxygen",
+"Organic Compounds Containing Nitrogen",
+"Biomolecules",
+"Practical Chemistry"
+]],
+["Botany",[
+"The Living World",
+"Biological Classification",
+"Plant Kingdom",
+"Morphology of Flowering Plants",
+"Anatomy of Flowering Plants",
+"Cell: The Unit of Life",
+"Biomolecules",
+"Cell Cycle and Cell Division",
+"Photosynthesis in Higher Plants",
+"Respiration in Plants",
+"Plant Growth and Development",
+"Sexual Reproduction in Flowering Plants",
+"Principles of Inheritance and Variation",
+"Molecular Basis of Inheritance",
+"Evolution",
+"Microbes in Human Welfare"
+]],
+["Zoology",[
+"Animal Kingdom",
+"Structural Organisation in Animals",
+"Human Physiology",
+"Human Reproduction",
+"Reproductive Health",
+"Human Health and Disease",
+"Biotechnology",
+"Organisms and Populations",
+"Ecosystem",
+"Biodiversity and Conservation"
+]]
+],
+
+"MHT CET": {
+"PCM": [
+["Physics",[
+"Measurements",
+"Scalars and Vectors",
+"Force",
+"Friction",
+"Refraction of Light",
+"Ray Optics",
+"Magnetic Effects of Electric Current",
+"Electrostatics",
+"Electromagnetic Induction",
+"Current Electricity",
+"Magnetic Fields due to Electric Current",
+"Alternating Current",
+"Dual Nature of Radiation and Matter",
+"Structure of Atoms and Nuclei",
+"Semiconductors"
+]],
+["Chemistry",[
+"Basic Concepts of Chemistry",
+"Structure of Atom",
+"Chemical Bonding",
+"Redox Reactions",
+"Elements of Groups 1 and 2",
+"States of Matter",
+"Adsorption and Colloids",
+"Chemical Equilibrium",
+"Chemical Thermodynamics",
+"Electrochemistry",
+"Chemical Kinetics",
+"Elements of Groups 16, 17 and 18",
+"Transition and Inner Transition Elements",
+"Coordination Compounds",
+"Halogen Derivatives",
+"Alcohols, Phenols and Ethers",
+"Aldehydes, Ketones and Carboxylic Acids",
+"Amines",
+"Biomolecules",
+"Polymers"
+]],
+["Mathematics",[
+"Trigonometric Functions",
+"Straight Line",
+"Circle",
+"Conic Sections",
+"Vectors",
+"Three Dimensional Geometry",
+"Line and Plane",
+"Linear Programming",
+"Differentiation",
+"Applications of Derivatives",
+"Indefinite Integration",
+"Definite Integration",
+"Differential Equations",
+"Probability",
+"Binomial Distribution"
+]]
+],
+"PCB": [
+["Physics",[
+"Measurements",
+"Scalars and Vectors",
+"Force",
+"Friction",
+"Refraction of Light",
+"Ray Optics",
+"Magnetic Effects of Electric Current",
+"Electrostatics",
+"Electromagnetic Induction",
+"Current Electricity",
+"Alternating Current",
+"Dual Nature of Radiation and Matter",
+"Atoms and Nuclei",
+"Semiconductors"
+]],
+["Chemistry",[
+"Basic Concepts of Chemistry",
+"Atomic Structure",
+"Chemical Bonding",
+"Redox Reactions",
+"Chemical Equilibrium",
+"Chemical Thermodynamics",
+"Electrochemistry",
+"Chemical Kinetics",
+"Periodic Table",
+"Coordination Compounds",
+"Organic Chemistry",
+"Biomolecules",
+"Polymers"
+]],
+["Biology",[
+"Living World",
+"Biological Classification",
+"Plant Kingdom",
+"Animal Kingdom",
+"Morphology of Plants",
+"Anatomy of Plants",
+"Cell Biology",
+"Biomolecules",
+"Plant Physiology",
+"Human Physiology",
+"Reproduction",
+"Genetics and Evolution",
+"Biotechnology",
+"Ecology and Environment"
+]]
+]
+},
+
+"CUET": [
+["Language Test - Select Language",[
+"Reading Comprehension",
+"Vocabulary",
+"Verbal Ability",
+"Grammar",
+"Literary Aptitude"
+]],
+["General Aptitude Test - Optional",[
+"General Knowledge",
+"Current Affairs",
+"General Mental Ability",
+"Numerical Ability",
+"Quantitative Reasoning",
+"Logical and Analytical Reasoning"
+]],
+["Domain Subjects - Select Required Domains",[
+"Accountancy",
+"Agriculture",
+"Anthropology",
+"Biology",
+"Business Studies",
+"Chemistry",
+"Computer Science",
+"Economics",
+"Geography",
+"History",
+"Mathematics",
+"Physics",
+"Political Science",
+"Psychology",
+"Sociology"
+]]
+],
+
+"GATE": {
+"CS": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Discrete Mathematics","Linear Algebra","Calculus","Probability and Statistics"]],
+["Digital Logic",["Boolean Algebra","Combinational Circuits","Sequential Circuits","Number Representation"]],
+["Computer Organization and Architecture",["Machine Instructions","Addressing Modes","Processor Organization","Memory Hierarchy","I/O Interface"]],
+["Programming and Data Structures",["C Programming","Recursion","Arrays","Stacks and Queues","Linked Lists","Trees","Graphs","Hashing"]],
+["Algorithms",["Searching","Sorting","Divide and Conquer","Greedy Algorithms","Dynamic Programming","Graph Algorithms"]],
+["Theory of Computation",["Regular Languages","Finite Automata","Context Free Grammars","Pushdown Automata","Turing Machines","Decidability"]],
+["Compiler Design",["Lexical Analysis","Parsing","Syntax Directed Translation","Runtime Environments","Code Generation"]],
+["Operating Systems",["Processes and Threads","CPU Scheduling","Synchronization","Deadlocks","Memory Management","File Systems"]],
+["Databases",["ER Model","Relational Model","SQL","Normalization","Transactions","Indexing"]],
+["Computer Networks",["Network Architecture","Data Link Layer","Network Layer","Transport Layer","Application Layer"]]
+],
+"DA": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Probability and Statistics",["Counting","Probability","Random Variables","Common Distributions","Descriptive Statistics","Sampling","Hypothesis Testing"]],
+["Linear Algebra",["Vector Spaces","Matrices","Linear Transformations","Eigenvalues and Eigenvectors","Matrix Factorization"]],
+["Calculus and Optimization",["Limits","Continuity","Differentiation","Integration","Optimization"]],
+["Programming and Data Structures",["Python Programming","Basic Data Structures","Stacks and Queues","Trees and Graphs","Searching and Sorting"]],
+["Database Management and Warehousing",["Relational Databases","SQL","Normalization","Data Warehousing","OLAP"]],
+["Machine Learning",["Regression","Classification","Clustering","Decision Trees","Support Vector Machines","Neural Networks","Model Evaluation"]],
+["Artificial Intelligence",["Search Algorithms","Logic and Reasoning","Knowledge Representation","Planning","Uncertainty"]]
+],
+"EC": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
+["Networks",["Network Graphs","Network Theorems","AC and DC Circuits","Transient Analysis"]],
+["Electronic Devices",["Semiconductor Physics","Diodes","Bipolar Junction Transistors","MOSFETs"]],
+["Analog Circuits",["Amplifiers","Operational Amplifiers","Feedback","Oscillators"]],
+["Digital Circuits",["Boolean Algebra","Combinational Circuits","Sequential Circuits","Converters"]],
+["Signals and Systems",["Continuous-Time Signals","Discrete-Time Signals","Fourier Transform","Laplace Transform","Z Transform"]],
+["Control Systems",["System Representation","Block Diagrams","Stability","Frequency Response"]],
+["Communications",["Analog Communication","Digital Communication","Modulation","Noise"]],
+["Electromagnetics",["Electrostatics","Magnetostatics","Maxwell Equations","Wave Propagation"]]
+],
+"EE": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
+["Electric Circuits",["Circuit Laws","Network Theorems","AC Circuits","Transient Analysis"]],
+["Electromagnetic Fields",["Electrostatics","Magnetostatics","Maxwell Equations"]],
+["Electrical Machines",["Transformers","DC Machines","Induction Machines","Synchronous Machines"]],
+["Power Systems",["Generation","Transmission","Distribution","Protection","Power System Analysis"]],
+["Control Systems",["System Modelling","Stability","Frequency Response","Controllers"]],
+["Electrical and Electronic Measurements",["Measurement Instruments","Errors","Bridges","Transducers"]],
+["Analog and Digital Electronics",["Diodes","Transistors","Operational Amplifiers","Digital Logic"]],
+["Power Electronics",["Power Semiconductor Devices","Converters","Inverters","Choppers"]]
+],
+"ME": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
+["Applied Mechanics and Design",["Engineering Mechanics","Mechanics of Materials","Theory of Machines","Vibrations","Machine Design"]],
+["Fluid Mechanics and Thermal Sciences",["Fluid Mechanics","Heat Transfer","Thermodynamics","Applications"]],
+["Materials, Manufacturing and Industrial Engineering",["Engineering Materials","Casting","Forming","Machining","Welding","Metrology","Industrial Engineering"]]
+],
+"CE": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
+["Structural Engineering",["Engineering Mechanics","Strength of Materials","Structural Analysis","Concrete Structures","Steel Structures"]],
+["Geotechnical Engineering",["Soil Mechanics","Foundation Engineering"]],
+["Water Resources Engineering",["Fluid Mechanics","Hydraulics","Hydrology","Irrigation"]],
+["Environmental Engineering",["Water Quality","Water Treatment","Wastewater","Air Pollution","Solid Waste"]],
+["Transportation Engineering",["Highway Engineering","Traffic Engineering"]],
+["Geomatics Engineering",["Surveying","Levelling","Photogrammetry"]]
+],
+"MA": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Calculus",["Limits","Continuity","Differentiability","Integration","Sequences and Series"]],
+["Linear Algebra",["Vector Spaces","Linear Transformations","Matrices","Eigenvalues","Inner Product Spaces"]],
+["Real Analysis",["Sequences","Series","Continuity","Differentiability","Riemann Integration"]],
+["Complex Analysis",["Analytic Functions","Cauchy Theorem","Residue Calculus"]],
+["Abstract Algebra",["Groups","Rings","Fields"]],
+["Differential Equations",["Ordinary Differential Equations","Partial Differential Equations"]],
+["Numerical Analysis",["Numerical Methods","Interpolation","Numerical Integration"]]
+],
+"CY": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Physical Chemistry",["Atomic Structure","Chemical Thermodynamics","Chemical Equilibrium","Electrochemistry","Chemical Kinetics","Quantum Chemistry"]],
+["Inorganic Chemistry",["Periodic Table","Chemical Bonding","Coordination Chemistry","Main Group Elements","Transition Metals"]],
+["Organic Chemistry",["Reaction Mechanisms","Stereochemistry","Organic Synthesis","Spectroscopy","Named Reactions"]]
+],
+"PH": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["Mathematical Physics",["Vector Calculus","Linear Algebra","Differential Equations","Complex Analysis"]],
+["Classical Mechanics",["Newtonian Mechanics","Lagrangian Mechanics","Hamiltonian Mechanics"]],
+["Electromagnetic Theory",["Electrostatics","Magnetostatics","Maxwell Equations","Electromagnetic Waves"]],
+["Quantum Mechanics",["Wave Functions","Schrodinger Equation","Angular Momentum","Perturbation Theory"]],
+["Thermodynamics and Statistical Physics",["Laws of Thermodynamics","Statistical Ensembles","Quantum Statistics"]],
+["Atomic and Molecular Physics",["Atomic Spectra","Molecular Spectra","Lasers"]],
+["Solid State Physics",["Crystal Structure","Band Theory","Semiconductors"]],
+["Electronics",["Semiconductor Devices","Digital Electronics","Operational Amplifiers"]]
+]
+},
+
+"CAT": [
+["VARC - Verbal Ability and Reading Comprehension",[
+"Reading Comprehension","Para Jumbles","Para Summary","Odd Sentence Out","Sentence Completion","Vocabulary in Context"
+]],
+["DILR - Data Interpretation and Logical Reasoning",[
+"Tables","Bar Graphs","Line Graphs","Pie Charts","Caselets","Seating Arrangements","Grouping and Selection","Games and Tournaments","Routes and Networks","Venn Diagrams","Logical Puzzles"
+]],
+["QA - Quantitative Ability",[
+"Number System","Arithmetic","Percentages","Ratio and Proportion","Profit and Loss","Simple and Compound Interest","Time and Work","Time Speed and Distance","Algebra","Geometry","Mensuration","Modern Mathematics"
+]]
+]
+
+};
+
+/* -----------------------------------------
+   EXAM VARIANTS
+------------------------------------------ */
+
+const examVariants = {
+    "MHT CET": {
+        label:"Select your group",
+        options:["PCM","PCB"]
+    },
+    "GATE": {
+        label:"Select your GATE paper",
+        options:[
+            "CS","DA","EC","EE","ME","CE","MA","CY","PH",
+            "AE","AG","AR","BM","BT","CH","GG","IN","MN",
+            "MT","NM","PE","PI","ST","TF","ES","EY","GE",
+            "XE","XH","XL"
+        ]
+    }
+};
+
+const examNotes = {
+    "UPSC CSE":"Prelims and Mains preparation structure. Optional subject can be added separately.",
+    "MPSC":"State Services preparation structure. Verify the applicable notification and pattern.",
+    "SSC CGL":"Preparation topics grouped by exam sections; Tier-specific modules can vary.",
+    "SSC CHSL":"Preparation topics grouped by exam sections; check the latest SSC notification.",
+    "Banking Exams":"Common PO/Clerk preparation areas. Exact sections vary by recruitment.",
+    "Railway Exams":"Common NTPC/Group D preparation areas. Exact syllabus varies by post.",
+    "NDA":"Mathematics and General Ability Test preparation areas.",
+    "CDS":"Elementary Mathematics is not applicable to the OTA written examination.",
+    "JEE Main":"Paper 1: B.E./B.Tech. Physics, Chemistry and Mathematics.",
+    "JEE Advanced":"Physics, Chemistry and Mathematics.",
+    "NEET UG":"Physics, Chemistry, Botany and Zoology.",
+    "MHT CET":"Select PCM or PCB to load the corresponding subjects.",
+    "CUET":"Select the subjects you actually intend to take; the displayed list is a starter structure.",
+    "GATE":"Choose a paper code. For some papers, add topics from the corresponding official paper syllabus.",
+    "CAT":"Three exam sections. Detailed preparation topics are not an official chapter-wise syllabus."
+};
+
+/* -----------------------------------------
+   APP STATE AND STORAGE
+------------------------------------------ */
+
+const examSelect = document.getElementById("examSelect");
+const variantArea = document.getElementById("variantArea");
+const variantSelect = document.getElementById("variantSelect");
+const variantLabel = document.getElementById("variantLabel");
+const subjectsArea = document.getElementById("subjectsArea");
+
+const studentEmail = (
+    localStorage.getItem("studentEmail") || "guest"
+).trim().toLowerCase();
+
+const STORAGE_VERSION = "syllabus_v4";
+
+let currentExam = "";
+let currentVariant = "";
+let subjects = [];
+let openSubjects = new Set();
+
+function storageKey() {
+    return STORAGE_VERSION + "_" +
+        encodeURIComponent(studentEmail) + "_" +
+        encodeURIComponent(currentExam) + "_" +
+        encodeURIComponent(currentVariant || "default");
+}
+
+function makeId() {
+    return "id_" + Date.now() + "_" +
+        Math.random().toString(36).slice(2,8);
+}
+
+function saveData() {
+    localStorage.setItem(storageKey(), JSON.stringify(subjects));
+}
+
+function loadData() {
+    const saved = localStorage.getItem(storageKey());
+
+    if (saved) {
+        try {
+            const parsed = JSON.parse(saved);
+
+            if (Array.isArray(parsed)) {
+                subjects = parsed.map(subject => ({
+                    id:subject.id || makeId(),
+                    name:String(subject.name || "Untitled Subject"),
+                    chapters:Array.isArray(subject.chapters)
+                        ? subject.chapters.map(chapter => ({
+                            id:chapter.id || makeId(),
+                            name:String(chapter.name || "Untitled Chapter"),
+                            status:["Not Started","In Progress","Completed"]
+                                .includes(chapter.status)
+                                ? chapter.status
+                                : (chapter.completed ? "Completed" : "Not Started")
+                        }))
+                        : []
+                }));
+                return;
+            }
+        } catch(error) {
+            console.error("Could not load saved syllabus:", error);
+        }
+    }
+
+    subjects = getDefaultSubjects();
+    saveData();
+}
+
+function getDefaultSubjects() {
+    let source;
+
+    if (currentExam === "MHT CET") {
+        source = syllabusData[currentExam][currentVariant];
+    } else if (currentExam === "GATE") {
+        source = syllabusData[currentExam][currentVariant];
+    } else {
+        source = syllabusData[currentExam];
+    }
+
+    if (!source) {
+        return [];
+    }
+
+    return source.map(item => ({
+        id:makeId(),
+        name:item[0],
+        chapters:item[1].map(name => ({
+            id:makeId(),
+            name:name,
+            status:"Not Started"
+        }))
+    }));
+}
+
+/* -----------------------------------------
+   EXAM SELECTION
+------------------------------------------ */
+
+Object.keys(syllabusData).forEach(exam => {
+    const option = document.createElement("option");
+    option.value = exam;
+    option.textContent = exam;
+    examSelect.appendChild(option);
+});
+
+function setupVariant(exam) {
+    const config = examVariants[exam];
+
+    if (!config) {
+        variantArea.style.display = "none";
+        variantSelect.innerHTML = "";
+        currentVariant = "";
+        return;
+    }
+
+    variantArea.style.display = "block";
+    variantLabel.textContent = config.label;
+    variantSelect.innerHTML = "";
+
+    config.options.forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        variantSelect.appendChild(option);
+    });
+
+    currentVariant = variantSelect.value;
+}
+
+function changeExam() {
+    currentExam = examSelect.value;
+    openSubjects.clear();
+
+    setupVariant(currentExam);
+
+    loadData();
+    updateNote();
+    render();
+}
+
+function changeVariant() {
+    currentVariant = variantSelect.value;
+    openSubjects.clear();
+
+    loadData();
+    render();
+}
+
+function updateNote() {
+    document.getElementById("examNote").textContent =
+        examNotes[currentExam] || "";
+}
+
+examSelect.addEventListener("change", changeExam);
+variantSelect.addEventListener("change", changeVariant);
+
+/* -----------------------------------------
+   SUBJECT EXPANSION
+------------------------------------------ */
+
+function toggleSubject(subjectId) {
+    if (openSubjects.has(subjectId)) {
+        openSubjects.delete(subjectId);
+    } else {
+        openSubjects.add(subjectId);
+    }
+    render();
+}
+
+/* -----------------------------------------
+   SUBJECT AND CHAPTER ACTIONS
+------------------------------------------ */
+
+function addSubject() {
+    const name = prompt("Enter subject name:");
+
+    if (!name || !name.trim()) return;
+
+    subjects.push({
+        id:makeId(),
+        name:name.trim(),
+        chapters:[]
+    });
+
+    saveData();
+    render();
+}
+
+function deleteSubject(subjectId) {
+    const subject = subjects.find(s => s.id === subjectId);
+    if (!subject) return;
+
+    if (!confirm("Delete " + subject.name + " and all its chapters?")) {
+        return;
+    }
+
+    subjects = subjects.filter(s => s.id !== subjectId);
+    openSubjects.delete(subjectId);
+
+    saveData();
+    render();
+}
+
+function addChapter(subjectId) {
+    const name = prompt("Enter chapter or topic name:");
+
+    if (!name || !name.trim()) return;
+
+    const subject = subjects.find(s => s.id === subjectId);
+    if (!subject) return;
+
+    subject.chapters.push({
+        id:makeId(),
+        name:name.trim(),
+        status:"Not Started"
+    });
+
+    openSubjects.add(subjectId);
+    saveData();
+    render();
+}
+
+function deleteChapter(subjectId, chapterId) {
+    const subject = subjects.find(s => s.id === subjectId);
+    if (!subject) return;
+
+    subject.chapters = subject.chapters.filter(
+        chapter => chapter.id !== chapterId
+    );
+
+    saveData();
+    render();
+}
+
+/* -----------------------------------------
+   UPDATE CHAPTER STATUS + STREAK
+------------------------------------------ */
+
+function updateChapterStatus(subjectId, chapterId, status) {
+    const subject = subjects.find(s => s.id === subjectId);
+    if (!subject) return;
+
+    const chapter = subject.chapters.find(c => c.id === chapterId);
+    if (!chapter) return;
+
+    if (!["Not Started","In Progress","Completed"].includes(status)) {
+        return;
+    }
+
+    const wasAlreadyCompleted = chapter.status === "Completed";
+
+    chapter.status = status;
+
+    const user = JSON.parse(localStorage.getItem("examiq_user") || "null");
+
+    if (user && user.id) {
+        let globalIdx = 0;
+
+        for (const s of subjects) {
+            for (const c of s.chapters) {
+                globalIdx++;
+
+                if (s.id === subjectId && c.id === chapterId) {
+                    const name = (currentExam || "").toLowerCase();
+
+                    const examId = name.includes("jee") ? 1 :
+                        name.includes("neet") ? 2 :
+                        (name.includes("ssc") ||
+                         name.includes("banking") ||
+                         name.includes("railway")) ? 3 : 4;
+
+                    fetch(API_BASE + "/api/progress/update", {
+                        method:"POST",
+                        headers:{
+                            "Content-Type":"application/json"
+                        },
+                        body:JSON.stringify({
+                            userId:user.id,
+                            examId,
+                            chapterId:globalIdx,
+                            completed:status === "Completed"
+                        })
+                    }).catch(() => {});
+
+                    break;
+                }
+            }
+        }
+    }
+
+    saveData();
+
+    if (status === "Completed" && !wasAlreadyCompleted) {
+        try {
+            if (
+                window.parent !== window &&
+                typeof window.parent.trackStudyActivity === "function"
+            ) {
+                window.parent.trackStudyActivity("syllabus");
+            } else if (
+                typeof window.trackStudyActivity === "function"
+            ) {
+                window.trackStudyActivity("syllabus");
+            }
+        } catch(error) {
+            console.error("Could not update study streak:", error);
+        }
+    }
+
+    render();
+}
+
+/* -----------------------------------------
+   PROGRESS CALCULATION
+------------------------------------------ */
+
+function getProgress(chapters) {
+    const total = chapters.length;
+    const completed = chapters.filter(
+        c => c.status === "Completed"
+    ).length;
+
+    return total ? Math.round((completed / total) * 100) : 0;
+}
+
+function updateOverallProgress() {
+    const allChapters = subjects.flatMap(s => s.chapters);
+
+    const total = allChapters.length;
+    const completed = allChapters.filter(
+        c => c.status === "Completed"
+    ).length;
+
+    const inProgress = allChapters.filter(
+        c => c.status === "In Progress"
+    ).length;
+
+    const pending = allChapters.filter(
+        c => c.status === "Not Started"
+    ).length;
+
+    const percent = total
+        ? Math.round((completed / total) * 100)
+        : 0;
+
+    document.getElementById("progressPercent").textContent =
+        percent + "%";
+
+    document.getElementById("progressText").textContent =
+        completed + " of " + total + " chapters completed";
+
+    document.getElementById("progressFill").style.width =
+        percent + "%";
+
+    document.getElementById("totalStat").textContent =
+        "Total: " + total;
+
+    document.getElementById("completedStat").textContent =
+        "Completed: " + completed;
+
+    document.getElementById("progressStat").textContent =
+        "In Progress: " + inProgress;
+
+    document.getElementById("pendingStat").textContent =
+        "Not Started: " + pending;
+}
+
+/* -----------------------------------------
+   SAFE DOM HELPERS
+------------------------------------------ */
+
+function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+
+    return element;
+}
+
+/* -----------------------------------------
+   RENDER TRACKER
+------------------------------------------ */
+
+function render() {
+    subjectsArea.innerHTML = "";
+
+    if (!subjects.length) {
+        subjectsArea.appendChild(
+            createElement(
+                "div",
+                "empty",
+                "No subjects available. Add your first subject."
+            )
+        );
+        updateOverallProgress();
+        return;
+    }
+
+    subjects.forEach(subject => {
+        const card = createElement("div","subject-card");
+
+        if (openSubjects.has(subject.id)) {
+            card.classList.add("open");
+        }
+
+        const head = createElement("div","subject-head");
+
+        const expand = createElement("button","expand-btn");
+        expand.type = "button";
+
+        const arrow = createElement(
+            "span",
+            "arrow",
+            openSubjects.has(subject.id) ? "▼" : "▶"
+        );
+
+        const title = createElement("span","",subject.name);
+
+        const info = createElement(
+            "span",
+            "subject-info",
+            subject.chapters.filter(c => c.status === "Completed").length +
+            " / " + subject.chapters.length +
+            " chapters completed · " + getProgress(subject.chapters) + "%"
+        );
+
+        const titleWrap = createElement("span");
+        titleWrap.appendChild(title);
+        titleWrap.appendChild(info);
+
+        expand.appendChild(arrow);
+        expand.appendChild(titleWrap);
+
+        expand.addEventListener("click",() => {
+            toggleSubject(subject.id);
+        });
+
+        const remove = createElement("button","delete-btn","Delete");
+        remove.type = "button";
+        remove.addEventListener("click",() => {
+            deleteSubject(subject.id);
+        });
+
+        head.appendChild(expand);
+        head.appendChild(remove);
+
+        const content = createElement("div","subject-content");
+
+        if (!subject.chapters.length) {
+            content.appendChild(
+                createElement("p","subtitle","No chapters yet. Add a chapter below.")
+            );
+        }
+
+        subject.chapters.forEach(chapter => {
+            const row = createElement("div","chapter-row");
+
+            const chapterName = createElement(
+                "div",
+                "chapter-name",
+                chapter.name
+            );
+
+            const status = createElement("select","status");
+
+            [
+                "Not Started",
+                "In Progress",
+                "Completed"
+            ].forEach(value => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = value;
+                status.appendChild(option);
+            });
+
+            status.value = chapter.status;
+
+            status.addEventListener("change",() => {
+                updateChapterStatus(
+                    subject.id,
+                    chapter.id,
+                    status.value
+                );
+            });
+
+            const deleteBtn = createElement(
+                "button",
+                "chapter-delete",
+                "×"
+            );
+
+            deleteBtn.type = "button";
+            deleteBtn.title = "Delete chapter";
+
+            deleteBtn.addEventListener("click",() => {
+                if (confirm("Delete this chapter?")) {
+                    deleteChapter(subject.id,chapter.id);
+                }
+            });
+
+            row.appendChild(chapterName);
+            row.appendChild(status);
+            row.appendChild(deleteBtn);
+
+            content.appendChild(row);
+        });
+
+        const addRow = createElement("div","add-row");
+        const addBtn = createElement(
+            "button",
+            "secondary-btn",
+            "+ Add Chapter"
+        );
+
+        addBtn.type = "button";
+        addBtn.addEventListener("click",() => {
+            addChapter(subject.id);
+        });
+
+        addRow.appendChild(addBtn);
+        content.appendChild(addRow);
+
+        card.appendChild(head);
+        card.appendChild(content);
+
+        subjectsArea.appendChild(card);
+    });
+
+    updateOverallProgress();
+}
+
+/* -----------------------------------------
+   INITIALISE
+------------------------------------------ */
+
+document.getElementById("addSubjectBtn").addEventListener(
+    "click",
+    addSubject
+);
+
+const dashboardExamToSyllabus = {
+    "JEE Mains": "JEE Main",
+    "NEET": "NEET UG"
+};
+
+const syllabusExamToDashboard = {
+    "JEE Main": "JEE Mains",
+    "NEET UG": "NEET"
+};
+
+examSelect.addEventListener("change", () => {
+    const mappedBack = syllabusExamToDashboard[examSelect.value] || examSelect.value;
+    localStorage.setItem("selectedExam", mappedBack);
+    localStorage.setItem("selectedExam_" + studentEmail, mappedBack);
+});
+
+const savedDashboardExam =
+    localStorage.getItem("selectedExam_" + studentEmail) ||
+    localStorage.getItem("selectedExam");
+
+const initialSyllabusExam =
+    dashboardExamToSyllabus[savedDashboardExam] || savedDashboardExam;
+
+examSelect.value = syllabusData[initialSyllabusExam]
+    ? initialSyllabusExam
+    : "UPSC CSE";
+
+changeExam();
+
+</script>
+</body>
+</html>
