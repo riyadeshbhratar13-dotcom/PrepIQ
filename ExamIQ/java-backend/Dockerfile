@@ -12,7 +12,7 @@ FROM eclipse-temurin:17-jre
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
+  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /build/target/*.jar /app/app.jar
 
@@ -23,3 +23,4 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=45s --retries=5 \
   CMD curl -fsS http://localhost:8080/api/health || exit 1
 
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+
