@@ -197,7 +197,7 @@ body.dark-mode label {
 /* LIGHT BLUE AND SILVER HEADER */
 
 header {
-    margin:22px auto 0;
+    margin:22px auto 18px;
     width:calc(100% - 36px);
     max-width:1014px;
     padding:27px 28px;
@@ -250,6 +250,11 @@ header p {
     box-shadow:0 4px 18px rgba(20,43,74,.06);
 }
 
+/* Keeps a clear gap between the boxes, also when opened inside the dashboard */
+.container > .panel + .panel {
+    margin-top:20px;
+}
+
 label {
     display:block;
     font-weight:bold;
@@ -283,6 +288,55 @@ select:focus,input:focus {
     gap:10px;
     flex-wrap:wrap;
     align-items:center;
+}
+
+/* ACTIVE EXAM NAME: dark and bold */
+.active-exam-text {
+    margin-top:8px;
+    font-size:21px;
+    font-weight:800;
+    color:var(--text-color);
+    line-height:1.3;
+    overflow-wrap:anywhere;
+}
+
+/* OVERALL PROGRESS: EXPAND / COLLAPSE */
+.progress-toggle {
+    cursor:pointer;
+    user-select:none;
+    flex-wrap:nowrap;
+}
+
+.progress-toggle:focus-visible {
+    outline:2px solid var(--blue);
+    outline-offset:4px;
+    border-radius:8px;
+}
+
+.progress-right {
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.progress-right h2 {
+    margin:0;
+}
+
+.progress-action {
+    display:inline-block;
+    padding:7px 13px;
+    border-radius:20px;
+    border:1px solid var(--border-color);
+    background:var(--stat-bg);
+    color:var(--text-color);
+    font-size:12px;
+    font-weight:700;
+    white-space:nowrap;
+}
+
+#progressPanel.collapsed .progress-content {
+    display:none;
 }
 
 .progress-track {
@@ -462,6 +516,7 @@ button:focus-visible {
 @media(max-width:600px) {
     header {
         margin-top:14px;
+        margin-bottom:16px;
         width:calc(100% - 24px);
         padding:23px 19px;
         border-radius:15px;
@@ -482,6 +537,10 @@ button:focus-visible {
 
     .panel {
         padding:17px;
+    }
+
+    .active-exam-text {
+        font-size:19px;
     }
 
     .chapter-row {
@@ -529,40 +588,34 @@ button:focus-visible {
 <main class="container">
 
     <section class="panel">
-        <div class="selector-grid">
-
-            <div>
-                <label for="examSelect">Select your exam</label>
-                <select id="examSelect"></select>
-            </div>
-
-            <div id="variantArea" style="display:none">
-                <label id="variantLabel" for="variantSelect">Choose your paper</label>
-                <select id="variantSelect"></select>
-            </div>
-
-        </div>
+        <strong>Your Target Exam</strong>
+        <div class="active-exam-text" id="activeExamText">No exam selected</div>
         <p class="note" id="examNote"></p>
     </section>
 
-    <section class="panel">
-        <div class="progress-top">
+    <section class="panel collapsed" id="progressPanel">
+        <div class="progress-top progress-toggle" id="progressToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="progressContent" aria-label="Expand Overall Syllabus Progress">
             <div>
                 <strong>Overall Syllabus Progress</strong>
                 <div class="subtitle" id="progressText">0% completed</div>
             </div>
-            <h2 id="progressPercent">0%</h2>
+            <div class="progress-right">
+                <h2 id="progressPercent">0%</h2>
+                <span class="progress-action" id="progressActionLabel">Expand</span>
+            </div>
         </div>
 
-        <div class="progress-track">
-            <div class="progress-fill" id="progressFill"></div>
-        </div>
+        <div class="progress-content" id="progressContent">
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
 
-        <div class="stats">
-            <span class="stat" id="totalStat">Total: 0</span>
-            <span class="stat" id="completedStat">Completed: 0</span>
-            <span class="stat" id="progressStat">In Progress: 0</span>
-            <span class="stat" id="pendingStat">Not Started: 0</span>
+            <div class="stats">
+                <span class="stat" id="totalStat">Total: 0</span>
+                <span class="stat" id="completedStat">Completed: 0</span>
+                <span class="stat" id="progressStat">In Progress: 0</span>
+                <span class="stat" id="pendingStat">Not Started: 0</span>
+            </div>
         </div>
     </section>
 
@@ -579,7 +632,6 @@ button:focus-visible {
 
 <script src="config.js"></script>
 <script src="exam-guard.js"></script>
-<script>ExamGuard.attach("examSelect");</script>
 
 <script>
 const API_BASE = (window.EXAMIQ_CONFIG && typeof window.EXAMIQ_CONFIG.API_BASE === "string")
@@ -1504,97 +1556,365 @@ const syllabusData = {
 ],
 
 "GATE": {
+
+"AE": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Numerical Methods","Probability and Statistics"]],
+["Flight Mechanics and Space Dynamics",["Atmosphere","Aircraft Configuration","Flight Instruments","Aerodynamic Forces","Aircraft Performance","Static Stability","Space Dynamics","Orbital Motion"]],
+["Aerodynamics",["Fluid Mechanics","Viscous Flow","Potential Flow","Airfoils and Wings","Compressible Flow","Shock Waves","Nozzles"]],
+["Structures",["Strength of Materials","Stress and Strain","Structural Analysis","Thin-Walled Structures","Structural Dynamics","Vibrations"]],
+["Propulsion",["Thermodynamics","Aircraft Engines","Gas Turbines","Compressors","Turbines","Combustion","Rockets"]]
+],
+
+"AG": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Vector Calculus","Differential Equations","Probability","Statistics","Numerical Methods"]],
+["Farm Machinery",["Machine Design","Soil Tillage","Sowing","Planting","Harvesting","Spraying","Precision Agriculture"]],
+["Farm Power",["Sources of Farm Power","IC Engines","Engine Performance","Tractors","Power Tillers","Transmission Systems"]],
+["Soil and Water Conservation Engineering",["Fluid Mechanics","Soil Mechanics","Hydrology","Surveying","Soil Erosion","Watershed Management"]],
+["Irrigation and Drainage Engineering",["Soil-Water-Plant Relationships","Irrigation Methods","Agricultural Drainage","Groundwater","Wells and Pumps"]],
+["Agricultural Process Engineering",["Properties of Agricultural Produce","Drying","Evaporation","Size Reduction","Material Handling","Processing","Storage"]],
+["Dairy and Food Engineering",["Heat and Mass Transfer","Food Processing Operations","Pasteurization","Sterilization","Food Preservation","Refrigeration"]]
+],
+
+"AR": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Design and Graphics",["Architectural Graphics","Visual Composition","Form","Anthropometrics","Ergonomics","Building Plans","Projections","Perspective"]],
+["Environmental Planning and Landscape",["Ecosystems","Sustainability","Pollution","Climate Change","Landscape Planning","Environmental Impact Assessment"]],
+["Urban Design and Conservation",["Urban Form","Urban Spaces","Urban Design Principles","Heritage Conservation","Urban Renewal"]],
+["Town Planning, Housing and Real Estate",["Planning Principles","Planned Cities","Housing","Neighbourhood Design","Slums","Real Estate Valuation"]],
+["History and Theory of Architecture",["Indian Architecture","World Architecture","Modern Architecture","Architectural Styles"]],
+["Climatology and Environmentally Responsive Design",["Climate","Solar Architecture","Thermal Comfort","Passive Design","Energy Management"]],
+["Building Construction and Structural Systems",["Foundations","Masonry","RCC","Steel","Building Materials","Structural Design","High-Rise Structures"]],
+["Building Services",["HVAC","Water Supply","Drainage","Sanitation","Lighting","Acoustics","Fire Safety","Building Automation"]],
+["Computer Applications in Architecture",["CAD","3D Modelling","BIM","Rendering","VR","AR","Computational Design","AI"]],
+["Project Management and Professional Practice",["Estimation","Costing","PERT","CPM","Contracts","Professional Ethics"]],
+["Planning History, Theory and Techniques",["Urbanization","City Models","Urban Geography","Surveys","Demography","Population Forecasting"]],
+["Planning Policy and Practice",["Urban Policies","Planning Laws","Development Plans","Land Acquisition","Urban Governance"]],
+["Infrastructure, Services and Utilities",["Water Supply","Sewerage","Waste Management","Drainage","Power Distribution"]],
+["Urban Land Use and Transportation",["Land Use","Urban Transport","Traffic Planning","Transport Demand","Accessibility"]]
+],
+
+"BM": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Complex Variables","Probability","Statistics","Numerical Methods"]],
+["Electrical Circuits",["Circuit Laws","RLC Circuits","AC Analysis","Network Theorems","Filters"]],
+["Signals and Systems",["Continuous Signals","Discrete Signals","Sampling","Fourier Transform","Laplace Transform","Z-Transform","Filters"]],
+["Analog and Digital Electronics",["Diodes","BJT","MOSFET","Op-Amps","Boolean Algebra","Logic Circuits","ADC","DAC","Microprocessors"]],
+["Measurements and Control Systems",["Measurement Errors","Instruments","Bridges","Control Systems","Transfer Functions"]],
+["Sensors and Bioinstrumentation",["Sensors","ECG","EEG","EMG","EOG","Blood Pressure","Ventilators","Pacemakers","Defibrillators"]],
+["Cell Biology, Anatomy and Physiology",["Cells","Tissues","Musculoskeletal System","Respiratory System","Circulatory System","Nervous System","Endocrine System"]],
+["Medical Imaging Systems",["X-Ray","CT","SPECT","PET","MRI","Ultrasound"]],
+["Biomechanics",["Muscle and Joint Kinematics","Forces","Stress","Strain","Gait Analysis","Bone and Soft Tissue Mechanics"]],
+["Biomaterials and Tissue Engineering",["Metals","Ceramics","Polymers","Implants","Biocompatibility","Tissue Engineering","3D Bioprinting"]]
+],
+
+"BT": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability","Statistics","Numerical Methods"]],
+["General Biology",["Biochemistry","Microbiology","Immunology","Metabolism","Enzymes","Microbial Growth","Immune Systems"]],
+["Genetics, Cellular and Molecular Biology",["Genetics","Evolution","Cell Biology","Cell Signalling","DNA Replication","Transcription","Translation"]],
+["Fundamentals of Biological Engineering",["Bioreaction Engineering","Enzyme Kinetics","Reactor Design","Upstream Processing","Downstream Processing","Process Control"]],
+["Plant, Animal and Microbial Biotechnology",["Plant Tissue Culture","Animal Cell Culture","Stem Cells","Transgenic Organisms","Industrial Microbiology"]],
+["Recombinant DNA Technology and Other Tools",["Gene Cloning","PCR","DNA Sequencing","CRISPR","Genomics","Proteomics","Bioinformatics"]]
+],
+
+"CE": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","ODE","PDE","Probability","Statistics","Numerical Methods"]],
+["Structural Engineering",["Engineering Mechanics","Solid Mechanics","Structural Analysis","Concrete Structures","Steel Structures"]],
+["Geotechnical Engineering",["Soil Properties","Soil Classification","Permeability","Consolidation","Shear Strength","Foundations","Slope Stability"]],
+["Water Resources Engineering",["Fluid Mechanics","Hydraulics","Hydrology","Irrigation","Dams","Canals"]],
+["Environmental Engineering",["Water Quality","Water Treatment","Wastewater Treatment","Air Pollution","Solid Waste Management"]],
+["Transportation Engineering",["Highway Design","Railway Engineering","Airport Design","Pavements","Traffic Engineering","Transportation Planning"]],
+["Geomatics Engineering",["Surveying","Levelling","GNSS","Mapping","Photogrammetry","Cartography"]],
+["Construction Materials and Management",["Cement","Concrete","Steel","Construction Equipment","Estimation","Costing","PERT","CPM"]]
+],
+
+"CH": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability","Statistics","Numerical Methods"]],
+["Process Calculations",["Mass Balances","Energy Balances","Reacting Systems","Recycle","Bypass","Purge","Phase Rule"]],
+["Thermodynamics",["Laws of Thermodynamics","Entropy","Chemical Potential","Mixtures","Phase Equilibrium","Chemical Equilibrium"]],
+["Fluid Mechanics and Mechanical Operations",["Fluid Properties","Fluid Flow","Pumps","Packed Beds","Particle Size","Filtration","Mixing"]],
+["Heat Transfer",["Conduction","Convection","Radiation","Heat Exchangers","Evaporation"]],
+["Mass Transfer",["Diffusion","Distillation","Absorption","Extraction","Adsorption","Drying"]],
+["Chemical Reaction Engineering",["Reaction Kinetics","Reactor Design","Batch Reactors","CSTR","PFR","Catalysis"]],
+["Process Dynamics and Control",["Process Modelling","Dynamic Response","Feedback Control","Controllers","Stability"]],
+["Plant Design and Economics",["Process Equipment","Cost Estimation","Plant Layout","Economic Analysis"]]
+],
+
 "CS": [
 ["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
 ["Engineering Mathematics",["Discrete Mathematics","Linear Algebra","Calculus","Probability and Statistics"]],
-["Digital Logic",["Boolean Algebra","Combinational Circuits","Sequential Circuits","Number Representation"]],
-["Computer Organization and Architecture",["Machine Instructions","Addressing Modes","Processor Organization","Memory Hierarchy","I/O Interface"]],
-["Programming and Data Structures",["C Programming","Recursion","Arrays","Stacks and Queues","Linked Lists","Trees","Graphs","Hashing"]],
-["Algorithms",["Searching","Sorting","Divide and Conquer","Greedy Algorithms","Dynamic Programming","Graph Algorithms"]],
-["Theory of Computation",["Regular Languages","Finite Automata","Context Free Grammars","Pushdown Automata","Turing Machines","Decidability"]],
-["Compiler Design",["Lexical Analysis","Parsing","Syntax Directed Translation","Runtime Environments","Code Generation"]],
-["Operating Systems",["Processes and Threads","CPU Scheduling","Synchronization","Deadlocks","Memory Management","File Systems"]],
-["Databases",["ER Model","Relational Model","SQL","Normalization","Transactions","Indexing"]],
-["Computer Networks",["Network Architecture","Data Link Layer","Network Layer","Transport Layer","Application Layer"]]
+["Digital Logic",["Boolean Algebra","Logic Gates","Combinational Circuits","Sequential Circuits","Number Systems"]],
+["Computer Organization and Architecture",["Instruction Sets","ALU","Control Unit","Memory","Cache","Pipelining"]],
+["Programming and Data Structures",["C Programming","Recursion","Arrays","Stacks","Queues","Linked Lists","Trees","Graphs","Hashing"]],
+["Algorithms",["Searching","Sorting","Complexity Analysis","Greedy Algorithms","Dynamic Programming","Graph Algorithms"]],
+["Theory of Computation",["Finite Automata","Regular Expressions","Context-Free Grammars","Pushdown Automata","Turing Machines"]],
+["Compiler Design",["Lexical Analysis","Parsing","Syntax-Directed Translation","Intermediate Code","Code Optimization"]],
+["Operating Systems",["Processes","Threads","Scheduling","Deadlocks","Memory Management","Virtual Memory","File Systems"]],
+["Databases",["ER Model","Relational Algebra","SQL","Normalization","Indexing","Transactions"]],
+["Computer Networks",["Network Layers","Data Link","Routing","IP","TCP","UDP","DNS","HTTP"]]
 ],
+
+"CY": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Physical Chemistry",["Atomic Structure","Molecular Structure","Chemical Bonding","Thermodynamics","Chemical Equilibrium","Chemical Kinetics","Electrochemistry","Quantum Chemistry","Spectroscopy"]],
+["Inorganic Chemistry",["Periodic Properties","Coordination Chemistry","Organometallic Chemistry","Main Group Elements","Transition Elements","Lanthanides","Actinides","Solid State Chemistry"]],
+["Organic Chemistry",["Organic Reaction Mechanisms","Stereochemistry","Aromaticity","Substitution Reactions","Addition Reactions","Elimination Reactions","Carbonyl Compounds","Natural Products","Heterocyclic Chemistry"]]
+],
+
 "DA": [
 ["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
-["Probability and Statistics",["Counting","Probability","Random Variables","Common Distributions","Descriptive Statistics","Sampling","Hypothesis Testing"]],
-["Linear Algebra",["Vector Spaces","Matrices","Linear Transformations","Eigenvalues and Eigenvectors","Matrix Factorization"]],
-["Calculus and Optimization",["Limits","Continuity","Differentiation","Integration","Optimization"]],
-["Programming and Data Structures",["Python Programming","Basic Data Structures","Stacks and Queues","Trees and Graphs","Searching and Sorting"]],
-["Database Management and Warehousing",["Relational Databases","SQL","Normalization","Data Warehousing","OLAP"]],
-["Machine Learning",["Regression","Classification","Clustering","Decision Trees","Support Vector Machines","Neural Networks","Model Evaluation"]],
-["Artificial Intelligence",["Search Algorithms","Logic and Reasoning","Knowledge Representation","Planning","Uncertainty"]]
+["Probability and Statistics",["Probability","Conditional Probability","Random Variables","Distributions","Estimation","Hypothesis Testing"]],
+["Linear Algebra",["Matrices","Determinants","Vector Spaces","Eigenvalues","Eigenvectors","Matrix Decomposition"]],
+["Calculus and Optimization",["Limits","Continuity","Differentiation","Integration","Maxima","Minima","Optimization"]],
+["Programming, Data Structures and Algorithms",["Python","Stacks","Queues","Linked Lists","Trees","Hash Tables","Searching","Sorting","Graph Algorithms"]],
+["Database Management and Warehousing",["ER Model","Relational Algebra","SQL","Normalization","Indexing","Data Transformation","Data Warehousing"]],
+["Machine Learning",["Regression","Classification","KNN","Naive Bayes","SVM","Decision Trees","Neural Networks","Clustering","PCA"]],
+["Artificial Intelligence",["Search Algorithms","Adversarial Search","Logic","Reasoning","Probabilistic Inference"]]
 ],
+
 "EC": [
-["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
 ["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
-["Networks",["Network Graphs","Network Theorems","AC and DC Circuits","Transient Analysis"]],
-["Electronic Devices",["Semiconductor Physics","Diodes","Bipolar Junction Transistors","MOSFETs"]],
-["Analog Circuits",["Amplifiers","Operational Amplifiers","Feedback","Oscillators"]],
-["Digital Circuits",["Boolean Algebra","Combinational Circuits","Sequential Circuits","Converters"]],
-["Signals and Systems",["Continuous-Time Signals","Discrete-Time Signals","Fourier Transform","Laplace Transform","Z Transform"]],
-["Control Systems",["System Representation","Block Diagrams","Stability","Frequency Response"]],
-["Communications",["Analog Communication","Digital Communication","Modulation","Noise"]],
-["Electromagnetics",["Electrostatics","Magnetostatics","Maxwell Equations","Wave Propagation"]]
+["Networks",["Circuit Analysis","Network Theorems","Transient Analysis","AC Circuits","Resonance","Two-Port Networks"]],
+["Signals and Systems",["Continuous and Discrete Signals","Fourier Series","Fourier Transform","Laplace Transform","Z-Transform","Sampling"]],
+["Electronic Devices",["Semiconductor Physics","Diodes","BJT","MOSFET","PN Junctions"]],
+["Analog Circuits",["Amplifiers","Op-Amps","Feedback","Oscillators","Filters","Power Amplifiers"]],
+["Digital Circuits",["Number Systems","Boolean Algebra","Logic Gates","Combinational Circuits","Sequential Circuits","ADC","DAC"]],
+["Control Systems",["Feedback","Transfer Functions","Stability","Root Locus","Bode Plot","State-Space Analysis"]],
+["Communications",["Analog Communication","Digital Communication","Modulation","Noise","Information Theory"]],
+["Electromagnetics",["Electrostatics","Magnetostatics","Maxwell's Equations","Wave Propagation","Transmission Lines","Antennas"]]
 ],
+
 "EE": [
-["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
-["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
-["Electric Circuits",["Circuit Laws","Network Theorems","AC Circuits","Transient Analysis"]],
-["Electromagnetic Fields",["Electrostatics","Magnetostatics","Maxwell Equations"]],
-["Electrical Machines",["Transformers","DC Machines","Induction Machines","Synchronous Machines"]],
-["Power Systems",["Generation","Transmission","Distribution","Protection","Power System Analysis"]],
-["Control Systems",["System Modelling","Stability","Frequency Response","Controllers"]],
-["Electrical and Electronic Measurements",["Measurement Instruments","Errors","Bridges","Transducers"]],
-["Analog and Digital Electronics",["Diodes","Transistors","Operational Amplifiers","Digital Logic"]],
-["Power Electronics",["Power Semiconductor Devices","Converters","Inverters","Choppers"]]
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability","Statistics"]],
+["Electric Circuits",["Circuit Laws","Network Theorems","AC Circuits","Transient Analysis","Resonance"]],
+["Electromagnetic Fields",["Electric Fields","Magnetic Fields","Maxwell's Equations","Electromagnetic Waves"]],
+["Signals and Systems",["Signal Analysis","Fourier Transform","Laplace Transform","Z-Transform","Sampling"]],
+["Electrical Machines",["Transformers","DC Machines","Induction Motors","Synchronous Machines"]],
+["Power Systems",["Power Generation","Transmission","Distribution","Load Flow","Fault Analysis","Protection","Stability"]],
+["Control Systems",["Feedback","Stability","Controllers","Root Locus","Frequency Response","State-Space"]],
+["Electrical and Electronic Measurements",["Measuring Instruments","Errors","Bridges","Transducers","Digital Instruments"]],
+["Analog and Digital Electronics",["Diodes","Transistors","Op-Amps","Logic Gates","Counters","Flip-Flops"]],
+["Power Electronics",["Rectifiers","Inverters","Choppers","Converters","Semiconductor Switching Devices"]]
 ],
-"ME": [
-["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
-["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
-["Applied Mechanics and Design",["Engineering Mechanics","Mechanics of Materials","Theory of Machines","Vibrations","Machine Design"]],
-["Fluid Mechanics and Thermal Sciences",["Fluid Mechanics","Heat Transfer","Thermodynamics","Applications"]],
-["Materials, Manufacturing and Industrial Engineering",["Engineering Materials","Casting","Forming","Machining","Welding","Metrology","Industrial Engineering"]]
+
+"ES": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Mathematics and Basic Sciences",["Mathematics","Statistics","Chemistry","Physics"]],
+["Environmental Chemistry",["Chemical Equilibrium","Water Chemistry","Atmospheric Chemistry","Soil Chemistry"]],
+["Environmental Microbiology",["Microorganisms","Microbial Growth","Biological Treatment","Microbial Processes"]],
+["Water Resources and Environmental Hydraulics",["Hydrology","Fluid Mechanics","Groundwater","Water Supply"]],
+["Water and Wastewater Treatment",["Water Quality","Treatment Processes","Wastewater Management","Sludge Treatment"]],
+["Air Pollution",["Pollutants","Atmospheric Dispersion","Air Quality","Pollution Control"]],
+["Solid and Hazardous Waste Management",["Waste Generation","Collection","Treatment","Recycling","Disposal"]],
+["Environmental Management",["Environmental Impact Assessment","Environmental Laws","Risk Assessment","Sustainability"]],
+["Climate and Environmental Systems",["Climate Change","Ecosystems","Natural Resources","Energy and Environment"]]
 ],
-"CE": [
-["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
-["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
-["Structural Engineering",["Engineering Mechanics","Strength of Materials","Structural Analysis","Concrete Structures","Steel Structures"]],
-["Geotechnical Engineering",["Soil Mechanics","Foundation Engineering"]],
-["Water Resources Engineering",["Fluid Mechanics","Hydraulics","Hydrology","Irrigation"]],
-["Environmental Engineering",["Water Quality","Water Treatment","Wastewater","Air Pollution","Solid Waste"]],
-["Transportation Engineering",["Highway Engineering","Traffic Engineering"]],
-["Geomatics Engineering",["Surveying","Levelling","Photogrammetry"]]
+
+"EY": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Ecological Principles",["Organisms","Adaptation","Population Ecology","Community Ecology"]],
+["Ecosystem Ecology",["Ecosystem Structure","Energy Flow","Nutrient Cycles","Productivity"]],
+["Biodiversity",["Species Diversity","Biodiversity Patterns","Conservation","Threats to Biodiversity"]],
+["Evolution",["Natural Selection","Genetic Drift","Speciation","Population Genetics","Evolutionary Biology"]],
+["Behavioural Ecology",["Animal Behaviour","Social Behaviour","Foraging","Mating Systems"]],
+["Conservation Biology",["Conservation Strategies","Protected Areas","Wildlife Management","Restoration Ecology"]]
 ],
+
+"GE": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Probability","Statistics","Numerical Methods"]],
+["Surveying",["Plane Surveying","Geodetic Surveying","Levelling","Traversing","Total Station"]],
+["Geomatics",["Coordinate Systems","Geodesy","GNSS","Positioning"]],
+["Photogrammetry",["Aerial Photography","Image Geometry","Stereo Photogrammetry","Digital Photogrammetry"]],
+["Remote Sensing",["Electromagnetic Radiation","Sensors","Satellite Imagery","Image Interpretation"]],
+["GIS and Cartography",["Spatial Data","Raster and Vector Data","Spatial Analysis","Map Projections","Thematic Mapping"]]
+],
+
+"GG": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Common Geology and Geophysics",["Earth Structure","Plate Tectonics","Earth Surface Processes","Structural Geology","Mineralogy","Rocks","Stratigraphy","Remote Sensing","Hydrogeology"]],
+["Advanced Geology",["Geomorphology","Structural Geology","Crystallography","Mineralogy","Geochemistry","Igneous Petrology","Sedimentology","Metamorphic Petrology","Paleontology","Stratigraphy","Resource Geology","Engineering Geology","Hydrogeology"]],
+["Advanced Geophysics",["Heat Flow","Geodesy","Seismology","Earthquake Seismology","Gravity","Magnetic Methods","Electrical Methods","Electromagnetic Methods","Seismic Methods","Reservoir Geophysics","Signal Processing","Well Logging","Geophysical Inversion"]]
+],
+
+"IN": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Complex Variables","Probability","Statistics","Numerical Methods"]],
+["Electricity and Magnetism",["Electric Fields","Magnetic Fields","Coulomb's Law","Gauss's Law","Maxwell's Equations"]],
+["Electrical Circuits and Machines",["Circuit Analysis","AC Circuits","Network Theorems","Transformers","Motors","Converters"]],
+["Signals and Systems",["Fourier Series","Laplace Transform","Z-Transform","DFT","FFT","Filters"]],
+["Control Systems",["Feedback","Stability","PID Controllers","Bode Plot","Root Locus","PLC","DCS"]],
+["Analog Electronics",["Diodes","BJT","MOSFET","Op-Amps","Amplifiers","Oscillators","Filters"]],
+["Digital Electronics",["Number Systems","Boolean Algebra","Logic Circuits","Flip-Flops","Counters","ADC","DAC","Embedded Systems"]],
+["Measurements",["Measurement Errors","Bridges","Multimeters","Oscilloscopes","Power Measurement","Frequency Measurement"]],
+["Sensors and Industrial Instrumentation",["Sensors","Transducers","Pressure Measurement","Flow Measurement","Temperature Measurement","Level Measurement","pH Measurement"]],
+["Communication and Optical Instrumentation",["Modulation","Demodulation","Transmitters","Receivers","Optical Sensors","Spectrometers"]]
+],
+
 "MA": [
-["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
-["Calculus",["Limits","Continuity","Differentiability","Integration","Sequences and Series"]],
-["Linear Algebra",["Vector Spaces","Linear Transformations","Matrices","Eigenvalues","Inner Product Spaces"]],
-["Real Analysis",["Sequences","Series","Continuity","Differentiability","Riemann Integration"]],
-["Complex Analysis",["Analytic Functions","Cauchy Theorem","Residue Calculus"]],
-["Abstract Algebra",["Groups","Rings","Fields"]],
-["Differential Equations",["Ordinary Differential Equations","Partial Differential Equations"]],
-["Numerical Analysis",["Numerical Methods","Interpolation","Numerical Integration"]]
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Calculus",["Multivariable Calculus","Partial Derivatives","Multiple Integrals","Vector Calculus"]],
+["Linear Algebra",["Vector Spaces","Linear Transformations","Eigenvalues","Eigenvectors","Matrices","Quadratic Forms"]],
+["Real Analysis",["Metric Spaces","Continuity","Sequences","Series","Differentiability","Integration"]],
+["Complex Analysis",["Analytic Functions","Cauchy Theorems","Taylor Series","Laurent Series","Residues"]],
+["Ordinary Differential Equations",["First Order ODEs","Higher Order ODEs","Linear Systems","Boundary Value Problems"]],
+["Partial Differential Equations",["Wave Equation","Heat Equation","Laplace Equation","Boundary Value Problems"]],
+["Algebra",["Groups","Rings","Fields","Subgroups","Homomorphisms"]],
+["Functional Analysis",["Normed Spaces","Banach Spaces","Hilbert Spaces","Linear Operators"]],
+["Numerical Analysis",["Numerical Solutions","Interpolation","Approximation","Numerical Integration"]],
+["Topology",["Metric and Topological Spaces","Compactness","Connectedness"]],
+["Linear Programming",["Optimization","Simplex Method","Duality"]]
 ],
-"CY": [
-["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
-["Physical Chemistry",["Atomic Structure","Chemical Thermodynamics","Chemical Equilibrium","Electrochemistry","Chemical Kinetics","Quantum Chemistry"]],
-["Inorganic Chemistry",["Periodic Table","Chemical Bonding","Coordination Chemistry","Main Group Elements","Transition Metals"]],
-["Organic Chemistry",["Reaction Mechanisms","Stereochemistry","Organic Synthesis","Spectroscopy","Named Reactions"]]
+
+"ME": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
+["Applied Mechanics and Design",["Engineering Mechanics","Strength of Materials","Theory of Machines","Vibrations","Machine Design"]],
+["Fluid Mechanics",["Fluid Properties","Fluid Statics","Fluid Dynamics","Flow Through Pipes","Boundary Layers"]],
+["Thermal Sciences",["Thermodynamics","Heat Transfer","Refrigeration","Air Conditioning","Combustion"]],
+["Manufacturing Engineering",["Casting","Forming","Welding","Machining","CNC","Additive Manufacturing"]],
+["Industrial Engineering",["Production Planning","Inventory Control","Operations Research","Quality Control","Optimization"]]
 ],
+
+"MN": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
+["Mine Development and Surveying",["Mine Planning","Mine Surveying","Shaft Sinking","Mine Openings"]],
+["Mining Geology",["Mineral Deposits","Rock Properties","Geological Structures","Ore Reserves"]],
+["Mining Methods",["Surface Mining","Underground Mining","Stoping","Drilling","Blasting"]],
+["Ground Control",["Rock Mechanics","Rock Mass Classification","Slope Stability","Mine Supports"]],
+["Mine Ventilation",["Airflow","Ventilation Networks","Mine Gases","Dust Control"]],
+["Mine Environment and Safety",["Mine Hazards","Safety Management","Mine Legislation","Occupational Health"]],
+["Mine Machinery",["Drilling Equipment","Haulage","Excavation Machinery","Pumps","Winding Systems"]]
+],
+
+"MT": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability and Statistics"]],
+["Thermodynamics",["Laws of Thermodynamics","Chemical Equilibrium","Phase Equilibria"]],
+["Transport Phenomena",["Heat Transfer","Mass Transfer","Fluid Flow"]],
+["Physical Metallurgy",["Crystal Structure","Defects","Phase Diagrams","Diffusion","Solidification"]],
+["Mechanical Metallurgy",["Stress","Strain","Plastic Deformation","Fracture","Fatigue","Creep"]],
+["Extractive Metallurgy",["Mineral Processing","Pyrometallurgy","Hydrometallurgy","Electrometallurgy"]],
+["Manufacturing Processes",["Casting","Forming","Welding","Powder Metallurgy"]],
+["Materials Characterization",["Microscopy","X-Ray Diffraction","Mechanical Testing","Material Analysis"]]
+],
+
+"NM": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability","Statistics"]],
+["Fluid Mechanics",["Fluid Properties","Hydrostatics","Hydrodynamics","Viscous Flow"]],
+["Naval Architecture",["Ship Geometry","Hydrostatics","Stability","Buoyancy","Resistance","Propulsion"]],
+["Marine Structures",["Structural Analysis","Ship Strength","Structural Design","Fatigue"]],
+["Marine Engineering",["Marine Engines","Boilers","Propulsion Machinery","Auxiliary Systems"]],
+["Ship Design and Construction",["Ship Types","Design Principles","Shipbuilding","Materials","Welding"]],
+["Marine Hydrodynamics",["Waves","Ship Motions","Manoeuvring","Seakeeping"]],
+["Marine Systems",["Steering","Pumps","Piping","Electrical Systems","Safety"]]
+],
+
+"PE": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability","Statistics"]],
+["Petroleum Geology",["Sedimentary Basins","Source Rocks","Reservoir Rocks","Traps","Petroleum Exploration"]],
+["Fluid Mechanics",["Fluid Properties","Fluid Flow","Multiphase Flow","Pipe Flow"]],
+["Thermodynamics",["Phase Behaviour","PVT Properties","Gas Laws","Phase Equilibrium"]],
+["Drilling Engineering",["Drilling Rigs","Drilling Fluids","Well Design","Casing","Cementing","Well Control"]],
+["Reservoir Engineering",["Reservoir Properties","Material Balance","Fluid Displacement","Reservoir Simulation"]],
+["Production Engineering",["Well Completion","Artificial Lift","Production Optimization","Well Testing"]],
+["Formation Evaluation",["Well Logging","Log Interpretation","Porosity","Permeability","Saturation"]],
+["Petroleum Economics",["Project Evaluation","Production Costs","Economic Analysis"]]
+],
+
 "PH": [
-["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude"]],
-["Mathematical Physics",["Vector Calculus","Linear Algebra","Differential Equations","Complex Analysis"]],
-["Classical Mechanics",["Newtonian Mechanics","Lagrangian Mechanics","Hamiltonian Mechanics"]],
-["Electromagnetic Theory",["Electrostatics","Magnetostatics","Maxwell Equations","Electromagnetic Waves"]],
-["Quantum Mechanics",["Wave Functions","Schrodinger Equation","Angular Momentum","Perturbation Theory"]],
-["Thermodynamics and Statistical Physics",["Laws of Thermodynamics","Statistical Ensembles","Quantum Statistics"]],
-["Atomic and Molecular Physics",["Atomic Spectra","Molecular Spectra","Lasers"]],
-["Solid State Physics",["Crystal Structure","Band Theory","Semiconductors"]],
-["Electronics",["Semiconductor Devices","Digital Electronics","Operational Amplifiers"]]
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Mathematical Physics",["Vector Calculus","Linear Algebra","Differential Equations","Complex Analysis","Fourier Analysis"]],
+["Classical Mechanics",["Newtonian Mechanics","Lagrangian Mechanics","Hamiltonian Mechanics","Oscillations"]],
+["Electromagnetic Theory",["Electrostatics","Magnetostatics","Maxwell's Equations","Electromagnetic Waves"]],
+["Quantum Mechanics",["Wave Functions","Schrödinger Equation","Angular Momentum","Perturbation Theory"]],
+["Thermodynamics and Statistical Physics",["Laws of Thermodynamics","Entropy","Statistical Ensembles","Partition Functions"]],
+["Atomic and Molecular Physics",["Atomic Spectra","Molecular Spectra","Zeeman Effect","Raman Effect","Spectroscopy"]],
+["Solid State Physics",["Crystal Structure","Band Theory","Semiconductors","Magnetism","Superconductivity"]],
+["Nuclear and Particle Physics",["Nuclear Models","Radioactivity","Nuclear Reactions","Elementary Particles"]],
+["Electronics",["Diodes","Transistors","Amplifiers","Oscillators","Digital Circuits","ADC","DAC"]]
+],
+
+"PI": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability","Statistics"]],
+["General Engineering",["Engineering Mechanics","Strength of Materials","Materials Science","Thermodynamics"]],
+["Manufacturing Processes",["Casting","Forming","Welding","Machining","Non-Traditional Machining"]],
+["Machining and Machine Tools",["Cutting Mechanics","Tool Wear","Tool Life","Machine Tool Design","CNC"]],
+["Metrology and Inspection",["Measurement","Limits and Fits","Gauges","Quality Inspection","Surface Finish"]],
+["Computer Integrated Manufacturing",["CAD","CAM","CNC","Automation","Robotics","Flexible Manufacturing"]],
+["Industrial Engineering",["Production Planning","Inventory","Scheduling","Facility Layout","Operations Research"]],
+["Operations Management",["Quality Control","Reliability","Maintenance","Project Management","Supply Chain"]]
+],
+
+"RA": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Engineering Mathematics",["Linear Algebra","Calculus","Differential Equations","Probability","Statistics"]],
+["Mechanics and Dynamics",["Engineering Mechanics","Kinematics","Dynamics","Rigid Body Motion"]],
+["Robot Kinematics",["Coordinate Transformations","Forward Kinematics","Inverse Kinematics","Jacobian"]],
+["Robot Dynamics and Control",["Robot Dynamics","Trajectory Planning","Feedback Control","Motion Control"]],
+["Sensors and Actuators",["Position Sensors","Force Sensors","Vision Sensors","Motors","Actuators"]],
+["Robot Manipulators",["Robot Configurations","End Effectors","Workspace","Motion Planning"]],
+["Automation Systems",["PLC","Industrial Automation","Manufacturing Automation","Control Systems"]],
+["Computer Science and AI",["Programming","Algorithms","Computer Vision","Machine Learning","AI for Robotics"]]
+],
+
+"ST": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["Probability",["Random Variables","Probability Distributions","Conditional Probability","Joint Distributions"]],
+["Statistical Inference",["Estimation","Hypothesis Testing","Confidence Intervals","Likelihood"]],
+["Linear Models",["Regression","ANOVA","Design of Experiments"]],
+["Stochastic Processes",["Markov Chains","Poisson Processes","Renewal Processes"]],
+["Sampling Theory",["Sampling Methods","Estimation","Sampling Distributions"]],
+["Multivariate Analysis",["Multivariate Distributions","Principal Component Analysis","Discriminant Analysis"]],
+["Time Series",["Stationarity","Autocorrelation","AR Models","MA Models","ARMA Models"]],
+["Operations Research",["Linear Programming","Optimization","Decision Theory"]],
+["Numerical Methods",["Numerical Integration","Statistical Computation","Simulation"]]
+],
+
+"XE": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["XE0 - Engineering Mathematics (Compulsory)",["Linear Algebra","Calculus","Differential Equations","Vector Calculus","Probability","Numerical Methods"]],
+["XE1 - Fluid Mechanics (Optional)",["Fluid Statics","Fluid Dynamics","Flow Through Pipes","Boundary Layers","Turbulent Flow"]],
+["XE2 - Materials Science (Optional)",["Crystal Structure","Defects","Phase Diagrams","Diffusion","Mechanical Properties","Material Processing"]],
+["XE3 - Solid Mechanics (Optional)",["Stress","Strain","Elasticity","Bending","Torsion","Failure Theories","Structural Analysis"]],
+["XE4 - Thermodynamics (Optional)",["Laws of Thermodynamics","Properties of Pure Substances","Thermodynamic Cycles","Entropy"]],
+["XE5 - Polymer Science and Engineering (Optional)",["Polymer Chemistry","Polymerization","Polymer Structure","Properties","Processing"]],
+["XE6 - Food Technology (Optional)",["Food Chemistry","Food Microbiology","Food Processing","Preservation","Food Engineering"]],
+["XE7 - Atmospheric and Oceanic Sciences (Optional)",["Atmospheric Physics","Weather","Climate","Ocean Circulation","Ocean Waves"]],
+["XE8 - Energy Science (Optional)",["Energy Resources","Solar Energy","Wind Energy","Biomass","Energy Conversion","Energy Storage"]],
+["XE9 - Textile Engineering and Fibre Science (Optional)",["Fibre Science","Yarn Manufacturing","Fabric Manufacturing","Textile Testing","Textile Processing"]]
+],
+
+"XH": [
+["XH0 - Reasoning and Comprehension (Compulsory)",["Verbal Reasoning","Analytical Reasoning","Logical Reasoning","Reading Comprehension"]],
+["XH1 - Economics (Optional)",["Microeconomics","Macroeconomics","Mathematical Economics","Statistics","Econometrics","Development Economics","Indian Economy"]],
+["XH2 - English (Optional)",["Literary Theory","British Literature","American Literature","Indian Writing in English","Linguistics","Criticism"]],
+["XH3 - Linguistics (Optional)",["Phonetics","Phonology","Morphology","Syntax","Semantics","Sociolinguistics","Psycholinguistics"]],
+["XH4 - Philosophy (Optional)",["Logic","Ethics","Metaphysics","Epistemology","Indian Philosophy","Western Philosophy"]],
+["XH5 - Psychology (Optional)",["Biological Psychology","Cognitive Psychology","Social Psychology","Developmental Psychology","Personality","Research Methods"]],
+["XH6 - Sociology (Optional)",["Sociological Theory","Research Methods","Social Institutions","Social Stratification","Indian Society","Social Change"]]
+],
+
+"XL": [
+["General Aptitude",["Verbal Aptitude","Quantitative Aptitude","Analytical Aptitude","Spatial Aptitude"]],
+["XL0 - Chemistry (Compulsory)",["Atomic Structure","Chemical Bonding","Thermodynamics","Chemical Equilibrium","Reaction Kinetics","Organic Chemistry","Inorganic Chemistry"]],
+["XL1 - Biochemistry (Optional)",["Biomolecules","Enzymes","Metabolism","Molecular Biology","Bioenergetics","Protein Structure"]],
+["XL2 - Botany (Optional)",["Plant Anatomy","Plant Physiology","Plant Taxonomy","Genetics","Plant Ecology","Plant Biotechnology"]],
+["XL3 - Microbiology (Optional)",["Microbial Diversity","Microbial Physiology","Microbial Genetics","Immunology","Virology","Industrial Microbiology"]],
+["XL4 - Zoology (Optional)",["Animal Diversity","Animal Physiology","Genetics","Developmental Biology","Ecology","Evolution"]],
+["XL5 - Food Technology (Optional)",["Food Chemistry","Food Microbiology","Food Processing","Food Preservation","Food Engineering","Food Safety"]]
 ]
+
 },
 
 "CAT": [
@@ -1623,10 +1943,9 @@ const examVariants = {
     "GATE": {
         label:"Select your GATE paper",
         options:[
-            "CS","DA","EC","EE","ME","CE","MA","CY","PH",
-            "AE","AG","AR","BM","BT","CH","GG","IN","MN",
-            "MT","NM","PE","PI","ST","TF","ES","EY","GE",
-            "XE","XH","XL"
+            "AE","AG","AR","BM","BT","CE","CH","CS","CY","DA",
+            "EC","EE","ES","EY","GE","GG","IN","MA","ME","MN",
+            "MT","NM","PE","PH","PI","RA","ST","XE","XH","XL"
         ]
     }
 };
@@ -1643,9 +1962,9 @@ const examNotes = {
     "JEE Main":"Paper 1: B.E./B.Tech. Physics, Chemistry and Mathematics.",
     "JEE Advanced":"Physics, Chemistry and Mathematics.",
     "NEET UG":"Physics, Chemistry, Botany and Zoology.",
-    "MHT CET":"Select PCM or PCB to load the corresponding subjects.",
+    "MHT CET":"Your group is taken from the option you chose on the Dashboard.",
     "CUET":"Select the subjects you actually intend to take; the displayed list is a starter structure.",
-    "GATE":"Choose a paper code. For some papers, add topics from the corresponding official paper syllabus.",
+    "GATE":"Your paper is taken from the option you chose on the Dashboard. For XE, XH and XL, study the compulsory section plus your chosen optional subjects and delete the rest. Check the official GATE syllabus for the current year.",
     "CAT":"Three exam sections. Detailed preparation topics are not an official chapter-wise syllabus."
 };
 
@@ -1653,10 +1972,6 @@ const examNotes = {
    APP STATE AND STORAGE
 ------------------------------------------ */
 
-const examSelect = document.getElementById("examSelect");
-const variantArea = document.getElementById("variantArea");
-const variantSelect = document.getElementById("variantSelect");
-const variantLabel = document.getElementById("variantLabel");
 const subjectsArea = document.getElementById("subjectsArea");
 
 const studentEmail = (
@@ -1665,16 +1980,26 @@ const studentEmail = (
 
 const STORAGE_VERSION = "syllabus_v4";
 
+/* GATE uses a newer storage version because its subjects and chapters were expanded.
+   Existing GATE progress is carried over by matching subject and chapter names. */
+const GATE_STORAGE_VERSION = "syllabus_gate_v5";
+
 let currentExam = "";
 let currentVariant = "";
 let subjects = [];
 let openSubjects = new Set();
 
-function storageKey() {
-    return STORAGE_VERSION + "_" +
+function buildStorageKey(version) {
+    return version + "_" +
         encodeURIComponent(studentEmail) + "_" +
         encodeURIComponent(currentExam) + "_" +
         encodeURIComponent(currentVariant || "default");
+}
+
+function storageKey() {
+    return buildStorageKey(
+        currentExam === "GATE" ? GATE_STORAGE_VERSION : STORAGE_VERSION
+    );
 }
 
 function makeId() {
@@ -1683,7 +2008,46 @@ function makeId() {
 }
 
 function saveData() {
+    if (!currentExam) return;
     localStorage.setItem(storageKey(), JSON.stringify(subjects));
+}
+
+function migrateOldGateProgress() {
+    try {
+        const oldSaved = localStorage.getItem(buildStorageKey(STORAGE_VERSION));
+
+        if (!oldSaved) return;
+
+        const oldSubjects = JSON.parse(oldSaved);
+
+        if (!Array.isArray(oldSubjects)) return;
+
+        const oldStatus = new Map();
+
+        oldSubjects.forEach(subject => {
+            (subject.chapters || []).forEach(chapter => {
+                const status = ["Not Started","In Progress","Completed"]
+                    .includes(chapter.status)
+                    ? chapter.status
+                    : (chapter.completed ? "Completed" : "Not Started");
+
+                oldStatus.set(
+                    String(subject.name) + "||" + String(chapter.name),
+                    status
+                );
+            });
+        });
+
+        subjects.forEach(subject => {
+            subject.chapters.forEach(chapter => {
+                const match = oldStatus.get(subject.name + "||" + chapter.name);
+
+                if (match) chapter.status = match;
+            });
+        });
+    } catch(error) {
+        console.error("Could not carry over earlier GATE progress:", error);
+    }
 }
 
 function loadData() {
@@ -1716,6 +2080,11 @@ function loadData() {
     }
 
     subjects = getDefaultSubjects();
+
+    if (currentExam === "GATE") {
+        migrateOldGateProgress();
+    }
+
     saveData();
 }
 
@@ -1746,66 +2115,152 @@ function getDefaultSubjects() {
 }
 
 /* -----------------------------------------
-   EXAM SELECTION
+   OVERALL PROGRESS: EXPAND / COLLAPSE
+   Starts collapsed. The student taps Expand to open it.
 ------------------------------------------ */
 
-Object.keys(syllabusData).forEach(exam => {
-    const option = document.createElement("option");
-    option.value = exam;
-    option.textContent = exam;
-    examSelect.appendChild(option);
+const progressPanel = document.getElementById("progressPanel");
+const progressToggle = document.getElementById("progressToggle");
+
+function toggleProgressPanel() {
+    const wasCollapsed = progressPanel.classList.contains("collapsed");
+
+    progressPanel.classList.toggle("collapsed");
+
+    document.getElementById("progressActionLabel").textContent =
+        wasCollapsed ? "Collapse" : "Expand";
+
+    progressToggle.setAttribute("aria-expanded", String(wasCollapsed));
+    progressToggle.setAttribute(
+        "aria-label",
+        wasCollapsed
+            ? "Collapse Overall Syllabus Progress"
+            : "Expand Overall Syllabus Progress"
+    );
+}
+
+progressToggle.addEventListener("click", toggleProgressPanel);
+
+progressToggle.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleProgressPanel();
+    }
 });
 
-function setupVariant(exam) {
-    const config = examVariants[exam];
+/* -----------------------------------------
+   EXAM COMES FROM THE DASHBOARD
+   The student chooses the exam (and GATE paper / MHT CET group) on the
+   Dashboard. This page only reads that choice, so no selection is needed here.
+------------------------------------------ */
 
-    if (!config) {
-        variantArea.style.display = "none";
-        variantSelect.innerHTML = "";
-        currentVariant = "";
+const dashboardExamToSyllabus = {
+    "JEE Mains": "JEE Main",
+    "NEET": "NEET UG"
+};
+
+const syllabusExamToDashboard = {
+    "JEE Main": "JEE Mains",
+    "NEET UG": "NEET"
+};
+
+const variantDefaults = {
+    "MHT CET":"PCM",
+    "GATE":"CS"
+};
+
+/* Same key format the Dashboard uses to save the chosen variant */
+function getDashboardVariantKey(dashboardExamName) {
+    return "selectedExamVariant_" + studentEmail + "_" +
+        String(dashboardExamName).trim().toLowerCase().replace(/[^a-z0-9]+/g,"_");
+}
+
+function readDashboardSelection() {
+    const dashboardExam =
+        localStorage.getItem("selectedExam_" + studentEmail) ||
+        localStorage.getItem("selectedExam") ||
+        "";
+
+    const exam = dashboardExamToSyllabus[dashboardExam] || dashboardExam;
+
+    if (!exam || !syllabusData[exam]) {
+        return { exam:"", variant:"" };
+    }
+
+    let variant = "";
+
+    if (examVariants[exam]) {
+        const saved = localStorage.getItem(getDashboardVariantKey(dashboardExam));
+        variant = examVariants[exam].options.includes(saved)
+            ? saved
+            : variantDefaults[exam];
+    }
+
+    return { exam, variant };
+}
+
+function updateActiveExamText() {
+    const label = document.getElementById("activeExamText");
+
+    if (!currentExam) {
+        label.textContent = "No exam selected";
         return;
     }
 
-    variantArea.style.display = "block";
-    variantLabel.textContent = config.label;
-    variantSelect.innerHTML = "";
+    const dashboardName = syllabusExamToDashboard[currentExam] || currentExam;
 
-    config.options.forEach(value => {
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = value;
-        variantSelect.appendChild(option);
-    });
-
-    currentVariant = variantSelect.value;
+    label.textContent = dashboardName +
+        (currentVariant ? " · " + currentVariant : "");
 }
 
-function changeExam() {
-    currentExam = examSelect.value;
+function loadFromDashboard(force) {
+    const selection = readDashboardSelection();
+
+    if (!force &&
+        selection.exam === currentExam &&
+        selection.variant === currentVariant) {
+        return;
+    }
+
+    currentExam = selection.exam;
+    currentVariant = selection.variant;
     openSubjects.clear();
 
-    setupVariant(currentExam);
+    updateActiveExamText();
+
+    if (!currentExam) {
+        subjects = [];
+        updateNote();
+        render();
+        return;
+    }
 
     loadData();
     updateNote();
     render();
 }
 
-function changeVariant() {
-    currentVariant = variantSelect.value;
-    openSubjects.clear();
-
-    loadData();
-    render();
-}
-
 function updateNote() {
     document.getElementById("examNote").textContent =
-        examNotes[currentExam] || "";
+        currentExam
+            ? (examNotes[currentExam] || "")
+            : "Choose your target exam on the Dashboard to see its syllabus here.";
 }
 
-examSelect.addEventListener("change", changeExam);
-variantSelect.addEventListener("change", changeVariant);
+/* Keep this page in sync if the exam is changed on the Dashboard */
+window.addEventListener("storage", event => {
+    if (event.key === null ||
+        (event.key && (
+            event.key.indexOf("selectedExam") === 0 ||
+            event.key === "activePrepIQExam" ||
+            event.key === "activePrepIQExamVariant"
+        ))) {
+        loadFromDashboard(false);
+    }
+});
+
+window.addEventListener("focus", () => loadFromDashboard(false));
+window.addEventListener("pageshow", () => loadFromDashboard(false));
 
 /* -----------------------------------------
    SUBJECT EXPANSION
@@ -1825,6 +2280,11 @@ function toggleSubject(subjectId) {
 ------------------------------------------ */
 
 function addSubject() {
+    if (!currentExam) {
+        alert("Please choose your target exam on the Dashboard first.");
+        return;
+    }
+
     const name = prompt("Enter subject name:");
 
     if (!name || !name.trim()) return;
@@ -2038,6 +2498,18 @@ function createElement(tag, className, text) {
 function render() {
     subjectsArea.innerHTML = "";
 
+    if (!currentExam) {
+        subjectsArea.appendChild(
+            createElement(
+                "div",
+                "empty",
+                "Please choose your target exam on the Dashboard. Your syllabus will appear here automatically."
+            )
+        );
+        updateOverallProgress();
+        return;
+    }
+
     if (!subjects.length) {
         subjectsArea.appendChild(
             createElement(
@@ -2193,34 +2665,7 @@ document.getElementById("addSubjectBtn").addEventListener(
     addSubject
 );
 
-const dashboardExamToSyllabus = {
-    "JEE Mains": "JEE Main",
-    "NEET": "NEET UG"
-};
-
-const syllabusExamToDashboard = {
-    "JEE Main": "JEE Mains",
-    "NEET UG": "NEET"
-};
-
-examSelect.addEventListener("change", () => {
-    const mappedBack = syllabusExamToDashboard[examSelect.value] || examSelect.value;
-    localStorage.setItem("selectedExam", mappedBack);
-    localStorage.setItem("selectedExam_" + studentEmail, mappedBack);
-});
-
-const savedDashboardExam =
-    localStorage.getItem("selectedExam_" + studentEmail) ||
-    localStorage.getItem("selectedExam");
-
-const initialSyllabusExam =
-    dashboardExamToSyllabus[savedDashboardExam] || savedDashboardExam;
-
-examSelect.value = syllabusData[initialSyllabusExam]
-    ? initialSyllabusExam
-    : "UPSC CSE";
-
-changeExam();
+loadFromDashboard(true);
 
 </script>
 </body>

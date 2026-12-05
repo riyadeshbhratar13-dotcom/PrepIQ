@@ -6,6 +6,36 @@
 <title>PixieIQ | Mobile Dashboard</title>
 <link rel="icon" type="image/png" href="images/pixie-streak-celebration.png">
 
+<!-- THEME BOOTSTRAP: runs before first paint so the correct account theme shows immediately.
+     Key format: pixieiq-theme-<encoded-email>. There is no global theme key.
+     No saved theme (or no valid account) = Light Mode. -->
+<script>
+(function(){
+ var PREFIX = "pixieiq-theme-";
+ function norm(email){return String(email || "").trim().toLowerCase();}
+ window.PixieTheme = {
+  prefix: PREFIX,
+  email: function(){
+   try{
+    return localStorage.getItem("isLoggedIn") === "true" ? norm(localStorage.getItem("studentEmail")) : "";
+   }catch(_){return "";}
+  },
+  key: function(email){return PREFIX + encodeURIComponent(norm(email));},
+  normalize: function(theme){return theme === "dark" ? "dark" : "light";},
+  read: function(email){
+   if(!norm(email)) return "light";
+   try{return this.normalize(localStorage.getItem(this.key(email)));}catch(_){return "light";}
+  },
+  apply: function(theme){
+   var value = this.normalize(theme);
+   document.documentElement.setAttribute("data-theme", value);
+   return value;
+  }
+ };
+ window.PixieTheme.apply(window.PixieTheme.read(window.PixieTheme.email()));
+})();
+</script>
+
 <style>
 :root{
  --navy:#142B4A;--ocean:#315C85;--blue:#5B8CC0;--powder:#A9C7E8;
@@ -65,6 +95,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .exam-apply-btn{background:var(--navy);color:white}
 .exam-cancel-btn{background:#EDF2F7;color:#40546B}
 .exam-status{margin-top:9px;font-size:11px;line-height:1.5;color:var(--muted);min-height:15px}
+.exam-status.is-error{color:#B42335}
 
 .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .section-header h2{font-size:19px}
@@ -265,6 +296,117 @@ body.flashcard-fullscreen #dashboardHome{display:none!important}
  body.flashcard-fullscreen #pageFrame{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#F2F5FA!important;overflow:hidden!important;z-index:99999!important}
  body.flashcard-fullscreen #dashboardHome{display:none!important}
 }
+
+/* =====================================================================
+   DARK MODE  (applied only when <html data-theme="dark">)
+   Same PixieIQ blue palette on deep navy surfaces. Light Mode above is untouched.
+   ===================================================================== */
+html[data-theme="dark"]{
+ color-scheme:dark;
+ --navy:#E6EEF8;--ocean:#8DB6E8;--blue:#5B8CC0;--powder:#A9C7E8;
+ --icy:#1B3250;--silver:#24405F;--white:#132339;--muted:#9AAFC7;
+ --green:#17382C;--green-text:#7FD3A6;--page:#0B1626;
+}
+html[data-theme="dark"] body{background:#07101D}
+@media(max-width:480px){
+ html[data-theme="dark"] body{background:var(--page)}
+}
+html[data-theme="dark"] .app-shell{border-color:#24405F;box-shadow:0 15px 55px rgba(0,0,0,.55)}
+html[data-theme="dark"] .navbar{background:rgba(12,25,43,.96)}
+
+/* header */
+html[data-theme="dark"] .streak-counter{background:#3A2A1A;border-color:#6B4A28;color:#FFB36B}
+html[data-theme="dark"] .more-header-btn,
+html[data-theme="dark"] .switch-exam-btn,
+html[data-theme="dark"] .exam-apply-btn,
+html[data-theme="dark"] .achievement-explore-action,
+html[data-theme="dark"] .unfreeze-btn{background:#2F5F93;color:#fff}
+html[data-theme="dark"] .more-header-btn[aria-expanded="true"]{background:#3E74B0}
+html[data-theme="dark"] .more-menu{background:#14263F;box-shadow:0 8px 30px rgba(0,0,0,.55)}
+html[data-theme="dark"] .more-menu a,
+html[data-theme="dark"] .more-menu button{background:#1B3250;color:var(--navy)}
+html[data-theme="dark"] .more-menu .logout-menu-btn{background:#3A1F2A;color:#FF9AAB}
+
+/* exam box */
+html[data-theme="dark"] .exam-box,
+html[data-theme="dark"] .activity-card,
+html[data-theme="dark"] .achievements-card{background:#132339;box-shadow:0 4px 15px rgba(0,0,0,.3)}
+html[data-theme="dark"] .exam-box select{background:#0F1E33;color:var(--navy);border-color:#2A4A70}
+html[data-theme="dark"] .exam-box select:focus{border-color:#8DB6E8}
+html[data-theme="dark"] .active-exam-panel{background:#172D4A;border-color:#2A4A70}
+html[data-theme="dark"] .exam-cancel-btn{background:#1B3250;color:#C3D3E6}
+html[data-theme="dark"] .exam-status.is-error{color:#FF8FA0}
+
+/* quick cards */
+html[data-theme="dark"] .quick-card{box-shadow:0 4px 12px rgba(0,0,0,.3)}
+html[data-theme="dark"] .quick-card:nth-child(1){background:#1D2A4D}
+html[data-theme="dark"] .quick-card:nth-child(2){background:#14363D}
+html[data-theme="dark"] .quick-card:nth-child(3){background:#192C46}
+html[data-theme="dark"] .quick-card:nth-child(4){background:#222B50}
+html[data-theme="dark"] .card-icon{background:rgba(255,255,255,.1)}
+html[data-theme="dark"] .quick-card p{color:#B9CADE}
+
+/* activity */
+html[data-theme="dark"] .activity-chevron{color:#8EA3BC}
+html[data-theme="dark"] .activity-row{border-top-color:#24405F}
+html[data-theme="dark"] .score-badge.low{background:#3A1F2A;color:#FF9AAB}
+html[data-theme="dark"] #activityList p{color:#9AAFC7!important}
+
+/* achievements: pills, empty state, explorer */
+html[data-theme="dark"] .achievement-status.unlocked{background:#17382C;color:#7FD3A6}
+html[data-theme="dark"] .achievement-status.progress{background:#1B3250;color:#8DB6E8}
+html[data-theme="dark"] .achievement-status.locked{background:#1B2A3D;color:#8EA3BC}
+html[data-theme="dark"] .achievement-empty{background:#0F1E33}
+html[data-theme="dark"] .achievement-explorer{background:#0B1626}
+html[data-theme="dark"] .explorer-back{background:#132339;border-color:#2A4A70}
+html[data-theme="dark"] .achievement-filter{background:#132339;border-color:#2A4A70;color:#B9CADE}
+html[data-theme="dark"] .achievement-filter.active{background:#2F5F93;border-color:#2F5F93;color:#fff}
+html[data-theme="dark"] .achievement-detail-card{background:#132339;border-color:#24405F}
+html[data-theme="dark"] .achievement-requirement{color:#8DB6E8}
+html[data-theme="dark"] .achievement-progress-track{background:#24405F}
+html[data-theme="dark"] .tracking-soon{background:#0F1E33;border-color:#2A4A70}
+
+/* achievement unlock popup */
+html[data-theme="dark"] .achievement-celebration-modal{
+ background:linear-gradient(160deg,rgba(24,46,76,.95),rgba(14,30,52,.92));
+ box-shadow:0 0 0 2px #5E7189,0 0 0 3px #2B3E57,0 20px 65px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+html[data-theme="dark"] .achievement-celebration-modal::after{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);background-size:250% 100%}
+html[data-theme="dark"] .achievement-celebration-modal>p{color:#C3D3E6}
+html[data-theme="dark"] .ach-quote{color:#9FB4CC!important}
+html[data-theme="dark"] .achievement-celebration-name{background:#1B3250;color:#8DB6E8}
+html[data-theme="dark"] .achievement-continue-action{background:#1B3250;color:var(--navy)}
+html[data-theme="dark"] .modal-close{background:#1B3250;color:var(--navy)}
+
+/* study hub back button */
+html[data-theme="dark"] .study-hub-back-btn{background:#132339;border-color:#2A4A70;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+
+/* streak modal */
+html[data-theme="dark"] .streak-modal{background:#112038;border-color:#2A4A70;box-shadow:0 20px 65px rgba(0,0,0,.6)}
+html[data-theme="dark"] .celebration-subtitle{color:#9FB4CC}
+html[data-theme="dark"] .celebration-flame small{color:#FFB36B}
+html[data-theme="dark"] .streak-exam-label{background:#1B3250;color:#8DB6E8}
+html[data-theme="dark"] .modal-stat{background:#172D4A;border-color:#2A4A70}
+html[data-theme="dark"] .modal-stat span{color:#9FB4CC}
+html[data-theme="dark"] .modal-day-name{color:#9FB4CC}
+html[data-theme="dark"] .modal-day-circle{background:#0F1E33;border-color:#2A4A70;color:#8EA3BC}
+html[data-theme="dark"] .modal-day.completed .modal-day-circle{background:#17382C;border-color:#2B6B4E;color:#7FD3A6}
+html[data-theme="dark"] .modal-day.today .modal-day-circle{outline-color:#8DB6E8}
+html[data-theme="dark"] .modal-day.today .modal-day-name{color:#8DB6E8}
+html[data-theme="dark"] .modal-message{background:#1B3250;color:#B9D2F0}
+html[data-theme="dark"] .modal-unfreeze{background:#132339;border-color:#2A4A70}
+html[data-theme="dark"] .modal-unfreeze-top span{color:#9FB4CC}
+html[data-theme="dark"] .modal-unfreeze p{color:#9AAFC7}
+
+/* bottom navigation */
+html[data-theme="dark"] .mobile-nav{background:rgba(12,25,43,.97);box-shadow:0 -4px 18px rgba(0,0,0,.45)}
+html[data-theme="dark"] .mobile-nav a{color:#8EA3BC}
+html[data-theme="dark"] .mobile-nav a.active{color:#6FA8F0}
+
+/* embedded flashcard full-screen backgrounds */
+html[data-theme="dark"].flashcard-fullscreen,
+html[data-theme="dark"] body.flashcard-fullscreen,
+html[data-theme="dark"] body.flashcard-fullscreen .app-shell,
+html[data-theme="dark"] body.flashcard-fullscreen #pageFrame{background:#0B1626!important}
 </style>
 </head>
 
@@ -486,7 +628,7 @@ const API_BASE = (window.EXAMIQ_CONFIG && typeof window.EXAMIQ_CONFIG.API_BASE =
  : "http://localhost:8080";
 
 /* ---------------- ACCOUNT IDENTITY (strict per-account isolation) ----------------
-   Every achievement, popup history, result list and exam choice is keyed by the
+   Every achievement, popup history, result list, exam choice and theme is keyed by the
    logged-in account's email. There is NO shared "guest" fallback: a session
    without an email is treated as logged out. */
 const studentName = localStorage.getItem("studentName") || "Student";
@@ -519,6 +661,62 @@ function enforceAccountIdentity(){
  window.location.reload();
  return false;
 }
+
+/* ---------------- ACCOUNT-SPECIFIC THEME (Light / Dark) ----------------
+   Storage key: pixieiq-theme-<encoded-email>   (never a global key)
+   Default: light. Kept in sync with Settings via BroadcastChannel "pixieiq-theme",
+   the storage event, and window messages (when embedded). */
+const themeStorageKey = PixieTheme.key(studentEmail);
+
+function syncEmbeddedFrameTheme(){
+ try{
+  const frame = document.getElementById("pageFrame");
+  const frameDoc = frame && frame.contentDocument;
+  if(frameDoc && frameDoc.documentElement){
+   const dark = document.documentElement.getAttribute("data-theme") === "dark";
+   frameDoc.documentElement.style.setProperty("--pixieiq-study-bg",dark ? "#0B1626" : "#F2F5FA");
+  }
+ }catch(_){}
+}
+
+function applyTheme(theme,persist){
+ const value = PixieTheme.apply(theme);
+ if(persist && sessionIsValid){
+  try{
+   if(localStorage.getItem(themeStorageKey) !== value) localStorage.setItem(themeStorageKey,value);
+  }catch(_){}
+ }
+ syncEmbeddedFrameTheme();
+ return value;
+}
+
+function handleThemeMessage(data){
+ if(!data || typeof data !== "object" || data.type !== "PIXIEIQ_THEME_CHANGE") return;
+ if(!sessionIsValid) return;
+ if(String(data.email || "").trim().toLowerCase() !== studentEmail) return;
+ applyTheme(data.theme,true);
+}
+
+applyTheme(PixieTheme.read(studentEmail),false);
+
+try{
+ if("BroadcastChannel" in window){
+  const themeChannel = new BroadcastChannel("pixieiq-theme");
+  themeChannel.onmessage = event=>handleThemeMessage(event.data);
+ }
+}catch(_){}
+
+window.addEventListener("message",event=>{
+ if(event.origin !== window.location.origin) return;
+ handleThemeMessage(event.data);
+});
+
+/* Re-read this account's theme whenever the page is shown or focused again. */
+function refreshThemeFromStorage(){
+ applyTheme(PixieTheme.read(studentEmail),false);
+}
+window.addEventListener("focus",refreshThemeFromStorage);
+window.addEventListener("pageshow",refreshThemeFromStorage);
 
 document.getElementById("welcomeMessage").textContent = "Welcome back, " + studentName + "! 👋";
 
@@ -662,7 +860,7 @@ function readResults(){
 
 function setExamStatus(message,isError=false){
  examStatus.textContent = message || "";
- examStatus.style.color = isError ? "#B42335" : "#6F8299";
+ examStatus.classList.toggle("is-error",!!isError);
 }
 
 function readSavedVariant(examName){
@@ -1430,9 +1628,13 @@ async function loadDashboard(){
  renderStreak();
 }
 
-/* Refresh when this account's results change (e.g. another tab), and reload if the
-   logged-in account itself changed. */
+/* Refresh when this account's results change (e.g. another tab), apply this account's
+   theme changes from Settings, and reload if the logged-in account itself changed. */
 window.addEventListener("storage",event=>{
+ if(event.key === themeStorageKey){
+  applyTheme(event.newValue,false);
+  return;
+ }
  if(event.key === null || ["isLoggedIn","studentEmail","examiq_user","examiq_token"].includes(event.key)){
   enforceAccountIdentity();
   return;
@@ -1646,10 +1848,11 @@ pageFrame.addEventListener("load",()=>{
    html,body{min-height:0!important;height:auto!important;overflow-y:hidden!important}
    body{background:transparent!important;padding:0!important;margin:0!important}
    .container{max-width:100%!important;margin:0!important;padding:0!important}
-   body.study-mode,body.study-mode .notes-page{width:100%!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#F2F5FA!important}
+   body.study-mode,body.study-mode .notes-page{width:100%!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;background:var(--pixieiq-study-bg,#F2F5FA)!important}
    body.study-mode #studySection{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;z-index:999999!important}
   `;
   doc.head.appendChild(style);
+  syncEmbeddedFrameTheme();
 
   doc.addEventListener("click",e=>{
    const anchor = e.target.closest("a[href]");
@@ -1752,7 +1955,7 @@ window.addEventListener("popstate",syncFromHash);
 if(sessionIsValid && window.location.hash) syncFromHash();
 
 function logout(){
- /* Achievements, popup history and results stay saved under THIS account's own keys.
+ /* Achievements, popup history, results and the theme stay saved under THIS account's own keys.
     Only in-memory popups and the shared exam context are cleared here. */
  achievementQueue = [];
  achievementPopupOpen = false;
