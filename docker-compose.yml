@@ -10,8 +10,8 @@ services:
       - "${MYSQL_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./ExamIQ/database/examiq.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./ExamIQ/database/sample_data.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./database/examiq.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/sample_data.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-root}"]
       interval: 10s
@@ -23,7 +23,7 @@ services:
 
   python-ai:
     build:
-      context: ./ExamIQ/python-ai
+      context: ./ai-service
       dockerfile: Dockerfile
     container_name: examiq-python-ai
     restart: unless-stopped
@@ -52,7 +52,7 @@ services:
 
   java-backend:
     build:
-      context: ./ExamIQ/java-backend
+      context: ./backend
       dockerfile: Dockerfile
     container_name: examiq-java-backend
     restart: unless-stopped
@@ -81,7 +81,7 @@ services:
 
   frontend:
     build:
-      context: ./ExamIQ/frontend
+      context: ./frontend
       dockerfile: Dockerfile
     container_name: examiq-frontend
     restart: unless-stopped

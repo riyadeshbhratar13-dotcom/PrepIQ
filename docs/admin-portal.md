@@ -1,9 +1,9 @@
 # PrepIQ Admin Portal
 
 ## Run
-1. Backend: `cd java-backend && mvn spring-boot:run` (without MySQL: add `-Dspring-boot.run.profiles=h2`)
+1. Backend: `cd backend && mvn spring-boot:run` (without MySQL: add `-Dspring-boot.run.profiles=h2`)
 2. Frontend: serve `frontend/` as before and open `admin-portal.html`
-3. AI service (optional): `cd python-ai && python app.py`
+3. AI service (optional): `cd ai-service && python app.py`
 
 Set before running anything public (the defaults are visible on GitHub):
 - `ADMIN_PASSWORD` - first admin password (only used when the admin account is first created)
@@ -40,6 +40,6 @@ Set before running anything public (the defaults are visible on GitHub):
   a suspended student can still call them. Suspension blocks login and token-checked APIs only.
 - auth.html has a browser-only local login fallback when the backend cannot be reached.
 - `/api/exams/{id}/questions` returns correct answers to anyone.
-- application-h2.properties points at one developer's Windows folder; change the path.
+
 - data-h2.sql re-applies the seeded exams and questions on every start, overwriting edits to those rows.
   It inserts fixed ids, so the first "Add" on H2 may fail with a duplicate key.

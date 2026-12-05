@@ -1,14 +1,33 @@
-# Root ignores
+# Secrets
+.env
+
+# Java
+target/
+*.class
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+pixie_rl_policy.json
+
+# Local data
+uploads/
+examiq_h2_db*
+*.log
+*.dump
+*.sql.bak
+
+# Archives and patches should not be committed
+*.zip
+*.patch
+*.bundle
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
 .claude/
 .DS_Store
 Thumbs.db
-*.log
-*.pyc
-__pycache__/
-target/
-examiq_h2_db*
-uploads/
-.env
-*.mv.db
-*.trace.db
-pixie_rl_policy.json

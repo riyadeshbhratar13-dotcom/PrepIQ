@@ -7,35 +7,14 @@ ExamIQ is a full-stack exam preparation platform built with **Java Spring Boot**
 ## 📁 Project Structure
 
 ```
-ExamIQ/
-├── frontend/                 # HTML/CSS/JS website
-│   ├── pages/                # 10 HTML pages
-│   ├── css/                  # 4 stylesheets
-│   └── js/                   # Frontend logic
-├── java-backend/             # Spring Boot REST API
-│   ├── pom.xml
-│   ├── src/main/java/com/examiq/
-│   │   ├── controller/       # UserController, ExamController, MockTestController
-│   │   ├── service/          # UserService, ExamService, MockTestService
-│   │   ├── repository/       # UserRepository, QuestionRepository
-│   │   ├── model/            # User, Exam, Question, MockTest
-│   │   └── config/           # DatabaseConfig
-│   └── src/main/resources/
-│       └── application.properties
-├── python-ai/                # Flask AI/ML service
-│   ├── app.py
-│   ├── requirements.txt
-│   ├── mock_test/            # test_generator.py, difficulty_selector.py
-│   ├── question_analysis/    # question_classifier.py, similarity_detector.py
-│   ├── performance/          # result_analyzer.py, weak_topic_detector.py
-│   ├── planner/              # study_planner.py
-│   └── utils/                # database.py
-├── database/                 # MySQL schema and sample data
-│   ├── examiq.sql
-│   └── sample_data.sql
-├── documents/                # Report, diagrams, screenshots
-├── README.md
-└── .gitignore
+.
+├── frontend/          # HTML, CSS, JS pages (student site + admin portal), nginx config
+├── backend/           # Java Spring Boot REST API
+├── ai-service/        # Python Flask AI service
+├── database/          # MySQL schema and sample data
+├── docs/              # Project report and admin portal notes
+├── docker-compose.yml
+└── .env.example
 ```
 
 ## 🛠 Technologies Used
@@ -88,12 +67,12 @@ Services started by `docker-compose.yml`:
    ```bash
    mysql -u root -p < database/sample_data.sql
    ```
-4. Update `java-backend/src/main/resources/application.properties` with your MySQL credentials.
+4. Update `backend/src/main/resources/application.properties` with your MySQL credentials.
 
 ### Step 2 – Java Backend
 
 ```bash
-cd java-backend
+cd backend
 mvn spring-boot:run
 ```
 The backend runs on **http://localhost:8080**.
@@ -101,7 +80,7 @@ The backend runs on **http://localhost:8080**.
 ### Step 3 – Python AI Service
 
 ```bash
-cd python-ai
+cd ai-service
 pip install -r requirements.txt
 python app.py
 ```
