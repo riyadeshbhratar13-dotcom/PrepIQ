@@ -1,0 +1,260 @@
+From ff924f0ee799633e3c5d069ae114563033ae9b93 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 09:32:23 +0000
+Subject: [PATCH] Add pay-to-unlock window for locked exams
+
+- Locked dropdown options open an Unlock modal with price and Pay button
+- POST /api/payments/unlock-exam (demo mode unlocks without money, off by default)
+- examiq.exam.price (default 499), UnlockedExam.amountPaid
+---
+ ExamIQ/frontend/exam-guard.js                 | 64 +++++++++++++++++--
+ .../examiq/admin/StudentFacingController.java |  1 +
+ .../java/com/examiq/admin/UnlockedExam.java   |  1 +
+ .../examiq/controller/PaymentController.java  | 63 ++++++++++++++++++
+ .../java/com/examiq/service/ExamAccess.java   |  9 +++
+ .../main/resources/application-h2.properties  |  3 +
+ 6 files changed, 137 insertions(+), 4 deletions(-)
+ create mode 100644 ExamIQ/java-backend/src/main/java/com/examiq/controller/PaymentController.java
+
+diff --git a/ExamIQ/frontend/exam-guard.js b/ExamIQ/frontend/exam-guard.js
+index f2c289a..b3bae0f 100644
+--- a/ExamIQ/frontend/exam-guard.js
++++ b/ExamIQ/frontend/exam-guard.js
+@@ -12,7 +12,7 @@
+   const canon = n => ALIASES[n] || n;
+   const token = () => localStorage.getItem("examiq_token") || "";
+ 
+-  const state = { loaded: false, enrolled: null, allowed: [] };
++  const state = { loaded: false, enrolled: null, allowed: [], price: 499 };
+ 
+   const ready = fetch(API + "/me/access", { headers: { "X-Auth-Token": token() } })
+     .then(r => (r.ok ? r.json() : null))
+@@ -21,6 +21,7 @@
+       state.loaded = true;
+       state.enrolled = d.enrolledExam || null;
+       state.allowed = (d.allowed || []).map(canon);
++      if (d.price) state.price = d.price;
+       localStorage.setItem("allowedExams", JSON.stringify(state.allowed));
+     })
+     .catch(() => {});   // backend down: leave dropdowns alone, the backend still enforces
+@@ -33,13 +34,68 @@
+     [...sel.options].forEach(o => {
+       if (!o.value) return;
+       const ok = isAllowed(o.value);
+-      o.disabled = !ok;
++      o.disabled = false;
+       const plain = o.textContent.replace(/^🔒\s*/, "");
+       o.textContent = ok ? plain : "🔒 " + plain;
+     });
+     sel._guardBusy = false;
+   }
+ 
++
++  function showUnlockModal(exam, sel) {
++    const name = canon(exam);
++    if (!document.getElementById("egStyle")) {
++      const st = document.createElement("style");
++      st.id = "egStyle";
++      st.textContent =
++        ".eg-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px}" +
++        ".eg-box{background:#fff;border-radius:20px;max-width:380px;width:100%;padding:24px;font-family:inherit;box-shadow:0 20px 50px rgba(0,0,0,.25);text-align:center}" +
++        ".eg-box h3{margin:8px 0 6px;font-size:20px;color:#0f2342}.eg-box p{margin:6px 0;color:#5b6b82;font-size:14px}" +
++        ".eg-price{font-size:34px;font-weight:800;color:#0f2342;margin:14px 0 4px}" +
++        ".eg-btn{width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}" +
++        ".eg-pay{background:#2563eb;color:#fff}.eg-pay[disabled]{opacity:.6}.eg-cancel{background:#eef2f7;color:#334155}" +
++        ".eg-msg{min-height:18px;font-size:13px;margin-top:8px}";
++      document.head.appendChild(st);
++    }
++    const bg = document.createElement("div");
++    bg.className = "eg-bg";
++    bg.innerHTML =
++      '<div class="eg-box"><div style="font-size:38px">🔒</div>' +
++      "<h3>Unlock " + name.replace(/</g, "&lt;") + "</h3>" +
++      "<p>You are enrolled in <b>" + String(state.enrolled || "").replace(/</g, "&lt;") + "</b>. Pay once to prepare for this exam too: syllabus, PYQs and mock tests.</p>" +
++      '<div class="eg-price">₹' + state.price + '</div><p>One-time payment</p>' +
++      '<button class="eg-btn eg-pay">Pay ₹' + state.price + ' &amp; Unlock</button>' +
++      '<button class="eg-btn eg-cancel">Not now</button><div class="eg-msg"></div></div>';
++    document.body.appendChild(bg);
++    const msg = bg.querySelector(".eg-msg"), pay = bg.querySelector(".eg-pay");
++    const close = () => bg.remove();
++    bg.querySelector(".eg-cancel").onclick = close;
++    bg.addEventListener("click", e => { if (e.target === bg) close(); });
++    pay.onclick = async () => {
++      pay.disabled = true; msg.style.color = "#475569"; msg.textContent = "Processing...";
++      try {
++        const r = await fetch(API + "/payments/unlock-exam", {
++          method: "POST",
++          headers: { "Content-Type": "application/json", "X-Auth-Token": token() },
++          body: JSON.stringify({ examName: name })
++        });
++        if (r.status === 501) throw new Error("Payments are not switched on yet. Please contact support.");
++        if (!r.ok) throw new Error("Payment failed. Please try again.");
++        const d = await r.json();
++        state.allowed = (d.allowed || []).map(canon);
++        lockOptions(sel);
++        msg.style.color = "#15803d"; msg.textContent = "Unlocked! Opening " + name + "...";
++        const target = [...sel.options].find(o => canon(o.value) === name);
++        setTimeout(() => {
++          close();
++          if (target) { sel.value = target.value; sel.dispatchEvent(new Event("change")); }
++        }, 700);
++      } catch (err) {
++        pay.disabled = false; msg.style.color = "#b91c1c"; msg.textContent = err.message;
++      }
++    };
++  }
++
+   function attach(id) {
+     const sel = document.getElementById(id);
+     if (!sel) return;
+@@ -65,8 +121,8 @@
+         }
+       } else if (!isAllowed(v)) {
+         e.stopImmediatePropagation();
+-        alert('"' + v + '" is locked. You are enrolled in ' + state.enrolled + '. Contact support to unlock more exams.');
+         sel.value = prev;
++        showUnlockModal(v, sel);
+         return;
+       }
+       prev = v;
+@@ -86,5 +142,5 @@
+     });
+   }
+ 
+-  window.ExamGuard = { attach, ready, isAllowed, state };
++  window.ExamGuard = { attach, ready, isAllowed, state, showUnlockModal };
+ })();
+diff --git a/ExamIQ/java-backend/src/main/java/com/examiq/admin/StudentFacingController.java b/ExamIQ/java-backend/src/main/java/com/examiq/admin/StudentFacingController.java
+index c3470f9..4156cfa 100644
+--- a/ExamIQ/java-backend/src/main/java/com/examiq/admin/StudentFacingController.java
++++ b/ExamIQ/java-backend/src/main/java/com/examiq/admin/StudentFacingController.java
+@@ -71,6 +71,7 @@ public class StudentFacingController {
+         m.put("selectedExam", u.getSelectedExam());
+         m.put("allowed", access.allowedExams(u));
+         m.put("exams", ExamAccess.EXAMS);
++        m.put("price", access.price());
+         return m;
+     }
+ 
+diff --git a/ExamIQ/java-backend/src/main/java/com/examiq/admin/UnlockedExam.java b/ExamIQ/java-backend/src/main/java/com/examiq/admin/UnlockedExam.java
+index 1c679fc..ef40e8d 100644
+--- a/ExamIQ/java-backend/src/main/java/com/examiq/admin/UnlockedExam.java
++++ b/ExamIQ/java-backend/src/main/java/com/examiq/admin/UnlockedExam.java
+@@ -12,6 +12,7 @@ public class UnlockedExam {
+     public Long id;
+     public Long userId;
+     public String examName;      // canonical name, e.g. "JEE Mains"
++    public Integer amountPaid;   // rupees, null when granted by an admin
+     public String grantedBy;     // admin email, or "PAYMENT"
+     public LocalDateTime grantedAt = LocalDateTime.now();
+ }
+diff --git a/ExamIQ/java-backend/src/main/java/com/examiq/controller/PaymentController.java b/ExamIQ/java-backend/src/main/java/com/examiq/controller/PaymentController.java
+new file mode 100644
+index 0000000..74bb318
+--- /dev/null
++++ b/ExamIQ/java-backend/src/main/java/com/examiq/controller/PaymentController.java
+@@ -0,0 +1,63 @@
++package com.examiq.controller;
++
++import com.examiq.admin.Db;
++import com.examiq.admin.UnlockedExam;
++import com.examiq.model.User;
++import com.examiq.service.AuthTokenService;
++import com.examiq.service.ExamAccess;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.beans.factory.annotation.Value;
++import org.springframework.http.HttpStatus;
++import org.springframework.web.bind.annotation.*;
++import org.springframework.web.server.ResponseStatusException;
++
++import java.util.LinkedHashMap;
++import java.util.Map;
++
++/**
++ * Students pay to unlock an extra exam.
++ *
++ * examiq.payment.mode:
++ *   off   (default) - no gateway connected, the endpoint answers 501 PAYMENT_NOT_CONFIGURED
++ *   demo  - unlocks straight away WITHOUT taking money. For development only.
++ *
++ * To take real money: create the order with Razorpay here, verify its signature in a second endpoint,
++ * and only then save the UnlockedExam row (the demo branch below shows where).
++ */
++@RestController
++@RequestMapping("/api/payments")
++@CrossOrigin(origins = "*")
++public class PaymentController {
++
++    @Autowired private AuthTokenService auth;
++    @Autowired private Db db;
++    @Autowired private ExamAccess access;
++
++    @Value("${examiq.payment.mode:off}")
++    private String mode;
++
++    @PostMapping("/unlock-exam")
++    public Map<String, Object> unlock(@RequestHeader(value = "X-Auth-Token", required = false) String token,
++                                      @RequestBody Map<String, Object> body) {
++        User u = auth.authenticateToken(null, token)
++                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please log in again"));
++        String exam = ExamAccess.canonical(Db.text(body, "examName"));
++        if (!ExamAccess.isKnownExam(exam)) throw Db.bad("Unknown exam");
++
++        if (!access.allowedExams(u).contains(exam)) {
++            if (!"demo".equalsIgnoreCase(mode)) {
++                throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "PAYMENT_NOT_CONFIGURED");
++            }
++            UnlockedExam x = new UnlockedExam();
++            x.userId = u.getId();
++            x.examName = exam;
++            x.amountPaid = access.price();
++            x.grantedBy = "DEMO_PAYMENT";
++            db.save(x);
++        }
++        Map<String, Object> out = new LinkedHashMap<>();
++        out.put("unlocked", exam);
++        out.put("allowed", access.allowedExams(u));
++        return out;
++    }
++}
+diff --git a/ExamIQ/java-backend/src/main/java/com/examiq/service/ExamAccess.java b/ExamIQ/java-backend/src/main/java/com/examiq/service/ExamAccess.java
+index 37f21ca..13c1d17 100644
+--- a/ExamIQ/java-backend/src/main/java/com/examiq/service/ExamAccess.java
++++ b/ExamIQ/java-backend/src/main/java/com/examiq/service/ExamAccess.java
+@@ -4,6 +4,7 @@ import com.examiq.admin.Db;
+ import com.examiq.admin.UnlockedExam;
+ import com.examiq.model.User;
+ import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.stereotype.Service;
+ import org.springframework.web.server.ResponseStatusException;
+@@ -32,6 +33,14 @@ public class ExamAccess {
+     @Autowired
+     private Db db;
+ 
++    /** Price in rupees to unlock one extra exam. Change with examiq.exam.price. */
++    @Value("${examiq.exam.price:499}")
++    private int price;
++
++    public int price() {
++        return price;
++    }
++
+     public static String canonical(String name) {
+         return name == null ? "" : ALIASES.getOrDefault(name.trim(), name.trim());
+     }
+diff --git a/ExamIQ/java-backend/src/main/resources/application-h2.properties b/ExamIQ/java-backend/src/main/resources/application-h2.properties
+index 330a351..75137d5 100644
+--- a/ExamIQ/java-backend/src/main/resources/application-h2.properties
++++ b/ExamIQ/java-backend/src/main/resources/application-h2.properties
+@@ -9,3 +9,6 @@ spring.jpa.defer-datasource-initialization=true
+ spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect
+ spring.sql.init.mode=always
+ spring.sql.init.data-locations=classpath:data-h2.sql
++
++# Development only: lets "Pay" unlock an exam without taking money. Remove or set to off in production.
++examiq.payment.mode=demo
+-- 
+2.43.0
+

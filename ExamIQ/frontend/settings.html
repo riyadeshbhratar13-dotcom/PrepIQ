@@ -1,0 +1,1453 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings | PixieIQ</title>
+
+<style>
+:root {
+    --navy:#142B4A;
+    --ocean:#315C85;
+    --blue:#5B8CCB;
+    --light-blue:#EAF3FC;
+    --pale-blue:#F4F8FD;
+    --text:#24364B;
+    --muted:#748397;
+    --white:#FFFFFF;
+    --border:#DCE5EF;
+    --success:#27845C;
+    --page:#F1F5FA;
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:"Segoe UI",Arial,sans-serif;
+}
+
+body {
+    min-height:100vh;
+    padding:25px 16px 40px;
+    background:linear-gradient(145deg,#EAF1F9,#F6F8FC 55%,#E4EDF7);
+    color:var(--text);
+    transition:.25s;
+}
+
+.container {
+    max-width:650px;
+    margin:auto;
+}
+
+.page-heading {
+    margin:10px 0 25px;
+}
+
+.page-heading h1 {
+    color:var(--navy);
+    font-size:27px;
+    font-weight:850;
+}
+
+.page-heading p {
+    color:var(--muted);
+    font-size:13px;
+    margin-top:7px;
+}
+
+.profile-heading {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:23px;
+    padding:16px;
+    border-radius:17px;
+    background:linear-gradient(120deg,#D7E6F6,#EDF4FC);
+    border:1px solid #D3E0EF;
+}
+
+.profile-avatar {
+    width:47px;
+    height:47px;
+    border-radius:50%;
+    background:#FFFFFF;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:23px;
+}
+
+.profile-heading h3 {
+    color:#142B4A;
+    font-size:14px;
+}
+
+.profile-heading p {
+    color:#61768E;
+    font-size:11px;
+    margin-top:4px;
+}
+
+/* MAIN MENU */
+
+.menu-section {
+    margin-bottom:22px;
+}
+
+.menu-label {
+    color:var(--muted);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1.1px;
+    margin:0 0 10px 5px;
+    text-transform:uppercase;
+}
+
+.menu-card {
+    background:var(--white);
+    border:1px solid var(--border);
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:0 5px 18px rgba(20,43,74,.035);
+}
+
+.menu-item {
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:17px 15px;
+    border:none;
+    border-bottom:1px solid var(--border);
+    background:transparent;
+    cursor:pointer;
+    text-align:left;
+    transition:.2s;
+}
+
+.menu-item:last-child {
+    border-bottom:none;
+}
+
+.menu-item:hover {
+    background:var(--pale-blue);
+}
+
+.menu-icon {
+    width:42px;
+    height:42px;
+    border-radius:13px;
+    background:var(--light-blue);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:21px;
+    flex-shrink:0;
+}
+
+.menu-content {
+    flex:1;
+    min-width:0;
+}
+
+.menu-content h3 {
+    font-size:14px;
+    color:var(--navy);
+    font-weight:750;
+}
+
+.menu-content p {
+    font-size:11px;
+    color:var(--muted);
+    margin-top:5px;
+    line-height:1.4;
+}
+
+.menu-arrow {
+    color:var(--muted);
+    font-size:23px;
+}
+
+/* SUB PAGES */
+
+.settings-page {
+    display:none;
+    animation:fadeIn .2s ease;
+}
+
+.settings-page.active {
+    display:block;
+}
+
+#mainMenu.hidden {
+    display:none;
+}
+
+@keyframes fadeIn {
+    from {opacity:0;transform:translateY(5px);}
+    to {opacity:1;transform:translateY(0);}
+}
+
+.sub-header {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    margin:10px 0 24px;
+}
+
+.back-button {
+    width:39px;
+    height:39px;
+    border:1px solid var(--border);
+    background:var(--white);
+    color:var(--navy);
+    border-radius:12px;
+    font-size:21px;
+    cursor:pointer;
+}
+
+.sub-header h2 {
+    font-size:21px;
+    color:var(--navy);
+}
+
+.sub-header p {
+    font-size:11px;
+    color:var(--muted);
+    margin-top:4px;
+}
+
+.section {
+    background:var(--white);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:19px;
+    margin-bottom:15px;
+    box-shadow:0 5px 18px rgba(20,43,74,.035);
+}
+
+.section-title {
+    font-size:14px;
+    color:var(--navy);
+    font-weight:800;
+    margin-bottom:15px;
+}
+
+.setting-row {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:14px 0;
+    border-bottom:1px solid var(--border);
+}
+
+.setting-row:last-child {
+    border-bottom:none;
+}
+
+.setting-info {
+    display:flex;
+    align-items:flex-start;
+    gap:11px;
+    min-width:0;
+}
+
+.setting-icon {
+    width:37px;
+    height:37px;
+    flex-shrink:0;
+    border-radius:11px;
+    background:var(--light-blue);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:19px;
+}
+
+.setting-info h3 {
+    color:var(--navy);
+    font-size:13px;
+    margin:2px 0 5px;
+}
+
+.setting-info p {
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.5;
+}
+
+/* THEME */
+
+.theme-options {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:15px;
+}
+
+.theme-option {
+    border:2px solid var(--border);
+    background:var(--white);
+    color:var(--text);
+    padding:18px 10px;
+    border-radius:14px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.theme-option:hover {
+    border-color:var(--blue);
+    transform:translateY(-2px);
+}
+
+.theme-option.active {
+    border-color:var(--blue);
+    background:var(--light-blue);
+}
+
+.theme-emoji {
+    display:block;
+    font-size:27px;
+    margin-bottom:9px;
+}
+
+.theme-option strong {
+    display:block;
+    font-size:13px;
+    color:var(--navy);
+}
+
+.theme-option small {
+    display:block;
+    font-size:10px;
+    color:var(--muted);
+    margin-top:5px;
+}
+
+.theme-status {
+    color:var(--success);
+    font-size:11px;
+    font-weight:700;
+    margin-top:13px;
+}
+
+/* SWITCH */
+
+.switch {
+    position:relative;
+    width:45px;
+    height:25px;
+    flex-shrink:0;
+}
+
+.switch input {
+    opacity:0;
+    width:0;
+    height:0;
+}
+
+.slider {
+    position:absolute;
+    inset:0;
+    background:#B9C6D5;
+    border-radius:30px;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.slider:before {
+    content:"";
+    position:absolute;
+    height:19px;
+    width:19px;
+    left:3px;
+    bottom:3px;
+    background:white;
+    border-radius:50%;
+    transition:.25s;
+}
+
+.switch input:checked + .slider {
+    background:var(--blue);
+}
+
+.switch input:checked + .slider:before {
+    transform:translateX(20px);
+}
+
+/* INPUTS */
+
+.time-wrap {
+    margin-top:15px;
+    padding:14px;
+    border-radius:12px;
+    background:var(--pale-blue);
+}
+
+.time-wrap label {
+    display:block;
+    color:var(--navy);
+    font-size:12px;
+    font-weight:750;
+    margin-bottom:9px;
+}
+
+.time-wrap input {
+    width:100%;
+    max-width:230px;
+    padding:10px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:var(--white);
+    color:var(--text);
+}
+
+.goal-value {
+    font-size:30px;
+    font-weight:850;
+    color:var(--navy);
+    margin:15px 0 5px;
+}
+
+.goal-value small {
+    font-size:12px;
+    color:var(--muted);
+}
+
+.goal-slider {
+    width:100%;
+    accent-color:var(--blue);
+    margin:17px 0 9px;
+    cursor:pointer;
+}
+
+.goal-range {
+    display:flex;
+    justify-content:space-between;
+    color:var(--muted);
+    font-size:11px;
+}
+
+.goal-description {
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.6;
+    margin-top:12px;
+}
+
+.privacy-note {
+    padding:14px;
+    background:var(--pale-blue);
+    color:var(--muted);
+    border-radius:12px;
+    font-size:11px;
+    line-height:1.8;
+}
+
+.save-row {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:16px;
+}
+
+.status-text {
+    color:var(--success);
+    font-size:11px;
+    font-weight:700;
+}
+
+.save-button {
+    padding:10px 17px;
+    border:none;
+    border-radius:10px;
+    background:var(--navy);
+    color:white;
+    font-weight:750;
+    font-size:12px;
+    cursor:pointer;
+}
+
+.save-button:hover {
+    background:var(--ocean);
+}
+
+.permission-button {
+    border:1px solid var(--blue);
+    color:var(--navy);
+    background:var(--white);
+    border-radius:9px;
+    padding:9px 12px;
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+.footer {
+    text-align:center;
+    color:var(--muted);
+    font-size:11px;
+    padding:20px 0;
+}
+
+/* DARK MODE */
+
+body.dark-mode {
+    --navy:#E5F0FC;
+    --ocean:#A9C9EA;
+    --blue:#79A9DF;
+    --light-blue:#294563;
+    --pale-blue:#1B3048;
+    --text:#E5F0FC;
+    --muted:#A9B9CA;
+    --white:#172B40;
+    --border:#344B63;
+    --success:#8EDBB5;
+    background:linear-gradient(145deg,#0D1B2A,#13263B 55%,#102238);
+}
+
+body.dark-mode .profile-heading {
+    background:linear-gradient(120deg,#1C3551,#203B57);
+    border-color:#3A536D;
+}
+
+body.dark-mode .profile-heading h3 {
+    color:#E5F0FC;
+}
+
+body.dark-mode .profile-heading p {
+    color:#C2D2E2;
+}
+
+body.dark-mode .menu-item:hover {
+    background:#203B57;
+}
+
+body.dark-mode .theme-option {
+    background:#172B40;
+}
+
+body.dark-mode .theme-option.active {
+    background:#294563;
+}
+
+body.dark-mode .theme-option strong {
+    color:#E5F0FC;
+}
+
+body.dark-mode .back-button {
+    background:#203B57;
+    color:#E5F0FC;
+}
+
+body.dark-mode .permission-button {
+    background:#203B57;
+    color:#E5F0FC;
+}
+
+body.dark-mode .save-button {
+    background:#315C85;
+}
+
+@media(max-width:480px) {
+    body {
+        padding:17px 12px 30px;
+    }
+
+    .page-heading h1 {
+        font-size:24px;
+    }
+
+    .section {
+        padding:15px;
+    }
+
+    .menu-item {
+        padding:15px 12px;
+    }
+
+    .menu-icon {
+        width:39px;
+        height:39px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- MAIN SETTINGS MENU -->
+
+<div id="mainMenu">
+
+    <header class="page-heading">
+        <h1>Settings</h1>
+        <p>Manage your PixieIQ experience and preferences.</p>
+    </header>
+
+    <div class="profile-heading">
+        <div class="profile-avatar">🩵</div>
+        <div>
+            <h3>Your Learning Space</h3>
+            <p>Make PixieIQ feel like yours.</p>
+        </div>
+    </div>
+
+    <div class="menu-section">
+
+        <p class="menu-label">Personalization</p>
+
+        <div class="menu-card">
+
+            <button class="menu-item" data-page="appearance">
+                <div class="menu-icon">🎨</div>
+                <div class="menu-content">
+                    <h3>Appearance</h3>
+                    <p>Light mode and dark mode</p>
+                </div>
+                <span class="menu-arrow">›</span>
+            </button>
+
+            <button class="menu-item" data-page="notifications">
+                <div class="menu-icon">🔔</div>
+                <div class="menu-content">
+                    <h3>Notifications</h3>
+                    <p>Study reminders and streak updates</p>
+                </div>
+                <span class="menu-arrow">›</span>
+            </button>
+
+        </div>
+    </div>
+
+    <div class="menu-section">
+
+        <p class="menu-label">Learning</p>
+
+        <div class="menu-card">
+
+            <button class="menu-item" data-page="study">
+                <div class="menu-icon">🎯</div>
+                <div class="menu-content">
+                    <h3>Study Preferences</h3>
+                    <p>Daily study goals and targets</p>
+                </div>
+                <span class="menu-arrow">›</span>
+            </button>
+
+        </div>
+    </div>
+
+    <div class="menu-section">
+
+        <p class="menu-label">Account</p>
+
+        <div class="menu-card">
+
+            <button class="menu-item" data-page="privacy">
+                <div class="menu-icon">🛡️</div>
+                <div class="menu-content">
+                    <h3>Privacy & Security</h3>
+                    <p>Local preferences and data storage</p>
+                </div>
+                <span class="menu-arrow">›</span>
+            </button>
+
+        </div>
+    </div>
+
+</div>
+
+
+<!-- APPEARANCE PAGE -->
+
+<div class="settings-page" id="appearance">
+
+    <div class="sub-header">
+        <button class="back-button" data-back>‹</button>
+        <div>
+            <h2>Appearance</h2>
+            <p>Customize your display</p>
+        </div>
+    </div>
+
+    <section class="section">
+
+        <h3 class="section-title">Choose Your Theme</h3>
+
+        <div class="setting-info">
+            <div class="setting-icon">🌓</div>
+            <div>
+                <h3>Display Mode</h3>
+                <p>Choose the appearance you prefer for PixieIQ.</p>
+            </div>
+        </div>
+
+        <div class="theme-options">
+
+            <button class="theme-option" id="lightThemeBtn">
+                <span class="theme-emoji">☀️</span>
+                <strong>Light Mode</strong>
+                <small>Bright and clean</small>
+            </button>
+
+            <button class="theme-option" id="darkThemeBtn">
+                <span class="theme-emoji">🌙</span>
+                <strong>Dark Mode</strong>
+                <small>Comfortable at night</small>
+            </button>
+
+        </div>
+
+        <p class="theme-status" id="themeStatus"></p>
+
+    </section>
+
+</div>
+
+
+<!-- NOTIFICATIONS PAGE -->
+
+<div class="settings-page" id="notifications">
+
+    <div class="sub-header">
+        <button class="back-button" data-back>‹</button>
+        <div>
+            <h2>Notifications</h2>
+            <p>Manage your notification preferences</p>
+        </div>
+    </div>
+
+    <section class="section">
+
+        <h3 class="section-title">Notification Preferences</h3>
+
+        <div class="setting-row">
+
+            <div class="setting-info">
+                <div class="setting-icon">🔔</div>
+                <div>
+                    <h3>Study Reminders</h3>
+                    <p>Enable your study reminder preference.</p>
+                </div>
+            </div>
+
+            <label class="switch">
+                <input type="checkbox" id="studyReminders">
+                <span class="slider"></span>
+            </label>
+
+        </div>
+
+        <div class="setting-row">
+
+            <div class="setting-info">
+                <div class="setting-icon">🔥</div>
+                <div>
+                    <h3>Streak Updates</h3>
+                    <p>Receive updates about your study streaks.</p>
+                </div>
+            </div>
+
+            <label class="switch">
+                <input type="checkbox" id="streakUpdates">
+                <span class="slider"></span>
+            </label>
+
+        </div>
+
+        <div class="time-wrap" id="reminderTimeWrap">
+
+            <label for="reminderTime">⏰ Preferred Reminder Time</label>
+
+            <input type="time" id="reminderTime" value="19:00">
+
+        </div>
+
+    </section>
+
+    <section class="section">
+
+        <h3 class="section-title">Browser Notifications</h3>
+
+        <p class="goal-description">
+            Allow browser notifications to display PixieIQ updates. Actual scheduled delivery requires the notification system to be connected.
+        </p>
+
+        <button type="button" class="permission-button" id="notificationPermissionBtn">
+            Enable Browser Notifications
+        </button>
+
+        <p class="goal-description" id="notificationPermissionStatus"></p>
+
+    </section>
+
+</div>
+
+
+<!-- STUDY PREFERENCES PAGE -->
+
+<div class="settings-page" id="study">
+
+    <div class="sub-header">
+        <button class="back-button" data-back>‹</button>
+        <div>
+            <h2>Study Preferences</h2>
+            <p>Set your daily learning target</p>
+        </div>
+    </div>
+
+    <section class="section">
+
+        <h3 class="section-title">🎯 Daily Study Goal</h3>
+
+        <div class="setting-info">
+            <div class="setting-icon">📚</div>
+            <div>
+                <h3>Your Daily Target</h3>
+                <p>How many hours do you want to study every day?</p>
+            </div>
+        </div>
+
+        <div class="goal-value">
+            <span id="goalValue">5</span>
+            <small>hours/day</small>
+        </div>
+
+        <input
+            type="range"
+            min="1"
+            max="12"
+            step="1"
+            value="5"
+            class="goal-slider"
+            id="dailyStudyGoal"
+        >
+
+        <div class="goal-range">
+            <span>1 hour</span>
+            <span>12 hours</span>
+        </div>
+
+        <p class="goal-description" id="goalDescription">
+            Your daily study target is 5 hours.
+        </p>
+
+    </section>
+
+</div>
+
+
+<!-- PRIVACY PAGE -->
+
+<div class="settings-page" id="privacy">
+
+    <div class="sub-header">
+        <button class="back-button" data-back>‹</button>
+        <div>
+            <h2>Privacy & Security</h2>
+            <p>Understand how your settings are stored</p>
+        </div>
+    </div>
+
+    <section class="section">
+
+        <h3 class="section-title">🛡️ Local Preferences</h3>
+
+        <div class="setting-info">
+            <div class="setting-icon">🔐</div>
+            <div>
+                <h3>Browser Storage</h3>
+                <p>Your settings are saved separately for each student account in this browser.</p>
+            </div>
+        </div>
+
+        <div class="privacy-note" style="margin-top:17px;">
+            <strong>How your preferences are stored</strong>
+            <br>
+            • Each student has a separate preference record.
+            <br>
+            • Preferences remain saved after refreshing.
+            <br>
+            • Clearing browser data may erase locally saved preferences.
+            <br>
+            • Local storage does not sync across devices.
+            <br>
+            • Server-side storage will be handled through the PixieIQ backend.
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- SAVE AREA -->
+
+<div id="saveArea" style="display:none;">
+
+    <div class="section">
+
+        <div class="save-row">
+            <span class="status-text" id="saveStatus">✓ Preferences loaded</span>
+            <button class="save-button" id="savePreferences">
+                Save Changes
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+
+<footer class="footer">
+    Made with 💙 for your little learning universe.
+</footer>
+
+</div>
+
+
+<script>
+
+/* =========================================
+   ACCOUNT STORAGE
+========================================= */
+
+function getSettingsEmail() {
+    return (localStorage.getItem("studentEmail") || "")
+        .trim()
+        .toLowerCase();
+}
+
+function getPreferencesKey() {
+    const email = getSettingsEmail();
+
+    if (!email) return null;
+
+    return "pixieiq-preferences-" + encodeURIComponent(email);
+}
+
+function getThemeKey() {
+    const email = getSettingsEmail();
+
+    if (!email) return null;
+
+    return "pixieiq-theme-" + encodeURIComponent(email);
+}
+
+
+/* =========================================
+   INSTAGRAM-STYLE PAGE NAVIGATION
+========================================= */
+
+const mainMenu = document.getElementById("mainMenu");
+const settingsPages = document.querySelectorAll(".settings-page");
+const saveArea = document.getElementById("saveArea");
+
+let activePage = "mainMenu";
+
+function openSettingsPage(pageId) {
+
+    const page = document.getElementById(pageId);
+
+    if (!page) return;
+
+    mainMenu.classList.add("hidden");
+
+    settingsPages.forEach(item => {
+        item.classList.remove("active");
+    });
+
+    page.classList.add("active");
+
+    activePage = pageId;
+
+    saveArea.style.display =
+        pageId === "notifications" || pageId === "study"
+        ? "block"
+        : "none";
+
+    if (pageId === "appearance") {
+        loadTheme();
+    }
+
+    if (pageId === "notifications" || pageId === "study") {
+        loadPreferences();
+    }
+
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function goBack() {
+
+    settingsPages.forEach(item => {
+        item.classList.remove("active");
+    });
+
+    mainMenu.classList.remove("hidden");
+
+    saveArea.style.display = "none";
+
+    activePage = "mainMenu";
+
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".menu-item").forEach(button => {
+
+    button.addEventListener("click", () => {
+        openSettingsPage(button.dataset.page);
+    });
+
+});
+
+document.querySelectorAll("[data-back]").forEach(button => {
+    button.addEventListener("click", goBack);
+});
+
+
+/* =========================================
+   THEME MANAGEMENT
+========================================= */
+
+const lightThemeBtn = document.getElementById("lightThemeBtn");
+const darkThemeBtn = document.getElementById("darkThemeBtn");
+const themeStatus = document.getElementById("themeStatus");
+
+let currentTheme = "light";
+
+function applyTheme(theme, save = true, broadcast = true) {
+
+    const safeTheme = theme === "dark" ? "dark" : "light";
+
+    currentTheme = safeTheme;
+
+    document.body.classList.toggle(
+        "dark-mode",
+        safeTheme === "dark"
+    );
+
+    document.documentElement.style.colorScheme = safeTheme;
+
+    lightThemeBtn.classList.toggle("active",safeTheme === "light");
+    darkThemeBtn.classList.toggle("active",safeTheme === "dark");
+
+    themeStatus.textContent =
+        safeTheme === "dark"
+        ? "✓ Dark Mode is active"
+        : "✓ Light Mode is active";
+
+    if (save) {
+
+        const key = getThemeKey();
+
+        if (key) {
+            localStorage.setItem(key,safeTheme);
+        }
+
+    }
+
+    if (broadcast) {
+
+        const email = getSettingsEmail();
+
+        if (email) {
+
+            const message = {
+                type:"PIXIEIQ_THEME_CHANGE",
+                theme:safeTheme,
+                email:email
+            };
+
+            if ("BroadcastChannel" in window) {
+
+                const channel = new BroadcastChannel("pixieiq-theme");
+
+                channel.postMessage(message);
+                channel.close();
+
+            }
+
+            try {
+                window.parent.postMessage(message,window.location.origin);
+            } catch(error) {}
+
+        }
+
+    }
+
+}
+
+function loadTheme() {
+
+    const key = getThemeKey();
+
+    const saved = key
+        ? localStorage.getItem(key)
+        : null;
+
+    applyTheme(saved || "light",false,false);
+
+}
+
+lightThemeBtn.addEventListener("click",() => {
+    applyTheme("light");
+});
+
+darkThemeBtn.addEventListener("click",() => {
+    applyTheme("dark");
+});
+
+
+/* RECEIVE THEME CHANGES */
+
+function receiveThemeMessage(data) {
+
+    if (!data || data.type !== "PIXIEIQ_THEME_CHANGE") return;
+
+    const email = getSettingsEmail();
+
+    const messageEmail = String(data.email || "")
+        .trim()
+        .toLowerCase();
+
+    if (!email || email !== messageEmail) return;
+
+    applyTheme(data.theme,true,false);
+
+}
+
+window.addEventListener("message",event => {
+
+    if (event.origin !== window.location.origin) return;
+
+    receiveThemeMessage(event.data);
+
+});
+
+window.addEventListener("storage",event => {
+
+    const themeKey = getThemeKey();
+
+    if (themeKey && event.key === themeKey) {
+        loadTheme();
+    }
+
+    if (event.key === "studentEmail") {
+        loadTheme();
+        loadPreferences();
+    }
+
+});
+
+if ("BroadcastChannel" in window) {
+
+    const themeChannel = new BroadcastChannel("pixieiq-theme");
+
+    themeChannel.addEventListener("message",event => {
+        receiveThemeMessage(event.data);
+    });
+
+}
+
+
+/* =========================================
+   PREFERENCES
+========================================= */
+
+const studyRemindersEl = document.getElementById("studyReminders");
+const streakUpdatesEl = document.getElementById("streakUpdates");
+const reminderTimeEl = document.getElementById("reminderTime");
+const dailyGoalEl = document.getElementById("dailyStudyGoal");
+
+const goalValueEl = document.getElementById("goalValue");
+const goalDescriptionEl = document.getElementById("goalDescription");
+
+const saveStatusEl = document.getElementById("saveStatus");
+
+const defaultPreferences = {
+    studyReminders:false,
+    streakUpdates:false,
+    reminderTime:"19:00",
+    dailyStudyGoal:5
+};
+
+let currentPreferences = {...defaultPreferences};
+
+function loadPreferences() {
+
+    const key = getPreferencesKey();
+
+    if (!key) {
+
+        currentPreferences = {...defaultPreferences};
+
+        renderPreferences();
+
+        saveStatusEl.textContent = "Please log in to save preferences";
+
+        return;
+
+    }
+
+    try {
+
+        const saved = JSON.parse(localStorage.getItem(key) || "{}");
+
+        currentPreferences = {
+            ...defaultPreferences,
+            ...saved
+        };
+
+        currentPreferences.studyReminders =
+            currentPreferences.studyReminders === true;
+
+        currentPreferences.streakUpdates =
+            currentPreferences.streakUpdates === true;
+
+        currentPreferences.dailyStudyGoal = Math.min(
+            12,
+            Math.max(1,Number(currentPreferences.dailyStudyGoal) || 5)
+        );
+
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(currentPreferences.reminderTime)) {
+            currentPreferences.reminderTime = "19:00";
+        }
+
+        renderPreferences();
+
+        saveStatusEl.textContent = "✓ Preferences loaded";
+
+    } catch(error) {
+
+        currentPreferences = {...defaultPreferences};
+
+        renderPreferences();
+
+        saveStatusEl.textContent = "Using default preferences";
+
+    }
+
+}
+
+function renderPreferences() {
+
+    studyRemindersEl.checked = currentPreferences.studyReminders;
+
+    streakUpdatesEl.checked = currentPreferences.streakUpdates;
+
+    reminderTimeEl.value = currentPreferences.reminderTime;
+
+    dailyGoalEl.value = currentPreferences.dailyStudyGoal;
+
+    goalValueEl.textContent = currentPreferences.dailyStudyGoal;
+
+    goalDescriptionEl.textContent =
+        `Your daily study target is ${currentPreferences.dailyStudyGoal} hours. Actual completed study sessions will count toward this goal.`;
+
+    reminderTimeEl.disabled = !currentPreferences.studyReminders;
+
+    document.getElementById("reminderTimeWrap").style.opacity =
+        currentPreferences.studyReminders ? "1" : ".65";
+
+}
+
+function readPreferences() {
+
+    return {
+        studyReminders:studyRemindersEl.checked,
+        streakUpdates:streakUpdatesEl.checked,
+        reminderTime:reminderTimeEl.value || "19:00",
+        dailyStudyGoal:Number(dailyGoalEl.value)
+    };
+
+}
+
+function savePreferences() {
+
+    const key = getPreferencesKey();
+
+    if (!key) {
+
+        saveStatusEl.textContent = "Please log in first";
+
+        return;
+
+    }
+
+    currentPreferences = readPreferences();
+
+    try {
+
+        localStorage.setItem(
+            key,
+            JSON.stringify(currentPreferences)
+        );
+
+        saveStatusEl.textContent = "✓ Preferences saved successfully!";
+
+        const message = {
+            type:"PIXIEIQ_PREFERENCES_CHANGE",
+            email:getSettingsEmail(),
+            preferences:currentPreferences
+        };
+
+        if ("BroadcastChannel" in window) {
+
+            const channel = new BroadcastChannel("pixieiq-preferences");
+
+            channel.postMessage(message);
+            channel.close();
+
+        }
+
+        try {
+            window.parent.postMessage(message,window.location.origin);
+        } catch(error) {}
+
+    } catch(error) {
+
+        saveStatusEl.textContent = "Unable to save preferences";
+
+    }
+
+}
+
+
+/* INPUT EVENTS */
+
+dailyGoalEl.addEventListener("input",() => {
+
+    const value = Number(dailyGoalEl.value);
+
+    goalValueEl.textContent = value;
+
+    goalDescriptionEl.textContent =
+        `Your daily study target is ${value} hours. Actual completed study sessions will count toward this goal.`;
+
+    saveStatusEl.textContent = "Unsaved changes";
+
+});
+
+studyRemindersEl.addEventListener("change",() => {
+
+    reminderTimeEl.disabled = !studyRemindersEl.checked;
+
+    document.getElementById("reminderTimeWrap").style.opacity =
+        studyRemindersEl.checked ? "1" : ".65";
+
+    saveStatusEl.textContent = "Unsaved changes";
+
+});
+
+streakUpdatesEl.addEventListener("change",() => {
+    saveStatusEl.textContent = "Unsaved changes";
+});
+
+reminderTimeEl.addEventListener("change",() => {
+    saveStatusEl.textContent = "Unsaved changes";
+});
+
+document.getElementById("savePreferences")
+    .addEventListener("click",savePreferences);
+
+
+/* =========================================
+   BROWSER NOTIFICATIONS
+========================================= */
+
+const permissionStatusEl =
+    document.getElementById("notificationPermissionStatus");
+
+function updateNotificationStatus() {
+
+    if (!("Notification" in window)) {
+
+        permissionStatusEl.textContent =
+            "This browser does not support notifications.";
+
+        return;
+
+    }
+
+    if (Notification.permission === "granted") {
+
+        permissionStatusEl.textContent =
+            "✓ Browser notification permission granted.";
+
+    } else if (Notification.permission === "denied") {
+
+        permissionStatusEl.textContent =
+            "Notifications are blocked in browser settings.";
+
+    } else {
+
+        permissionStatusEl.textContent =
+            "Permission has not been requested yet.";
+
+    }
+
+}
+
+document.getElementById("notificationPermissionBtn")
+    .addEventListener("click",async () => {
+
+        if (!("Notification" in window)) {
+
+            permissionStatusEl.textContent =
+                "Your browser does not support notifications.";
+
+            return;
+
+        }
+
+        try {
+
+            const permission = await Notification.requestPermission();
+
+            updateNotificationStatus();
+
+            if (permission === "granted") {
+
+                new Notification("PixieIQ 💙",{
+                    body:"Notifications are enabled! Your study journey is ready."
+                });
+
+            }
+
+        } catch(error) {
+
+            permissionStatusEl.textContent =
+                "Unable to request notification permission.";
+
+        }
+
+    });
+
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+loadTheme();
+loadPreferences();
+updateNotificationStatus();
+
+window.addEventListener("pageshow",() => {
+
+    loadTheme();
+    loadPreferences();
+
+});
+
+</script>
+
+</body>
+</html>

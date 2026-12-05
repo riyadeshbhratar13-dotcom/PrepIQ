@@ -1,0 +1,1142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixieIQ | Chat with Pixie</title>
+<link rel="icon" type="image/png" href="images/pixie-streak-celebration.png">
+
+<style>
+:root {
+    --page-bg: #F1F4F8;
+    --text: #142B4A;
+    --navy: #142B4A;
+    --blue: #315C85;
+    --deep-blue: #233F63;
+    --white: #FFFFFF;
+    --surface: #FAFCFF;
+    --soft: #F8FAFC;
+    --soft-blue: #EEF3FA;
+    --border: #DCE5EF;
+    --input-border: #B8C5D3;
+    --muted: #475569;
+    --bot-message: #E5E1F0;
+    --user-message: #233F63;
+    --bot-text: #142B4A;
+    --user-text: #FFFFFF;
+    --citation-bg: #F0F6FC;
+    --citation-border: #C2D4E8;
+    --header-text: #FFFFFF;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: var(--page-bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 28px 18px;
+    transition: background .25s ease, color .25s ease;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.back {
+    text-decoration: none;
+    color: var(--blue);
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.back:hover {
+    text-decoration: underline;
+}
+
+.chat-shell {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 26px rgba(20,43,74,0.06);
+}
+
+.chat-head {
+    background: var(--navy);
+    color: var(--header-text);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.chat-head img {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    background: #EAF2FA;
+    border-radius: 50%;
+    padding: 6px;
+}
+
+.chat-head h1 {
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.chat-head p {
+    font-size: 13px;
+    color: #DCE5EF;
+    line-height: 1.5;
+}
+
+.lang-pill {
+    margin-left: auto;
+    background: var(--deep-blue);
+    color: #E2E8F0;
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.quick-prompts {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 14px 20px;
+    background: var(--soft);
+    border-bottom: 1px solid var(--border);
+}
+
+.prompt-btn {
+    border: 1px solid var(--input-border);
+    background: var(--white);
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 18px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.prompt-btn:hover {
+    background: var(--soft-blue);
+    transform: translateY(-1px);
+}
+
+.rag-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 20px;
+    background: var(--soft-blue);
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+}
+
+.rag-bar label {
+    font-weight: 700;
+    color: var(--text);
+}
+
+.rag-bar select {
+    flex: 1;
+    min-width: 190px;
+    padding: 7px 10px;
+    border: 1px solid var(--input-border);
+    border-radius: 9px;
+    background: var(--white);
+    color: var(--text);
+    font-size: 12.5px;
+}
+
+.rag-badge {
+    background: var(--navy);
+    color: #EAF2FA;
+    padding: 4px 10px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.messages {
+    padding: 20px;
+    min-height: 360px;
+    max-height: 460px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--surface);
+}
+
+.msg {
+    max-width: 80%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.msg.bot {
+    align-self: flex-start;
+    background: var(--bot-message);
+    color: var(--bot-text);
+    border-bottom-left-radius: 4px;
+}
+
+.msg.user {
+    align-self: flex-end;
+    background: var(--user-message);
+    color: var(--user-text);
+    border-bottom-right-radius: 4px;
+}
+
+.msg-citations {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(20,43,74,0.2);
+    font-size: 12px;
+    color: var(--blue);
+}
+
+.msg-cite-pill {
+    display: inline-block;
+    background: var(--citation-bg);
+    border: 1px solid var(--citation-border);
+    color: var(--text);
+    padding: 3px 8px;
+    border-radius: 10px;
+    margin: 4px 4px 0 0;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.chat-input-row {
+    display: flex;
+    gap: 10px;
+    padding: 16px 20px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+}
+
+.chat-input-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--input-border);
+    border-radius: 11px;
+    font-size: 14px;
+    outline: none;
+    background: var(--white);
+    color: var(--text);
+}
+
+.chat-input-row input:focus {
+    border-color: var(--blue);
+}
+
+.chat-input-row input::placeholder {
+    color: #8290A0;
+}
+
+.chat-input-row button {
+    background: var(--navy);
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.chat-input-row button:hover {
+    background: var(--deep-blue);
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+/* =====================================
+   ACCOUNT-SPECIFIC DARK THEME
+===================================== */
+
+body.dark-mode {
+    --page-bg: #0D1B2A;
+    --text: #E5F0FC;
+    --navy: #1B3551;
+    --blue: #A9C9EA;
+    --deep-blue: #294563;
+    --white: #172B40;
+    --surface: #102238;
+    --soft: #1B3048;
+    --soft-blue: #203B57;
+    --border: #344B63;
+    --input-border: #536C85;
+    --muted: #B9C9DA;
+    --bot-message: #29415B;
+    --user-message: #365B82;
+    --bot-text: #EDF5FF;
+    --user-text: #FFFFFF;
+    --citation-bg: #203B57;
+    --citation-border: #496580;
+    --header-text: #F3F8FF;
+}
+
+body.dark-mode {
+    background: linear-gradient(145deg, #0D1B2A, #13263B 55%, #102238);
+}
+
+body.dark-mode .chat-shell {
+    box-shadow: 0 8px 26px rgba(0,0,0,.18);
+}
+
+body.dark-mode .chat-head {
+    background: linear-gradient(120deg, #142B45, #203D5C);
+}
+
+body.dark-mode .chat-head img {
+    background: #294563;
+}
+
+body.dark-mode .chat-head p {
+    color: #C7D8E9;
+}
+
+body.dark-mode .lang-pill {
+    background: #294563;
+    color: #E5F0FC;
+}
+
+body.dark-mode .prompt-btn:hover {
+    background: #294563;
+}
+
+body.dark-mode .msg-citations {
+    color: #B9D7F5;
+}
+
+body.dark-mode .msg-cite-pill {
+    color: #E5F0FC;
+}
+
+body.dark-mode .chat-input-row input::placeholder {
+    color: #A5B5C6;
+}
+
+body.dark-mode .chat-input-row button:hover {
+    background: #365B82;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 600px) {
+    body {
+        padding: 18px 12px;
+    }
+
+    .chat-head {
+        padding: 17px;
+        gap: 11px;
+    }
+
+    .chat-head img {
+        width: 53px;
+        height: 53px;
+    }
+
+    .chat-head h1 {
+        font-size: 17px;
+    }
+
+    .chat-head p {
+        font-size: 11.5px;
+    }
+
+    .lang-pill {
+        padding: 5px 8px;
+        font-size: 10px;
+    }
+
+    .quick-prompts {
+        padding: 12px;
+    }
+
+    .rag-bar {
+        padding: 10px 12px;
+    }
+
+    .messages {
+        padding: 14px;
+        min-height: 340px;
+    }
+
+    .msg {
+        max-width: 90%;
+        font-size: 13px;
+    }
+
+    .chat-input-row {
+        padding: 12px;
+    }
+
+    .chat-input-row input {
+        font-size: 13px;
+    }
+
+    .chat-input-row button {
+        padding: 11px 16px;
+    }
+}
+
+@media(max-width: 380px) {
+    header {
+        gap: 10px;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+    .back {
+        font-size: 12px;
+    }
+
+    .chat-head {
+        flex-wrap: wrap;
+    }
+
+    .lang-pill {
+        margin-left: auto;
+    }
+
+    .chat-input-row {
+        gap: 7px;
+    }
+
+    .chat-input-row button {
+        padding: 10px 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <a href="dashboard.html" class="logo">PrepIQ 🩵</a>
+        <a href="dashboard.html" class="back">← Dashboard</a>
+    </header>
+
+    <div class="chat-shell">
+
+        <div class="chat-head">
+            <img src="images/pixie.webp" alt="Pixie">
+            <div>
+                <h1>Chat with Pixie ✨</h1>
+                <p>Your friendly AI study companion for doubts, weak topics &amp; study tips.</p>
+            </div>
+            <span class="lang-pill" id="langBadge">🇬🇧 English</span>
+        </div>
+
+        <div class="quick-prompts">
+            <button type="button" class="prompt-btn" onclick="askQuick('Summarize the key concepts from my uploaded notes and flashcards')">📚 Answer from my Notes</button>
+            <button type="button" class="prompt-btn" onclick="askQuick('What should I study today?')">📅 What should I study today?</button>
+            <button type="button" class="prompt-btn" onclick="askQuick('How can I improve my weak topics?')">🎯 Improve weak topics</button>
+            <button type="button" class="prompt-btn" onclick="askQuick('Motivate me for my exam!')">✨ Motivate me</button>
+        </div>
+
+        <div class="rag-bar">
+            <label for="ragNotesScope">📚 Grounded Notes Scope:</label>
+            <select id="ragNotesScope">
+                <option value="">All My Uploaded Notes &amp; Flashcards</option>
+            </select>
+            <span class="rag-badge" id="ragIndexStatus">Checking saved notes...</span>
+        </div>
+
+        <div class="messages" id="chatMessages"></div>
+
+        <form class="chat-input-row" onsubmit="sendChat(event)">
+            <input type="text" id="chatInput" placeholder="Ask Pixie a doubt, topic question, or study plan tip..." autocomplete="off">
+            <button type="submit">Send</button>
+        </form>
+
+    </div>
+</div>
+
+<script src="config.js"></script>
+
+<script>
+/* ==========================================
+   PIXIEIQ ACCOUNT-SPECIFIC THEME
+========================================== */
+
+function getPixieThemeEmail() {
+    return (localStorage.getItem("studentEmail") || "")
+        .trim()
+        .toLowerCase();
+}
+
+function getPixieThemeKey() {
+    const email = getPixieThemeEmail();
+
+    if (!email) return null;
+
+    return "pixieiq-theme-" + encodeURIComponent(email);
+}
+
+function applyPixieTheme(theme) {
+    const safeTheme = theme === "dark" ? "dark" : "light";
+
+    document.body.classList.toggle(
+        "dark-mode",
+        safeTheme === "dark"
+    );
+
+    document.documentElement.style.colorScheme = safeTheme;
+}
+
+function loadPixieTheme() {
+    const key = getPixieThemeKey();
+
+    const savedTheme = key
+        ? localStorage.getItem(key)
+        : "light";
+
+    applyPixieTheme(savedTheme);
+}
+
+function receivePixieThemeChange(data) {
+    if (!data || data.type !== "PIXIEIQ_THEME_CHANGE") return;
+
+    const activeEmail = getPixieThemeEmail();
+
+    const messageEmail = String(data.email || "")
+        .trim()
+        .toLowerCase();
+
+    // Ignore theme messages belonging to another account.
+    if (!activeEmail || activeEmail !== messageEmail) return;
+
+    const key = getPixieThemeKey();
+
+    if (!key) return;
+
+    const theme = data.theme === "dark" ? "dark" : "light";
+
+    localStorage.setItem(key, theme);
+    applyPixieTheme(theme);
+}
+
+// Apply saved theme when Pixie opens.
+loadPixieTheme();
+
+// Listen for theme updates from the parent Dashboard or Settings.
+window.addEventListener("message", event => {
+    if (event.origin !== window.location.origin) return;
+
+    receivePixieThemeChange(event.data);
+});
+
+// Listen for account-specific theme changes in another tab.
+window.addEventListener("storage", event => {
+    const key = getPixieThemeKey();
+
+    if (key && event.key === key) {
+        loadPixieTheme();
+    }
+
+    if (event.key === "studentEmail") {
+        loadPixieTheme();
+    }
+});
+
+// Listen for BroadcastChannel updates.
+let pixieThemeChannel = null;
+
+if ("BroadcastChannel" in window) {
+    pixieThemeChannel = new BroadcastChannel("pixieiq-theme");
+
+    pixieThemeChannel.addEventListener("message", event => {
+        receivePixieThemeChange(event.data);
+    });
+}
+
+window.addEventListener("pageshow", loadPixieTheme);
+
+
+/* ==========================================
+   ORIGINAL PIXIE CHAT FUNCTIONALITY
+========================================== */
+
+const _pixCfg = window.EXAMIQ_CONFIG || {};
+
+const API_BASE = typeof _pixCfg.API_BASE === "string"
+    ? _pixCfg.API_BASE
+    : "http://localhost:8080";
+
+const AI_BASE = typeof _pixCfg.AI_BASE === "string"
+    ? _pixCfg.AI_BASE
+    : "http://localhost:5000";
+
+if (localStorage.getItem("isLoggedIn") !== "true") {
+    (window.top || window).location.href = "auth.html";
+}
+
+const studentName = localStorage.getItem("studentName") || "Student";
+
+const studentEmail = localStorage.getItem("studentEmail") || "guest";
+
+const studentLang = localStorage.getItem("studentLanguage") || "English";
+
+const targetExam =
+    localStorage.getItem("selectedExam_" + studentEmail) ||
+    localStorage.getItem("selectedExam") ||
+    "JEE Mains";
+
+const langLabels = {
+    "English": "🇬🇧 English",
+    "Hindi": "🇮🇳 हिंदी",
+    "Marathi": "🇮🇳 मराठी"
+};
+
+document.getElementById("langBadge").textContent =
+    langLabels[studentLang] || studentLang;
+
+const messagesEl = document.getElementById("chatMessages");
+const ragScopeEl = document.getElementById("ragNotesScope");
+const ragStatusEl = document.getElementById("ragIndexStatus");
+
+let indexedNotesCount = 0;
+
+
+/* ADD CHAT MESSAGE */
+
+function addMessage(text, sender, meta) {
+    const div = document.createElement("div");
+
+    div.className = "msg " + sender;
+    div.textContent = text;
+
+    if (
+        meta &&
+        (
+            (meta.citations && meta.citations.length) ||
+            (meta.matchedFlashcards && meta.matchedFlashcards.length)
+        )
+    ) {
+        const citeWrap = document.createElement("div");
+
+        citeWrap.className = "msg-citations";
+
+        const label = document.createElement("div");
+
+        label.style.fontWeight = "700";
+
+        label.textContent =
+            `Sources (Pixie RAG · ${Math.round((meta.confidence || 0) * 100)}% match):`;
+
+        citeWrap.appendChild(label);
+
+        const seen = new Set();
+
+        (meta.citations || []).forEach(c => {
+            const key = `${c.documentTitle}|${c.sectionLabel}|${c.topic}`;
+
+            if (seen.has(key)) return;
+
+            seen.add(key);
+
+            const pill = document.createElement("span");
+
+            pill.className = "msg-cite-pill";
+
+            pill.title = c.excerpt || "";
+
+            pill.textContent =
+                `📘 ${c.documentTitle}${c.sectionLabel ? " · " + c.sectionLabel : ""}${c.topic ? " (" + c.topic + ")" : ""}`;
+
+            citeWrap.appendChild(pill);
+        });
+
+        (meta.matchedFlashcards || []).slice(0, 2).forEach(fc => {
+            const pill = document.createElement("span");
+
+            pill.className = "msg-cite-pill";
+
+            pill.textContent = `🗂️ Card: ${fc.question}`;
+
+            citeWrap.appendChild(pill);
+        });
+
+        div.appendChild(citeWrap);
+    }
+
+    /* REINFORCEMENT LEARNING FEEDBACK */
+
+    if (
+        sender === "bot" &&
+        meta &&
+        meta.rlMeta &&
+        (meta.grounded || indexedNotesCount > 0)
+    ) {
+        const rlMeta = meta.rlMeta;
+
+        const fbBar = document.createElement("div");
+
+        fbBar.style.cssText =
+            "margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:11.5px;";
+
+        fbBar.innerHTML = `
+            <span style="color:var(--muted);">Was this helpful?</span>
+            <button type="button" class="feedback-btn">👍 Yes</button>
+            <button type="button" class="feedback-btn">👎 No</button>
+            <span class="rl-fb-note" style="color:var(--blue); font-size:11px; display:none;"></span>
+        `;
+
+        const feedbackButtons = fbBar.querySelectorAll("button");
+
+        const upBtn = feedbackButtons[0];
+        const downBtn = feedbackButtons[1];
+
+        const noteSpan = fbBar.querySelector(".rl-fb-note");
+
+        const sendFeedback = async (type, clickedBtn) => {
+            upBtn.disabled = true;
+            downBtn.disabled = true;
+
+            clickedBtn.classList.add("selected-feedback");
+
+            try {
+                const fbUrl = typeof window.examiqAiUrl === "function"
+                    ? window.examiqAiUrl("/api/ai/pixie-feedback")
+                    : (AI_BASE + "/api/ai/pixie-feedback");
+
+                await fetch(fbUrl, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        state: rlMeta.state || "general_doubt",
+                        actionId: rlMeta.actionId ?? 0,
+                        feedbackType: type
+                    })
+                });
+
+                noteSpan.textContent =
+                    type === "thumbs_up"
+                        ? "Thanks! Learned ✨"
+                        : "Got it — Pixie will adapt!";
+
+                noteSpan.style.display = "inline";
+
+            } catch (_) {
+                noteSpan.textContent = "Feedback could not be sent.";
+                noteSpan.style.display = "inline";
+            }
+        };
+
+        upBtn.onclick = () => sendFeedback("thumbs_up", upBtn);
+
+        downBtn.onclick = () => sendFeedback("thumbs_down", downBtn);
+
+        div.appendChild(fbBar);
+    }
+
+    messagesEl.appendChild(div);
+
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+
+/* LOAD UPLOADED NOTES */
+
+async function loadNotesIndex() {
+    const token = localStorage.getItem("examiq_token") || "";
+
+    if (!token) {
+        ragStatusEl.textContent = "Not logged in";
+        return;
+    }
+
+    try {
+        const res = await fetch(API_BASE + "/api/notes/history", {
+            headers: {
+                "X-Auth-Token": token
+            }
+        });
+
+        if (!res.ok) throw new Error();
+
+        const items = (await res.json()).filter(
+            n => n && n.processingStatus === "COMPLETED"
+        );
+
+        indexedNotesCount = items.length;
+
+        ragScopeEl.innerHTML =
+            '<option value="">All My Uploaded Notes &amp; Flashcards</option>';
+
+        items.forEach(n => {
+            const opt = document.createElement("option");
+
+            opt.value = String(n.documentId || n.id);
+
+            opt.textContent =
+                `📘 ${n.fileName} (${n.flashcardCount || 0} cards)`;
+
+            ragScopeEl.appendChild(opt);
+        });
+
+        ragStatusEl.textContent = items.length
+            ? `${items.length} Notes Deck${items.length > 1 ? "s" : ""} Indexed (RAG)`
+            : "No uploaded notes yet";
+
+    } catch (_) {
+        ragStatusEl.textContent = "Notes service offline";
+    }
+}
+
+loadNotesIndex();
+
+
+/* PERSONALIZED GREETING */
+
+const greetings = {
+    "Hindi": `नमस्ते ${studentName}! 💙 मैं Pixie हूँ।
+आप ${targetExam} की तैयारी कर रहे हैं — कोई भी प्रश्न, कमज़ोर टॉपिक, या आज का स्टडी प्लान पूछें!`,
+
+    "Marathi": `नमस्कार ${studentName}! 💙 मी Pixie आहे.
+तुम्ही ${targetExam} ची तयारी करत आहात — कोणताही प्रश्न, विषय किंवा अभ्यास नियोजन विचारा!`,
+
+    "English": `Hiii ${studentName}! 💙 I'm Pixie!
+I see you're preparing for ${targetExam}. Ask me about any question, weak topics, or your daily study plan!`
+};
+
+addMessage(
+    greetings[studentLang] || greetings["English"],
+    "bot"
+);
+
+
+/* QUICK PROMPTS */
+
+function askQuick(text) {
+    document.getElementById("chatInput").value = text;
+
+    handleUserMessage(text);
+
+    document.getElementById("chatInput").value = "";
+}
+
+
+/* SEND CHAT */
+
+function sendChat(event) {
+    event.preventDefault();
+
+    const input = document.getElementById("chatInput");
+
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    input.value = "";
+
+    handleUserMessage(text);
+}
+
+
+/* PROCESS USER MESSAGE */
+
+async function handleUserMessage(text) {
+    addMessage(text, "user");
+
+    const lower = text.toLowerCase();
+
+    const results = JSON.parse(
+        localStorage.getItem("examiq_results") || "[]"
+    );
+
+    const latest = results[results.length - 1];
+
+    const token = localStorage.getItem("examiq_token") || "";
+
+    const selectedDocId = ragScopeEl.value
+        ? Number(ragScopeEl.value)
+        : null;
+
+    const isExplicitNotesQuery =
+        lower.includes("note") ||
+        lower.includes("flashcard") ||
+        lower.includes("pdf") ||
+        lower.includes("deck") ||
+        selectedDocId !== null;
+
+
+    /* STUDY PLAN */
+
+    if (
+        selectedDocId === null &&
+        !isExplicitNotesQuery &&
+        (
+            lower.includes("study") ||
+            lower.includes("plan") ||
+            lower.includes("today")
+        )
+    ) {
+        try {
+            const examId =
+                targetExam.toLowerCase().includes("jee") ? 1 :
+                targetExam.toLowerCase().includes("neet") ? 2 :
+                targetExam.toLowerCase().includes("ssc") ? 3 : 4;
+
+            const res = await fetch(AI_BASE + "/api/ai/study-plan", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    examId,
+                    weakTopics: latest ? latest.weakTopics : null
+                })
+            });
+
+            if (res.ok) {
+                const plan = await res.json();
+
+                const day1 =
+                    plan.schedule && plan.schedule[0]
+                        ? `Day 1: ${plan.schedule[0].topic} (${plan.schedule[0].hours}h)`
+                        : "Revise core chapters (2h)";
+
+                addMessage(
+                    `Here is your AI recommendation for ${targetExam}:
+• Focus Topics: ${(plan.focusTopics || []).join(", ")}
+• ${day1}
+• Daily Target: ${plan.recommendedHoursPerDay || 3} hours`,
+                    "bot"
+                );
+
+                return;
+            }
+
+        } catch (_) {}
+
+        addMessage(
+            `For ${targetExam}, spend 2 hours revising weak syllabus chapters and take one 20-question AI Mock Test!`,
+            "bot"
+        );
+
+        return;
+    }
+
+
+    /* WEAK TOPICS */
+
+    if (
+        selectedDocId === null &&
+        !isExplicitNotesQuery &&
+        (
+            lower.includes("weak") ||
+            lower.includes("score") ||
+            lower.includes("improve")
+        )
+    ) {
+        if (latest && latest.weakTopics && latest.weakTopics.length) {
+            addMessage(
+                `In your last ${latest.exam} test (${latest.score}%), focus on: ${latest.weakTopics.join(", ")}. Practice 10 targeted questions from those topics before your next test!`,
+                "bot"
+            );
+
+        } else {
+            addMessage(
+                `Take a 20-question AI Mock Test first so I can pinpoint your exact weak topics for ${targetExam}!`,
+                "bot"
+            );
+        }
+
+        return;
+    }
+
+
+    /* MOTIVATION */
+
+    if (
+        selectedDocId === null &&
+        !isExplicitNotesQuery &&
+        (
+            lower.includes("motivate") ||
+            lower.includes("tired") ||
+            lower.includes("stress")
+        )
+    ) {
+        addMessage(
+            `You've got this, ${studentName}! ✨ Consistency beats intensity — even 2 focused chapters today brings you closer to cracking ${targetExam}!`,
+            "bot"
+        );
+
+        return;
+    }
+
+
+    /* RETRIEVAL AUGMENTED GENERATION */
+
+    if (token && (indexedNotesCount > 0 || isExplicitNotesQuery)) {
+        try {
+            const res = await fetch(API_BASE + "/api/notes/ask-pixie", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Auth-Token": token
+                },
+                body: JSON.stringify({
+                    question: text,
+                    documentId: selectedDocId
+                })
+            });
+
+            if (res.ok) {
+                const rag = await res.json();
+
+                if (rag && rag.grounded && rag.answer) {
+                    addMessage(rag.answer, "bot", rag);
+                    return;
+                }
+
+                if (isExplicitNotesQuery && rag && rag.answer) {
+                    addMessage(
+                        rag.answer,
+                        "bot",
+                        rag.rlMeta ? rag : undefined
+                    );
+
+                    return;
+                }
+
+            } else if (isExplicitNotesQuery) {
+                addMessage(
+                    "I couldn't reach your uploaded Notes & Flashcards service right now. Please make sure the backend is running and try again.",
+                    "bot"
+                );
+
+                return;
+            }
+
+        } catch (_) {
+            if (isExplicitNotesQuery) {
+                addMessage(
+                    "I couldn't reach your uploaded Notes & Flashcards service right now. Please check your connection and try again.",
+                    "bot"
+                );
+
+                return;
+            }
+        }
+    }
+
+
+    /* QUESTION CLASSIFICATION */
+
+    try {
+        const res = await fetch(AI_BASE + "/api/ai/classify-question", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                questionText: text
+            })
+        });
+
+        if (res.ok) {
+            const info = await res.json();
+
+            const noteHint = indexedNotesCount > 0
+                ? "Note: This specific topic wasn't matched inside your uploaded notes & flashcards yet.\n\n"
+                : "";
+
+            addMessage(
+                `${noteHint}I classified your question:
+• Subject Area: ${info.topic}
+• Estimated Difficulty: ${info.difficulty}
+
+Tip: Upload PDF/Word/PPT notes on "${info.topic}" in Notes & Cards or check Syllabus Tracker for grounded answers!`,
+                "bot"
+            );
+
+            return;
+        }
+
+    } catch (_) {}
+
+
+    /* FALLBACK */
+
+    addMessage(
+        `Great question! Break this topic down in Syllabus Tracker under ${targetExam} and try a quick AI Mock Test to reinforce it.`,
+        "bot"
+    );
+}
+</script>
+
+<style>
+.feedback-btn {
+    border: 1px solid var(--input-border);
+    background: var(--white);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 2px 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.feedback-btn:disabled {
+    cursor: default;
+    opacity: .65;
+}
+
+.feedback-btn.selected-feedback {
+    background: var(--navy);
+    color: white;
+}
+</style>
+
+</body>
+</html>

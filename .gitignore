@@ -1,0 +1,14 @@
+# Root ignores
+.claude/
+.DS_Store
+Thumbs.db
+*.log
+*.pyc
+__pycache__/
+target/
+examiq_h2_db*
+uploads/
+.env
+*.mv.db
+*.trace.db
+pixie_rl_policy.json

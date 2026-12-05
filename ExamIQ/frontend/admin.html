@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixieIQ | Admin Portal &amp; Detailed PYQ Analysis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<style>
+:root {
+    --navy: #142B4A;
+    --navy-deep: #0E1F36;
+    --ocean: #315C85;
+    --blue: #5B8CC0;
+    --icy: #EAF2FA;
+    --silver: #DCE5EF;
+    --bg: #F1F4F8;
+    --white: #FFFFFF;
+    --muted: #6F8299;
+    --amber-bg: #FFF4DC;
+    --amber-text: #925400;
+    --green-bg: #DDF1E7;
+    --green-text: #1F5E3F;
+    --red-bg: #FDE8E8;
+    --red-text: #9B1C1C;
+    --purple-bg: #EAE3FF;
+    --purple-text: #5E4B9E;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--navy);
+    min-height: 100vh;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* AUTH / ACCESS GATES */
+.gate-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #DCE7F5 0%, #EAE3FF 100%);
+}
+
+.gate-card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--white);
+    border: 1px solid var(--silver);
+    border-radius: 22px;
+    padding: 34px;
+    box-shadow: 0 18px 45px rgba(20, 43, 74, 0.14);
+}
+
+.gate-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.gate-badge.admin {
+    background: var(--navy);
+    color: var(--white);
+}
+
+.gate-badge.denied {
+    background: var(--red-bg);
+    color: var(--red-text);
+}
+
+.gate-card h1 {
+    font-size: 26px;
+    color: var(--navy);
+    margin-bottom: 6px;
+}
+
+.gate-subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--navy);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid var(--silver);
+    border-radius: 11px;
+    font-size: 14px;
+    outline: none;
+    background: #F9FBFD;
+    color: var(--navy);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--ocean);
+    background: var(--white);
+}
+
+.btn {
+    border: none;
+    border-radius: 11px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.12s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
+
+.btn-primary {
+    background: var(--navy);
+    color: var(--white);
+}
+
+.btn-primary:hover {
+    background: var(--ocean);
+}
+
+.btn-secondary {
+    background: var(--icy);
+    color: var(--navy);
+    border: 1px solid var(--silver);
+}
+
+.btn-secondary:hover {
+    background: #DCE8F6;
+}
+
+.btn-danger {
+    background: var(--red-bg);
+    color: var(--red-text);
+    border: 1px solid #F5C2C7;
+}
+
+.btn-full {
+    width: 100%;
+    padding: 13px;
+    font-size: 15px;
+}
+
+.gate-status {
+    margin-top: 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    min-height: 20px;
+}
+
+.gate-status.error { color: var(--red-text); }
+.gate-status.success { color: var(--green-text); }
+
+.gate-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.gate-note {
+    margin-top: 16px;
+    padding: 11px 13px;
+    border-radius: 11px;
+    background: #F6F9FC;
+    border: 1px solid var(--silver);
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+/* ADMIN NAVBAR & LAYOUT */
+header.navbar {
+    background: #F8FAFC;
+    padding: 14px 4%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 3px 15px rgba(20, 43, 74, 0.08);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--navy);
+    text-decoration: none;
+}
+
+.admin-chip {
+    background: var(--navy);
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.admin-pill {
+    background: var(--icy);
+    color: var(--navy);
+    border: 1px solid var(--silver);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-layout {
+    max-width: 1340px;
+    margin: 26px auto;
+    padding: 0 24px 40px;
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.side-card {
+    background: var(--white);
+    border: 1px solid var(--silver);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 6px 20px rgba(20, 43, 74, 0.04);
+}
+
+.side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.side-nav-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    padding: 0 8px 6px;
+}
+
+.side-nav button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    color: #3B5473;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 11px 13px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: background 0.18s, color 0.18s, transform 0.12s;
+}
+
+.side-nav button:hover {
+    background: var(--icy);
+    color: var(--navy);
+    transform: translateX(3px);
+}
+
+.side-nav button.active {
+    background: linear-gradient(120deg, var(--ocean), var(--navy));
+    color: var(--white);
+}
+
+.guard-box {
+    background: linear-gradient(145deg, var(--navy), var(--navy-deep));
+    color: var(--white);
+    border-radius: 20px;
+    padding: 20px;
+}
+
+.guard-box h3 {
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.guard-box p {
+    font-size: 13px;
+    color: #C7DAEE;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+/* MAIN REPORT WORKSPACE */
+.main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.report-banner {
+    background: linear-gradient(120deg, #233F63, #101D35);
+    color: var(--white);
+    border-radius: 22px;
+    padding: 26px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.report-banner h1 {
+    font-size: 25px;
+    margin-bottom: 6px;
+}
+
+.report-banner p {
+    font-size: 14px;
+    color: #C8DCF2;
+}
+
+.report-badge {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.report-badge.illustrative {
+    background: var(--amber-bg);
+    color: var(--amber-text);
+}
+
+.report-badge.live {
+    background: var(--green-bg);
+    color: var(--green-text);
+}
+
+.banner-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.banner-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--white);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.banner-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.banner-btn.solid {
+    background: var(--white);
+    color: var(--navy);
+    border-color: var(--white);
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.kpi-card {
+    background: var(--white);
+    border: 1px solid var(--silver);
+    border-top: 4px solid var(--ocean);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 5px 16px rgba(20, 43, 74, 0.04);
+}
+
+.kpi-card:nth-child(2) { border-top-color: #D97706; }
+.kpi-card:nth-child(3) { border-top-color: #2E8B57; }
+.kpi-card:nth-child(4) { border-top-color: #6D5BD0; }
+
+.kpi-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 4px;
+}
+
+.kpi-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.panel-card {
+    background: var(--white);
+    border: 1px solid var(--silver);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 6px 20px rgba(20, 43, 74, 0.04);
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.panel-header h2 {
+    font-size: 19px;
+    color: var(--navy);
+}
+
+.panel-header p {
+    font-size: 13.5px;
+    color: var(--muted);
+}
+
+table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 13px 14px;
+    text-align: left;
+    border-bottom: 1px solid #EDF2F7;
+}
+
+.data-table th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    background: #F8FAFD;
+}
+
+.data-table tr:last-child td {
+    border-bottom: none;
+}
+
+.num-col {
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.repeat-bar-wrap {
+    width: 120px;
+    height: 8px;
+    background: #E9EFF7;
+    border-radius: 999px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+.repeat-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--ocean), #D97706);
+    border-radius: 999px;
+}
+
+/* REPEATED QUESTION DETAILS */
+.filter-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.filter-row input,
+.filter-row select {
+    padding: 10px 13px;
+    border: 1px solid var(--silver);
+    border-radius: 10px;
+    font-size: 13.5px;
+    background: #F9FBFD;
+    color: var(--navy);
+    outline: none;
+}
+
+.filter-row input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.repeat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.repeat-item {
+    border: 1px solid var(--silver);
+    border-radius: 16px;
+    padding: 18px 20px;
+    background: #FAFCFF;
+}
+
+.repeat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.repeat-question {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.45;
+}
+
+.repeat-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.badge-pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.badge-pill.count {
+    background: var(--amber-bg);
+    color: var(--amber-text);
+}
+
+.badge-pill.chapter {
+    background: var(--purple-bg);
+    color: var(--purple-text);
+}
+
+.badge-pill.role-admin {
+    background: var(--navy);
+    color: var(--white);
+}
+
+.badge-pill.role-student {
+    background: var(--icy);
+    color: var(--ocean);
+}
+
+.occurrence-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-left: 4px;
+}
+
+.occurrence-list li {
+    font-size: 13.5px;
+    color: #344E6C;
+    padding-left: 14px;
+    position: relative;
+}
+
+.occurrence-list li::before {
+    content: "-";
+    position: absolute;
+    left: 0;
+    color: var(--ocean);
+    font-weight: 700;
+}
+
+/* ANALYZER WORKSPACE */
+.analyzer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.paper-box {
+    border: 1px solid var(--silver);
+    border-radius: 15px;
+    padding: 16px;
+    background: #F9FBFD;
+    margin-bottom: 12px;
+}
+
+.paper-box-head {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.paper-box-head input {
+    padding: 9px 11px;
+    border: 1px solid var(--silver);
+    border-radius: 9px;
+    font-size: 13px;
+    background: var(--white);
+    color: var(--navy);
+}
+
+.paper-box textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 10px 12px;
+    border: 1px solid var(--silver);
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: vertical;
+    background: var(--white);
+}
+
+.status-banner {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 11px;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.status-banner.info { background: var(--icy); color: var(--navy); }
+.status-banner.error { background: var(--red-bg); color: var(--red-text); }
+.status-banner.success { background: var(--green-bg); color: var(--green-text); }
+
+@media (max-width: 980px) {
+    .admin-layout { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .analyzer-grid { grid-template-columns: 1fr; }
+}
+
+@media print {
+    header.navbar, .sidebar, .banner-actions, .filter-row, #analyzerTab, #platformTab {
+        display: none !important;
+    }
+    .admin-layout {
+        display: block;
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        background: white;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- 1. STUDENT / UNAUTHORIZED ACCESS DENIED SCREEN -->
+<section id="accessDeniedGate" class="gate-wrapper hidden">
+    <div class="gate-card">
+        <span class="gate-badge denied">403 · Access Restricted</span>
+        <h1>Admin Portal Only</h1>
+        <p class="gate-subtitle" id="deniedReason">
+            Students cannot access the PixieIQ Admin Portal. This workspace is strictly restricted to administrator accounts.
+        </p>
+        <div class="gate-actions">
+            <a href="dashboard.html" class="btn btn-primary btn-full">← Return to Student Dashboard</a>
+            <button type="button" class="btn btn-secondary btn-full" onclick="switchToAdminLogin()">
+                Sign Out Student &amp; Login as Admin
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- 2. ADMIN LOGIN GATE -->
+<section id="adminLoginGate" class="gate-wrapper hidden">
+    <div class="gate-card">
+        <span class="gate-badge admin">Admin Only · PixieIQ</span>
+        <h1>Admin Portal Login</h1>
+        <p class="gate-subtitle">
+            Sign in with an administrator account to access PixieIQ Detailed PYQ Analysis and platform controls.
+        </p>
+
+        <form id="adminLoginForm">
+            <div class="form-group">
+                <label for="adminEmail">Admin Email</label>
+                <input type="email" id="adminEmail" placeholder="Enter admin email" required>
+            </div>
+            <div class="form-group">
+                <label for="adminPassword">Admin Password</label>
+                <input type="password" id="adminPassword" placeholder="Enter admin password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full" id="adminLoginBtn">
+                Enter Admin Portal
+            </button>
+        </form>
+
+        <p id="adminLoginStatus" class="gate-status" role="status" aria-live="polite"></p>
+
+        <div class="gate-note">
+            Student accounts are blocked from signing in here (<strong>403 Forbidden</strong>). If you are a student, please use the regular student portal.
+        </div>
+
+        <div class="gate-actions">
+            <a href="auth.html" class="btn btn-secondary btn-full">← Go to Student Login</a>
+        </div>
+    </div>
+</section>
+
+<!-- 3. AUTHENTICATED ADMIN PORTAL WORKSPACE -->
+<div id="adminWorkspace" class="hidden">
+    <header class="navbar">
+        <div class="brand-wrap">
+            <a class="logo" href="admin.html">PrepIQ.</a>
+            <span class="admin-chip">🛡️ Admin Portal</span>
+        </div>
+
+        <div class="header-right">
+            <span class="admin-pill" id="adminProfilePill">🛡️ Admin</span>
+            <a href="admin-portal.html" class="btn btn-secondary">← Admin Portal</a>
+            <a href="index.html" target="_blank" rel="noopener" class="btn btn-secondary">Student Site ↗</a>
+            <button type="button" class="btn btn-primary" onclick="logoutAdmin()">Logout</button>
+        </div>
+    </header>
+
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="side-card">
+                <nav class="side-nav" aria-label="Admin navigation">
+                    <div class="side-nav-title">Admin Navigation</div>
+                    <button type="button" class="active" data-tab="reportTab" onclick="switchAdminTab('reportTab')">
+                        📊 PixieIQ PYQ Analysis
+                    </button>
+                    <button type="button" data-tab="analyzerTab" onclick="switchAdminTab('analyzerTab')">
+                        📄 Upload &amp; Analyze Papers
+                    </button>
+                    <button type="button" data-tab="platformTab" onclick="switchAdminTab('platformTab')">
+                        👥 Users &amp; Exam Overview
+                    </button>
+                </nav>
+            </div>
+
+            <div class="guard-box">
+                <h3>🛡️ Role Guard Active</h3>
+                <p id="adminSessionInfo">Signed in as verified ADMIN. Student accounts receive 403 Forbidden on all admin routes.</p>
+                <button type="button" class="banner-btn" style="width:100%;" onclick="loadIllustrativeReport()">
+                    Load Illustrative Report
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <!-- TAB 1: PIXIEIQ DETAILED PYQ ANALYSIS -->
+            <section id="reportTab" class="main-content">
+                <div class="report-banner">
+                    <div>
+                        <span id="reportModeBadge" class="report-badge illustrative">ILLUSTRATIVE REPORT</span>
+                        <h1>PixieIQ – Detailed PYQ Analysis</h1>
+                        <p id="reportSubtitle">Comprehensive cross-paper repetition detection and chapter-wise question distribution.</p>
+                    </div>
+                    <div class="banner-actions">
+                        <button type="button" class="banner-btn solid" onclick="switchAdminTab('analyzerTab')">+ Analyze New Papers</button>
+                        <button type="button" class="banner-btn" onclick="loadIllustrativeReport()">Illustrative Report</button>
+                        <button type="button" class="banner-btn" onclick="exportReportCsv()">Export CSV</button>
+                        <button type="button" class="banner-btn" onclick="window.print()">Print Report</button>
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="kpiTotalQuestions">120</div>
+                        <div class="kpi-label">Total questions</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="kpiRepeatedQuestions">35</div>
+                        <div class="kpi-label">Repeated questions</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="kpiUniqueQuestions">85</div>
+                        <div class="kpi-label">Unique questions</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="kpiPapersAnalysed">5</div>
+                        <div class="kpi-label">Papers analysed</div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Chapter-wise question analysis</h2>
+                            <p>Breakdown of total vs. repeated questions per syllabus chapter.</p>
+                        </div>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Chapter</th>
+                                    <th>Total questions</th>
+                                    <th>Repeated</th>
+                                    <th>Unique</th>
+                                    <th>Repeat Share</th>
+                                </tr>
+                            </thead>
+                            <tbody id="chapterTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Repeated question details</h2>
+                            <p>Questions appearing across multiple papers with exact year, paper, and question number mapping.</p>
+                        </div>
+                    </div>
+
+                    <div class="filter-row">
+                        <input type="text" id="repeatSearchInput" placeholder="Search repeated questions or paper labels..." oninput="renderRepeatedDetails()">
+                        <select id="repeatChapterFilter" onchange="renderRepeatedDetails()">
+                            <option value="">All Chapters</option>
+                        </select>
+                    </div>
+
+                    <div id="repeatedDetailsList" class="repeat-list"></div>
+                </div>
+            </section>
+
+            <!-- TAB 2: UPLOAD PDFS / PASTE MULTI-PAPER ANALYZER -->
+            <section id="analyzerTab" class="main-content hidden">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Analyze Multiple PYQ Papers (PDF or Text)</h2>
+                            <p>Upload 2+ exam PDFs, import from saved browser PYQ PDFs, or paste paper questions to generate a live PixieIQ analysis report via Python AI.</p>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-secondary" onclick="importSavedBrowserPdfs()">Import Browser PDFs</button>
+                            <button type="button" class="btn btn-secondary" onclick="loadSamplePapersIntoEditor()">Load Sample 5-Paper Set</button>
+                        </div>
+                    </div>
+
+                    <div class="analyzer-grid" style="margin-bottom:18px;">
+                        <div class="paper-box">
+                            <label style="display:block; font-weight:700; font-size:14px; margin-bottom:8px;">
+                                Upload PYQ PDFs (PDF.js Text Extraction)
+                            </label>
+                            <input type="file" id="adminPdfUpload" accept=".pdf,application/pdf" multiple>
+                            <p style="font-size:12.5px; color:var(--muted); margin-top:8px;">
+                                Each PDF will be parsed page-by-page locally and added as a paper below for similarity clustering.
+                            </p>
+                            <button type="button" class="btn btn-secondary" style="margin-top:10px;" onclick="extractUploadedAdminPdfs()">
+                                Extract PDFs to Papers List
+                            </button>
+                        </div>
+
+                        <div class="paper-box">
+                            <label for="similarityRange" style="display:block; font-weight:700; font-size:14px; margin-bottom:8px;">
+                                Similarity Match Threshold: <span id="similarityValue">0.58</span>
+                            </label>
+                            <input type="range" id="similarityRange" min="0.40" max="0.85" step="0.02" value="0.58" style="width:100%;"
+                                oninput="document.getElementById('similarityValue').textContent = Number(this.value).toFixed(2)">
+                            <p style="font-size:12.5px; color:var(--muted); margin-top:8px;">
+                                Lower values catch loosely reworded repeats; higher values require closer wording match.
+                            </p>
+                            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-secondary" onclick="addPaperEditor()">+ Add Blank Paper</button>
+                                <button type="button" class="btn btn-primary" id="runAnalysisBtn" onclick="runLivePyqAnalysis()">Run PixieIQ Analysis →</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="papersEditorList"></div>
+                    <div id="analyzerStatus" class="status-banner hidden"></div>
+                </div>
+            </section>
+
+            <!-- TAB 3: PLATFORM & USER OVERVIEW -->
+            <section id="platformTab" class="main-content hidden">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Platform &amp; Account Overview</h2>
+                            <p>Live administrative statistics loaded securely from Java Backend (`/api/admin/overview`).</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary" onclick="loadPlatformOverview()">Refresh Stats</button>
+                    </div>
+
+                    <div class="kpi-grid" style="margin-bottom:20px;">
+                        <div class="kpi-card">
+                            <div class="kpi-value" id="adminStatUsers">-</div>
+                            <div class="kpi-label">Total Accounts</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-value" id="adminStatStudents">-</div>
+                            <div class="kpi-label">Students</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-value" id="adminStatQuestions">-</div>
+                            <div class="kpi-label">DB Questions</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-value" id="adminStatMockTests">-</div>
+                            <div class="kpi-label">Mock Tests Taken</div>
+                        </div>
+                    </div>
+
+                    <h3 style="font-size:16px; margin-bottom:10px;">Registered Users (Role Access Check)</h3>
+                    <div style="overflow-x:auto; margin-bottom:22px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTable"></tbody>
+                        </table>
+                    </div>
+
+                    <h3 style="font-size:16px; margin-bottom:10px;">Configured Exams in Backend</h3>
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Exam Name</th>
+                                    <th>Category</th>
+                                    <th>Chapters</th>
+                                    <th>Questions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminExamsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const cfg = window.EXAMIQ_CONFIG || {};
+const API_BASE = typeof cfg.API_BASE === "string" ? cfg.API_BASE : "http://localhost:8080";
+const AI_BASE = typeof cfg.AI_BASE === "string" ? cfg.AI_BASE : "http://localhost:5000";
+
+if (typeof pdfjsLib !== "undefined") {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+const ILLUSTRATIVE_REPORT = {
+    reportTitle: "PixieIQ – Detailed PYQ Analysis",
+    mode: "ILLUSTRATIVE",
+    summary: {
+        totalQuestions: 120,
+        repeatedQuestions: 35,
+        uniqueQuestions: 85,
+        papersAnalysed: 5
+    },
+    chapterAnalysis: [
+        { chapter: "Machine Learning", totalQuestions: 35, repeatedQuestions: 12, uniqueQuestions: 23 },
+        { chapter: "Neural Networks", totalQuestions: 25, repeatedQuestions: 8, uniqueQuestions: 17 },
+        { chapter: "Fuzzy Logic", totalQuestions: 30, repeatedQuestions: 9, uniqueQuestions: 21 },
+        { chapter: "Genetic Algorithms", totalQuestions: 30, repeatedQuestions: 6, uniqueQuestions: 24 }
+    ],
+    repeatedDetails: [
+        {
+            question: "Explain supervised learning.",
+            chapter: "Machine Learning",
+            repeatCount: 4,
+            locations: [
+                "2021 – Paper 1 – Q.4",
+                "2022 – Paper 2 – Q.2",
+                "2024 – Paper 4 – Q.5",
+                "2025 – Paper 5 – Q.3"
+            ]
+        },
+        {
+            question: "Explain the architecture of a neural network.",
+            chapter: "Neural Networks",
+            repeatCount: 3,
+            locations: [
+                "2021 – Paper 1 – Q.6",
+                "2023 – Paper 3 – Q.4",
+                "2025 – Paper 5 – Q.7"
+            ]
+        }
+    ]
+};
+
+let currentReport = JSON.parse(JSON.stringify(ILLUSTRATIVE_REPORT));
+let paperEditors = [];
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[ch]);
+}
+
+function getAuthToken() {
+    return localStorage.getItem("examiq_admin_token") || "";
+}
+
+function showGate(gateId) {
+    ["accessDeniedGate", "adminLoginGate", "adminWorkspace"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== gateId);
+    });
+}
+
+function clearAdminSession() {
+    localStorage.removeItem("examiq_admin_token");
+    localStorage.removeItem("examiq_admin_user");
+    localStorage.removeItem("examiq_admin_role");
+}
+
+function switchToAdminLogin() {
+    clearAdminSession();
+    document.getElementById("adminLoginStatus").textContent = "";
+    showGate("adminLoginGate");
+}
+
+function logoutAdmin() {
+    clearAdminSession();
+    showGate("adminLoginGate");
+}
+
+async function initAdminAccessControl() {
+    const legacyRole = (localStorage.getItem("userRole") || "").toUpperCase();
+    if (!getAuthToken() && localStorage.getItem("examiq_token") && ["ADMIN", "CONTENT_MANAGER", "SUPPORT"].includes(legacyRole)) {
+        localStorage.setItem("examiq_admin_token", localStorage.getItem("examiq_token"));
+        if (localStorage.getItem("examiq_user")) localStorage.setItem("examiq_admin_user", localStorage.getItem("examiq_user"));
+        localStorage.setItem("examiq_admin_role", legacyRole);
+    }
+
+    const token = getAuthToken();
+    const isStudentSession = localStorage.getItem("isLoggedIn") === "true";
+    const storedStudent = JSON.parse(localStorage.getItem("examiq_user") || "null");
+    const studentRole = (localStorage.getItem("userRole") || (storedStudent && storedStudent.role) || "").toUpperCase();
+
+    if (!token) {
+        if (isStudentSession && studentRole === "STUDENT") {
+            const email = localStorage.getItem("studentEmail") || (storedStudent && storedStudent.email) || "student account";
+            document.getElementById("deniedReason").textContent =
+                `Signed in as "${email}" (STUDENT). Students cannot access the PixieIQ Admin Portal.`;
+            showGate("accessDeniedGate");
+            return;
+        }
+        showGate("adminLoginGate");
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/api/admin/verify`, {
+            headers: { "X-Auth-Token": token }
+        });
+        if (res.status === 403) {
+            showGate("accessDeniedGate");
+            return;
+        }
+        if (!res.ok) {
+            clearAdminSession();
+            showGate("adminLoginGate");
+            return;
+        }
+        const data = await res.json();
+        const verifiedRole = ((data.admin && data.admin.role) || "").toUpperCase();
+        if (verifiedRole !== "ADMIN") {
+            document.getElementById("deniedReason").textContent =
+                `Your role (${verifiedRole || "USER"}) does not have permission for PixieIQ Detailed PYQ Analysis (ADMIN only).`;
+            showGate("accessDeniedGate");
+            return;
+        }
+        enterVerifiedAdminWorkspace(data.admin);
+    } catch (_) {
+        const status = document.getElementById("adminLoginStatus");
+        if (status) {
+            status.textContent = "Admin verification requires Java Backend (" + (API_BASE || window.location.origin) + ").";
+            status.className = "gate-status error";
+        }
+        showGate("adminLoginGate");
+    }
+}
+
+function enterVerifiedAdminWorkspace(adminUser) {
+    const name = (adminUser && adminUser.fullName) || "PrepIQ Admin";
+    const email = (adminUser && adminUser.email) || "admin@prepiq.com";
+    document.getElementById("adminProfilePill").textContent = "🛡️ " + name;
+    document.getElementById("adminSessionInfo").textContent =
+        `Signed in as ${email} (ADMIN). Student accounts are blocked on all admin endpoints.`;
+    showGate("adminWorkspace");
+
+    const cachedReport = localStorage.getItem("pixieiq_admin_latest_report");
+    if (cachedReport) {
+        try {
+            currentReport = JSON.parse(cachedReport);
+        } catch (_) {
+            currentReport = JSON.parse(JSON.stringify(ILLUSTRATIVE_REPORT));
+        }
+    }
+    renderReport(currentReport);
+    if (!paperEditors.length) {
+        loadSamplePapersIntoEditor();
+    }
+    loadPlatformOverview();
+}
+
+document.getElementById("adminLoginForm").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const btn = document.getElementById("adminLoginBtn");
+    const status = document.getElementById("adminLoginStatus");
+    const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+    const password = document.getElementById("adminPassword").value;
+
+    btn.disabled = true;
+    status.textContent = "Verifying administrator credentials...";
+    status.className = "gate-status";
+
+    try {
+        const res = await fetch(`${API_BASE}/api/users/admin/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            status.textContent = data.message || "Admin authentication failed.";
+            status.className = "gate-status error";
+            return;
+        }
+
+        const verifiedRole = ((data.user && data.user.role) || "ADMIN").toUpperCase();
+        localStorage.setItem("examiq_admin_token", data.token || "");
+        localStorage.setItem("examiq_admin_user", JSON.stringify(data.user));
+        localStorage.setItem("examiq_admin_role", verifiedRole);
+        if (verifiedRole !== "ADMIN") {
+            status.textContent = "This page is restricted to ADMIN accounts. Opening staff portal...";
+            status.className = "gate-status error";
+            setTimeout(() => { window.location.href = "admin-portal.html"; }, 600);
+            return;
+        }
+
+        status.textContent = "Admin verified. Opening portal...";
+        status.className = "gate-status success";
+        enterVerifiedAdminWorkspace(data.user);
+    } catch (_) {
+        status.textContent = "Unable to reach Java Backend (" + (API_BASE || window.location.origin) + ").";
+        status.className = "gate-status error";
+    } finally {
+        btn.disabled = false;
+    }
+});
+
+function switchAdminTab(tabId) {
+    ["reportTab", "analyzerTab", "platformTab"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== tabId);
+    });
+    document.querySelectorAll(".side-nav button").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabId);
+    });
+    if (tabId === "platformTab") {
+        loadPlatformOverview();
+    }
+}
+
+function loadIllustrativeReport() {
+    currentReport = JSON.parse(JSON.stringify(ILLUSTRATIVE_REPORT));
+    localStorage.removeItem("pixieiq_admin_latest_report");
+    renderReport(currentReport);
+    switchAdminTab("reportTab");
+}
+
+function renderReport(report) {
+    const summary = report.summary || {};
+    const isIllustrative = report.mode === "ILLUSTRATIVE";
+
+    const badge = document.getElementById("reportModeBadge");
+    badge.textContent = isIllustrative ? "ILLUSTRATIVE REPORT" : "LIVE ANALYSIS REPORT";
+    badge.className = "report-badge " + (isIllustrative ? "illustrative" : "live");
+
+    document.getElementById("kpiTotalQuestions").textContent = summary.totalQuestions ?? 0;
+    document.getElementById("kpiRepeatedQuestions").textContent = summary.repeatedQuestions ?? 0;
+    document.getElementById("kpiUniqueQuestions").textContent = summary.uniqueQuestions ?? 0;
+    document.getElementById("kpiPapersAnalysed").textContent = summary.papersAnalysed ?? 0;
+
+    const chapters = Array.isArray(report.chapterAnalysis) ? report.chapterAnalysis : [];
+    const tbody = document.getElementById("chapterTableBody");
+    if (!chapters.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:#6F8299;">No chapter breakdown available.</td></tr>';
+    } else {
+        tbody.innerHTML = chapters.map(row => {
+            const total = Number(row.totalQuestions) || 0;
+            const repeated = Number(row.repeatedQuestions) || 0;
+            const unique = row.uniqueQuestions !== undefined ? Number(row.uniqueQuestions) : Math.max(0, total - repeated);
+            const pct = total > 0 ? Math.round((repeated / total) * 100) : 0;
+            return `
+                <tr>
+                    <td><strong>${escapeHTML(row.chapter)}</strong></td>
+                    <td class="num-col">${total}</td>
+                    <td class="num-col" style="color:#925400;">${repeated}</td>
+                    <td class="num-col" style="color:#1F5E3F;">${unique}</td>
+                    <td>
+                        <span class="repeat-bar-wrap"><span class="repeat-bar-fill" style="width:${pct}%"></span></span>
+                        <span style="font-size:12.5px; color:#6F8299;">${pct}%</span>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    const chapterFilter = document.getElementById("repeatChapterFilter");
+    const prevChapter = chapterFilter.value;
+    const repeatedList = Array.isArray(report.repeatedDetails) ? report.repeatedDetails : [];
+    const uniqueChapters = [...new Set(repeatedList.map(r => r.chapter).filter(Boolean))];
+    chapterFilter.innerHTML = '<option value="">All Chapters</option>' +
+        uniqueChapters.map(ch => `<option value="${escapeHTML(ch)}">${escapeHTML(ch)}</option>`).join("");
+    if (uniqueChapters.includes(prevChapter)) {
+        chapterFilter.value = prevChapter;
+    }
+
+    renderRepeatedDetails();
+}
+
+function renderRepeatedDetails() {
+    const container = document.getElementById("repeatedDetailsList");
+    const query = (document.getElementById("repeatSearchInput").value || "").trim().toLowerCase();
+    const chapter = document.getElementById("repeatChapterFilter").value;
+    const items = (currentReport.repeatedDetails || []).filter(item => {
+        const matchChapter = !chapter || item.chapter === chapter;
+        const locs = (item.locations || []).join(" ").toLowerCase();
+        const matchQuery = !query ||
+            (item.question || "").toLowerCase().includes(query) ||
+            (item.chapter || "").toLowerCase().includes(query) ||
+            locs.includes(query);
+        return matchChapter && matchQuery;
+    });
+
+    if (!items.length) {
+        container.innerHTML = '<p style="color:#6F8299; font-size:14px;">No repeated questions match your filter.</p>';
+        return;
+    }
+
+    container.innerHTML = items.map((item, idx) => {
+        const locs = Array.isArray(item.locations) ? item.locations : [];
+        return `
+            <div class="repeat-item">
+                <div class="repeat-top">
+                    <div class="repeat-question">Q${idx + 1}. ${escapeHTML(item.question)}</div>
+                    <div class="repeat-badges">
+                        <span class="badge-pill count">Repeated ${Number(item.repeatCount) || locs.length} times</span>
+                        ${item.chapter ? `<span class="badge-pill chapter">${escapeHTML(item.chapter)}</span>` : ""}
+                    </div>
+                </div>
+                <ul class="occurrence-list">
+                    ${locs.map(loc => `<li>${escapeHTML(loc)}</li>`).join("")}
+                </ul>
+            </div>
+        `;
+    }).join("");
+}
+
+/* PAPER EDITORS & PDF EXTRACTION */
+function renderPaperEditors() {
+    const list = document.getElementById("papersEditorList");
+    if (!paperEditors.length) {
+        list.innerHTML = '<p style="color:#6F8299;">No papers added yet. Click "+ Add Blank Paper" or extract PDFs.</p>';
+        return;
+    }
+    list.innerHTML = paperEditors.map((p, idx) => `
+        <div class="paper-box">
+            <div class="paper-box-head">
+                <input type="text" style="width:110px;" value="${escapeHTML(p.year)}" placeholder="Year (2025)"
+                    onchange="paperEditors[${idx}].year = this.value">
+                <input type="text" style="flex:1; min-width:180px;" value="${escapeHTML(p.paperName)}" placeholder="Paper 1"
+                    onchange="paperEditors[${idx}].paperName = this.value">
+                <button type="button" class="btn btn-danger" onclick="removePaperEditor(${idx})">Remove</button>
+            </div>
+            <textarea placeholder="Paste numbered questions: e.g. Q1. Explain supervised learning."
+                oninput="paperEditors[${idx}].text = this.value">${escapeHTML(p.text)}</textarea>
+        </div>
+    `).join("");
+}
+
+function addPaperEditor(year = "2025", paperName = "", text = "") {
+    paperEditors.push({
+        year: String(year),
+        paperName: paperName || `Paper ${paperEditors.length + 1}`,
+        text
+    });
+    renderPaperEditors();
+}
+
+function removePaperEditor(index) {
+    paperEditors.splice(index, 1);
+    renderPaperEditors();
+}
+
+function loadSamplePapersIntoEditor() {
+    paperEditors = [
+        {
+            year: "2021",
+            paperName: "Paper 1",
+            text: "Q1. Compare supervised and unsupervised learning.\nQ4. Explain supervised learning.\nQ6. Explain the architecture of a neural network.\nQ8. Explain Mamdani fuzzy inference system."
+        },
+        {
+            year: "2022",
+            paperName: "Paper 2",
+            text: "Q2. Explain supervised learning.\nQ4. Differentiate between crisp set and fuzzy set.\nQ7. Explain crossover operators in genetic algorithms."
+        },
+        {
+            year: "2023",
+            paperName: "Paper 3",
+            text: "Q3. What is overfitting and how can regularization prevent it?\nQ4. Explain the architecture of a neural network.\nQ6. Explain roulette wheel selection in genetic algorithms."
+        },
+        {
+            year: "2024",
+            paperName: "Paper 4",
+            text: "Q2. Explain backpropagation algorithm in multilayer perceptron.\nQ5. Explain supervised learning.\nQ7. Define fuzzification and defuzzification methods."
+        },
+        {
+            year: "2025",
+            paperName: "Paper 5",
+            text: "Q3. Explain supervised learning.\nQ5. Explain Mamdani fuzzy inference system.\nQ7. Explain the architecture of a neural network."
+        }
+    ];
+    renderPaperEditors();
+}
+
+async function extractTextFromPdfBlob(fileBlob) {
+    if (typeof pdfjsLib === "undefined") {
+        throw new Error("PDF.js could not be loaded.");
+    }
+    const buf = await fileBlob.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    const pageTexts = [];
+    for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
+        const page = await pdf.getPage(pageNo);
+        const content = await page.getTextContent();
+        const lines = [];
+        content.items.forEach(item => {
+            if (!item || !item.str || !item.str.trim() || !Array.isArray(item.transform)) return;
+            const y = item.transform[5];
+            let row = lines.find(l => Math.abs(l.y - y) <= 3);
+            if (!row) {
+                row = { y, items: [] };
+                lines.push(row);
+            }
+            row.items.push({ x: item.transform[4], text: item.str });
+        });
+        lines.sort((a, b) => b.y - a.y);
+        lines.forEach(row => {
+            row.items.sort((a, b) => a.x - b.x);
+            const joined = row.items.map(i => i.text).join(" ").replace(/\s+/g, " ").trim();
+            if (joined) pageTexts.push(joined);
+        });
+    }
+    return pageTexts.join("\n");
+}
+
+function setAnalyzerStatus(text, type) {
+    const el = document.getElementById("analyzerStatus");
+    if (!text) {
+        el.classList.add("hidden");
+        return;
+    }
+    el.textContent = text;
+    el.className = "status-banner " + type;
+    el.classList.remove("hidden");
+}
+
+async function extractUploadedAdminPdfs() {
+    const input = document.getElementById("adminPdfUpload");
+    const files = Array.from(input.files || []);
+    if (!files.length) {
+        setAnalyzerStatus("Select at least one PDF file first.", "error");
+        return;
+    }
+
+    setAnalyzerStatus(`Extracting text from ${files.length} PDF(s)...`, "info");
+    try {
+        for (const file of files) {
+            const text = await extractTextFromPdfBlob(file);
+            const yearMatch = file.name.match(/(20\d{2}|19\d{2})/);
+            const year = yearMatch ? yearMatch[1] : String(new Date().getFullYear());
+            const paperName = file.name.replace(/\.pdf$/i, "");
+            paperEditors.push({ year, paperName, text });
+        }
+        renderPaperEditors();
+        input.value = "";
+        setAnalyzerStatus(`Added ${files.length} extracted paper(s) to the analyzer queue.`, "success");
+    } catch (err) {
+        setAnalyzerStatus("PDF extraction failed: " + (err.message || err), "error");
+    }
+}
+
+async function importSavedBrowserPdfs() {
+    setAnalyzerStatus("Reading browser PrepIQ_PYQ_Database...", "info");
+    try {
+        const db = await new Promise((resolve, reject) => {
+            const req = indexedDB.open("PrepIQ_PYQ_Database", 1);
+            req.onupgradeneeded = e => {
+                const d = e.target.result;
+                if (!d.objectStoreNames.contains("uploadedPDFs")) {
+                    d.createObjectStore("uploadedPDFs", { keyPath: "id" });
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+
+        const records = await new Promise((resolve, reject) => {
+            const tx = db.transaction("uploadedPDFs", "readonly");
+            const req = tx.objectStore("uploadedPDFs").getAll();
+            req.onsuccess = () => { db.close(); resolve(req.result || []); };
+            req.onerror = () => { db.close(); reject(req.error); };
+        });
+
+        if (!records.length) {
+            setAnalyzerStatus("No uploaded PDFs found in browser storage yet.", "error");
+            return;
+        }
+
+        let imported = 0;
+        for (const rec of records) {
+            if (!rec.fileBlob) continue;
+            const text = await extractTextFromPdfBlob(rec.fileBlob);
+            const yearMatch = (rec.name || "").match(/(20\d{2}|19\d{2})/);
+            paperEditors.push({
+                year: yearMatch ? yearMatch[1] : String(rec.date || new Date().getFullYear()),
+                paperName: (rec.name || "Saved PDF").replace(/\.pdf$/i, ""),
+                text
+            });
+            imported++;
+        }
+        renderPaperEditors();
+        setAnalyzerStatus(`Imported ${imported} paper(s) from browser IndexedDB storage.`, "success");
+    } catch (err) {
+        setAnalyzerStatus("Unable to read browser PDFs: " + (err.message || err), "error");
+    }
+}
+
+async function runLivePyqAnalysis() {
+    const validPapers = paperEditors.filter(p => p.text && p.text.trim());
+    if (!validPapers.length) {
+        setAnalyzerStatus("Add at least one paper with questions before running analysis.", "error");
+        return;
+    }
+
+    const btn = document.getElementById("runAnalysisBtn");
+    const threshold = Number(document.getElementById("similarityRange").value) || 0.58;
+    btn.disabled = true;
+    setAnalyzerStatus("Analyzing papers with Python AI NLP & similarity engine...", "info");
+
+    try {
+        let data = null;
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/pyq/analyze`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Auth-Token": getAuthToken()
+                },
+                body: JSON.stringify({ papers: validPapers, similarityThreshold: threshold })
+            });
+            if (res.status === 401 || res.status === 403) {
+                showGate("accessDeniedGate");
+                return;
+            }
+            if (res.ok) {
+                data = await res.json();
+            }
+        } catch (_) {}
+
+        if (!data) {
+            const aiRes = await fetch(`${AI_BASE}/api/ai/analyze-pyq-papers`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ papers: validPapers, similarityThreshold: threshold })
+            });
+            if (!aiRes.ok) {
+                throw new Error("Python AI service returned status " + aiRes.status);
+            }
+            data = await aiRes.json();
+        }
+
+        currentReport = data;
+        localStorage.setItem("pixieiq_admin_latest_report", JSON.stringify(currentReport));
+        renderReport(currentReport);
+        setAnalyzerStatus("Live PixieIQ report generated successfully!", "success");
+        switchAdminTab("reportTab");
+    } catch (err) {
+        setAnalyzerStatus("Analysis failed: " + (err.message || "Check Python AI & Java backend servers."), "error");
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+function exportReportCsv() {
+    const lines = [];
+    const s = currentReport.summary || {};
+    lines.push("PixieIQ Detailed PYQ Analysis Summary");
+    lines.push(`Total questions,${s.totalQuestions || 0}`);
+    lines.push(`Repeated questions,${s.repeatedQuestions || 0}`);
+    lines.push(`Unique questions,${s.uniqueQuestions || 0}`);
+    lines.push(`Papers analysed,${s.papersAnalysed || 0}`);
+    lines.push("");
+    lines.push("Chapter,Total questions,Repeated");
+    (currentReport.chapterAnalysis || []).forEach(c => {
+        lines.push(`"${String(c.chapter).replace(/"/g, '""')}",${c.totalQuestions},${c.repeatedQuestions}`);
+    });
+    lines.push("");
+    lines.push("Repeated Question,Chapter,Repeat Count,Appearances");
+    (currentReport.repeatedDetails || []).forEach(r => {
+        const locs = (r.locations || []).join(" | ");
+        lines.push(`"${String(r.question).replace(/"/g, '""')}","${String(r.chapter || "").replace(/"/g, '""')}",${r.repeatCount},"${locs.replace(/"/g, '""')}"`);
+    });
+
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "pixieiq-pyq-analysis-report.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function loadPlatformOverview() {
+    const token = getAuthToken();
+    if (!token) return;
+    try {
+        const res = await fetch(`${API_BASE}/api/admin/overview`, {
+            headers: { "X-Auth-Token": token }
+        });
+        if (res.status === 403 || res.status === 401) {
+            return;
+        }
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById("adminStatUsers").textContent = data.totalUsers ?? 0;
+        document.getElementById("adminStatStudents").textContent = data.studentCount ?? 0;
+        document.getElementById("adminStatQuestions").textContent = data.totalQuestions ?? 0;
+        document.getElementById("adminStatMockTests").textContent = data.totalMockTests ?? 0;
+
+        const usersTbody = document.getElementById("adminUsersTable");
+        usersTbody.innerHTML = (data.users || []).map(u => `
+            <tr>
+                <td>#${u.id}</td>
+                <td><strong>${escapeHTML(u.fullName)}</strong></td>
+                <td>${escapeHTML(u.email)}</td>
+                <td>
+                    <span class="badge-pill ${String(u.role).toUpperCase() === "ADMIN" ? "role-admin" : "role-student"}">
+                        ${escapeHTML(u.role)}
+                    </span>
+                </td>
+            </tr>
+        `).join("");
+
+        const examsTbody = document.getElementById("adminExamsTable");
+        examsTbody.innerHTML = (data.exams || []).map(e => `
+            <tr>
+                <td>#${e.id}</td>
+                <td><strong>${escapeHTML(e.name)}</strong></td>
+                <td>${escapeHTML(e.category)}</td>
+                <td>${e.chapterCount}</td>
+                <td>${e.questionCount}</td>
+            </tr>
+        `).join("");
+    } catch (_) {}
+}
+
+initAdminAccessControl();
+</script>
+</body>
+</html>

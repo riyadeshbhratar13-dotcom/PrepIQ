@@ -1,0 +1,45 @@
+# ExamIQ - .gitignore
+
+# Java / Maven
+target/
+!.mvn/wrapper/maven-wrapper.properties
+!**/src/main/**/target/
+**/src/main/**/target/
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.env
+venv/
+env/
+.venv/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+*.swp
+*.swo
+
+# Build / dist
+dist/
+build/
+*.egg-info/
+
+# Database backups
+*.sql.bak
+*.dump
+examiq_h2_db*

@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixieIQ | Mobile Dashboard</title>
+<link rel="icon" type="image/png" href="images/pixie-streak-celebration.png">
+
+<style>
+:root{
+ --navy:#142B4A;--ocean:#315C85;--blue:#5B8CC0;--powder:#A9C7E8;
+ --icy:#EAF2FA;--silver:#DCE5EF;--white:#FFF;--muted:#6F8299;
+ --green:#DDF1E7;--green-text:#276749;--page:#F1F4F8;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Arial,sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--silver);color:var(--navy);min-height:0;overflow-x:hidden}
+button,select{font:inherit}
+button:disabled{opacity:.6;cursor:not-allowed}
+.app-shell{width:430px;max-width:100%;min-height:0;margin:20px auto;background:var(--page);border:1px solid #C7D5E4;border-radius:27px;box-shadow:0 15px 55px rgba(20,43,74,.17);position:relative;overflow:hidden;padding-bottom:90px}
+.navbar{background:rgba(248,250,252,.97);padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--silver);position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+.logo{font-size:23px;font-weight:800;color:var(--navy);text-decoration:none;letter-spacing:-.6px}
+.header-right{display:flex;align-items:center;gap:7px}
+.streak-counter{display:flex;align-items:center;justify-content:center;gap:4px;padding:7px 10px;border:1px solid #F2D6B6;border-radius:20px;background:#FFF5E9;color:#A95A17;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.streak-counter:active{transform:scale(.92)}
+.streak-counter .flame{font-size:17px;animation:flamePulse 1.5s ease-in-out infinite}
+@keyframes flamePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.more-header{position:relative}
+.more-header-btn{background:var(--navy);color:white;border:none;padding:9px 11px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer}
+.more-header-btn[aria-expanded="true"]{background:var(--ocean)}
+.more-menu{display:none;position:absolute;top:calc(100% + 10px);right:0;width:190px;background:white;border:1px solid var(--silver);border-radius:15px;padding:10px;box-shadow:0 8px 30px rgba(20,43,74,.17);z-index:600;grid-template-columns:1fr;gap:6px}
+.more-menu.open{display:grid}
+.more-menu a,.more-menu button{display:block;width:100%;text-align:left;text-decoration:none;background:#F0F5FB;color:var(--navy);padding:12px 11px;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer}
+.more-menu .menu-divider{height:1px;background:var(--silver);margin:3px 0}
+.more-menu .logout-menu-btn{background:#FFF0F0;color:#A63446}
+
+.dashboard-layout{display:block;margin:0;padding:17px 15px 15px}
+.sidebar{display:none!important}
+.main-content{width:100%;min-width:0}
+.main-stack{display:flex;flex-direction:column;gap:16px}
+.hidden{display:none!important}
+
+.welcome-banner{background:linear-gradient(120deg,#233F63,#101D35);color:white;padding:23px 19px;border-radius:19px;box-shadow:0 8px 20px rgba(20,43,74,.12)}
+.welcome-banner h1{font-size:23px;margin-bottom:8px;line-height:1.3;overflow-wrap:anywhere}
+.welcome-banner p{color:#DCE8F5;font-size:12px;line-height:1.6}
+
+.exam-box{background:white;border:1px solid var(--silver);padding:16px;border-radius:16px;box-shadow:0 4px 12px rgba(20,43,74,.04)}
+.exam-box-top{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:11px;flex-wrap:wrap}
+.exam-box label{font-weight:700;font-size:13px}
+.exam-hint{font-size:10px;color:var(--muted)}
+.exam-box select{width:100%;padding:12px;border:1px solid var(--silver);border-radius:11px;background:#F8FBFE;color:var(--navy);font-size:13px;font-weight:600;outline:none}
+.exam-box select:focus{border-color:var(--ocean)}
+.exam-variant-group{margin-top:13px}
+.exam-variant-group label{display:block;margin-bottom:8px}
+.exam-notice{margin-top:10px;font-size:11px;color:var(--muted);line-height:1.5}
+.active-exam-panel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px;background:#F0F6FC;border:1px solid #D9E6F3;border-radius:13px}
+.active-exam-info{min-width:0}
+.active-exam-info small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
+.active-exam-info strong{display:block;font-size:15px;overflow-wrap:anywhere}
+.active-exam-info span{display:block;color:var(--ocean);font-size:11px;margin-top:4px}
+.switch-exam-btn{flex-shrink:0;border:0;border-radius:10px;background:var(--navy);color:white;padding:10px 12px;font-size:11px;font-weight:700;cursor:pointer}
+.switch-exam-btn:active,.exam-apply-btn:active{transform:scale(.97)}
+.exam-action-row{display:flex;gap:8px;margin-top:13px}
+.exam-apply-btn,.exam-cancel-btn{flex:1;border:0;border-radius:10px;padding:12px;font-size:12px;font-weight:700;cursor:pointer}
+.exam-apply-btn{background:var(--navy);color:white}
+.exam-cancel-btn{background:#EDF2F7;color:#40546B}
+.exam-status{margin-top:9px;font-size:11px;line-height:1.5;color:var(--muted);min-height:15px}
+
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.section-header h2{font-size:19px}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quick-card{border:1px solid var(--silver);padding:14px 12px;border-radius:15px;min-height:158px;box-shadow:0 4px 12px rgba(20,43,74,.05);transition:transform .2s,box-shadow .2s;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:inherit;min-width:0}
+.quick-card:nth-child(1){background:#E5E1F0}
+.quick-card:nth-child(2){background:#DCEBE8}
+.quick-card:nth-child(3){background:#E9EDF3}
+.quick-card:nth-child(4){background:#E8E4F2}
+.quick-card:active{transform:scale(.97)}
+.card-icon{width:39px;height:39px;border-radius:12px;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:10px}
+.quick-card h3{font-size:13px;color:var(--navy);margin-bottom:6px}
+.quick-card p{font-size:10.5px;color:#34516D;line-height:1.5}
+.card-cta{margin-top:12px;font-size:10.5px;font-weight:700;color:var(--ocean)}
+
+.activity-card{background:white;border:1px solid var(--silver);border-radius:17px;padding:15px;box-shadow:0 4px 15px rgba(20,43,74,.04)}
+.activity-header{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;user-select:none;outline:none}
+.activity-header:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:5px}
+.activity-header-left{display:flex;align-items:center;gap:9px;min-width:0}
+.activity-header h2{font-size:16px;pointer-events:none}
+.activity-chevron{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex-shrink:0;color:#71849B;font-size:15px;transition:transform .25s ease;pointer-events:none}
+.activity-card.collapsed .activity-chevron{transform:rotate(-90deg)}
+.activity-header a{font-size:10px;font-weight:700;color:var(--ocean);text-decoration:none;white-space:nowrap;cursor:pointer;user-select:auto}
+.activity-content{display:block;margin-top:13px}
+.activity-card.collapsed .activity-content{display:none}
+.activity-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid #EDF2F7;gap:8px}
+.activity-row>div:first-child{min-width:0}
+.activity-row strong{font-size:12px;overflow-wrap:anywhere}
+.activity-row small{display:block;font-size:10px;color:var(--muted);margin-top:4px;line-height:1.4}
+.score-badge{padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700;background:var(--green);color:var(--green-text);white-space:nowrap}
+.score-badge.low{background:#FDECEF;color:#A63446}
+
+/* COMPACT ACHIEVEMENTS */
+.achievements-card{background:#fff;border:1px solid var(--silver);border-radius:17px;padding:13px 14px 12px;box-shadow:0 4px 15px rgba(20,43,74,.04)}
+.ach-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ach-head h2{font-size:15px}
+.ach-viewall{border:0;background:none;color:var(--ocean);font-size:11px;font-weight:800;cursor:pointer}
+.ach-viewall:active{transform:scale(.96)}
+.ach-row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}
+.ach-row::-webkit-scrollbar{display:none}
+.ach-item{display:flex;flex-direction:column;align-items:center;gap:6px;width:62px;flex-shrink:0}
+.ach-item small{font-size:9px;font-weight:700;color:var(--muted);text-align:center;line-height:1.2}
+
+/* 3D SHIELD BADGE */
+.shield{--clip:polygon(50% 0,100% 12%,100% 55%,88% 76%,50% 100%,12% 76%,0 55%,0 12%);position:relative;font-size:12px;width:4.8em;height:5.5em;flex-shrink:0;filter:drop-shadow(0 .35em .4em rgba(20,43,74,.28))}
+.shield.big{font-size:17px}
+.shield::before{content:"";position:absolute;inset:0;clip-path:var(--clip);background:linear-gradient(135deg,#fff 0%,#B9C4D0 28%,#F4F7FA 50%,#8E9BAA 76%,#DDE4EB 100%)}
+.shield-face{position:absolute;inset:.22em;clip-path:var(--clip);background:radial-gradient(circle at 30% 20%,#A9C7E8,#5B8CC0 45%,#233F63 100%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.shield-face::before{content:"";position:absolute;top:0;left:0;right:0;height:48%;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0))}
+.shield.unlocked .shield-face::after{content:"";position:absolute;top:-50%;left:-70%;width:35%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:rotate(25deg);animation:shieldShine 3.5s ease-in-out infinite}
+@keyframes shieldShine{0%,60%{left:-70%}100%{left:130%}}
+.shield-icon{position:relative;z-index:1;font-size:2em;margin-top:-.1em;text-shadow:0 2px 3px rgba(0,0,0,.3)}
+.shield.progress{filter:saturate(.45) drop-shadow(0 .35em .4em rgba(20,43,74,.2));opacity:.85}
+.shield.locked{filter:grayscale(1) drop-shadow(0 .3em .3em rgba(20,43,74,.15));opacity:.5}
+
+/* ACHIEVEMENT STATUS PILLS */
+.achievement-status{font-size:9px;font-weight:800;padding:5px 7px;border-radius:20px;white-space:nowrap}
+.achievement-status.unlocked{background:#DDF1E7;color:#276749}
+.achievement-status.progress{background:#EAF2FA;color:#315C85}
+.achievement-status.locked{background:#EEF1F5;color:#78889A}
+.achievement-empty{padding:15px;text-align:center;background:#F7FAFD;border-radius:12px;color:var(--muted);font-size:11px;line-height:1.6}
+
+/* ACHIEVEMENTS EXPLORER */
+.achievement-explorer{position:fixed;inset:0;z-index:2500;background:#F1F4F8;display:none;overflow-y:auto}
+.achievement-explorer.open{display:block;animation:overlayFade .2s ease}
+.achievement-explorer-inner{width:430px;max-width:100%;min-height:100%;margin:0 auto;padding:18px 15px 35px}
+.explorer-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
+.explorer-back{border:1px solid #D5E1ED;background:white;color:var(--navy);border-radius:11px;padding:10px 13px;font-size:12px;font-weight:800;cursor:pointer}
+.explorer-header h2{font-size:17px;flex:1;text-align:center}
+.explorer-hero{background:linear-gradient(125deg,#233F63,#101D35);color:white;border-radius:18px;padding:20px;margin-bottom:15px}
+.explorer-hero h3{font-size:20px;margin-bottom:7px}
+.explorer-hero p{font-size:11px;color:#DCE8F5;line-height:1.6}
+.explorer-total{display:flex;align-items:center;gap:8px;margin-top:15px}
+.explorer-total strong{font-size:27px}
+.explorer-total span{font-size:10px;color:#DCE8F5}
+.achievement-filter-row{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.achievement-filter-row::-webkit-scrollbar{display:none}
+.achievement-filter{border:1px solid #D9E4EF;background:white;color:#50677F;padding:9px 12px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+.achievement-filter.active{background:var(--navy);color:white;border-color:var(--navy)}
+.achievement-category-heading{font-size:14px;font-weight:800;margin:14px 0 9px}
+.achievement-detail-list{display:flex;flex-direction:column;gap:9px}
+.achievement-detail-card{background:white;border:1px solid #DCE5EF;border-radius:14px;padding:13px;display:flex;gap:11px;align-items:flex-start}
+.achievement-detail-card.is-locked{opacity:.78}
+.achievement-detail-icon{width:46px;height:54px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.achievement-detail-icon .shield{font-size:8.5px}
+.achievement-detail-main{min-width:0;flex:1}
+.achievement-detail-top{display:flex;justify-content:space-between;align-items:flex-start;gap:7px}
+.achievement-detail-top strong{font-size:12px}
+.achievement-detail-main p{font-size:10px;color:var(--muted);line-height:1.5;margin-top:5px}
+.achievement-requirement{font-size:10px;color:#315C85;font-weight:700;margin-top:7px}
+.achievement-progress-track{height:7px;background:#E9EFF6;border-radius:10px;overflow:hidden;margin-top:9px}
+.achievement-progress-fill{height:100%;background:linear-gradient(90deg,#5B8CC0,#315C85);border-radius:10px;transition:width .3s ease}
+.achievement-progress-label{font-size:9px;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between;gap:5px}
+.tracking-soon{background:#F4F7FA;border:1px dashed #C9D8E8;border-radius:13px;padding:13px;margin-top:9px}
+.tracking-soon strong{font-size:11px}
+.tracking-soon p{font-size:10px;color:var(--muted);line-height:1.5;margin-top:5px}
+
+/* ACHIEVEMENT CELEBRATION */
+.achievement-overlay{display:none;position:fixed;inset:0;z-index:3000;background:rgba(10,25,45,.76);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px;overflow:hidden}
+.achievement-overlay.open{display:flex;animation:overlayFade .25s ease}
+@keyframes badgeReveal{0%{transform:scale(.25) rotate(-25deg);opacity:0}65%{transform:scale(1.13) rotate(7deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+
+/* UNLOCK POPUP: glass + silver */
+.achievement-celebration-modal{position:relative;width:100%;max-width:370px;max-height:90vh;overflow-y:auto;text-align:center;padding:22px 20px;border-radius:26px;
+ background:linear-gradient(160deg,rgba(234,244,255,.88),rgba(200,225,250,.72));
+ backdrop-filter:blur(18px) saturate(1.3);
+ border:2px solid transparent;
+ background-clip:padding-box;
+ box-shadow:0 0 0 2px #C9D2DC,0 0 0 3px #fff,0 20px 65px rgba(10,25,45,.35),inset 0 1px 0 rgba(255,255,255,.9);
+ animation:modalEnter .35s ease}
+.achievement-celebration-modal::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);background-size:250% 100%;animation:glassShine 3.5s ease-in-out infinite}
+@keyframes glassShine{0%{background-position:150% 0}100%{background-position:-100% 0}}
+.achievement-celebration-modal h2{font-size:21px;color:var(--navy)}
+.ach-pixie{width:110px;height:110px;object-fit:contain;display:block;margin:6px auto 0;filter:drop-shadow(0 6px 12px rgba(49,92,133,.18))}
+.ach-pop-shield{display:flex;justify-content:center;margin:-6px 0 8px;animation:badgeReveal .7s ease}
+.achievement-celebration-modal>p{font-size:13px;line-height:1.55;color:#40586F;margin-top:8px}
+.ach-proud{font-weight:800;color:var(--ocean)!important}
+.ach-quote{font-style:italic;font-size:11.5px!important;color:#647B96!important}
+.achievement-celebration-name{display:inline-block;background:#EAF2FA;color:#315C85;border-radius:20px;padding:8px 14px;font-size:12px;font-weight:900;margin-top:4px}
+.achievement-celebration-actions{display:flex;flex-direction:column;gap:9px;margin-top:19px}
+.achievement-explore-action,.achievement-continue-action{width:100%;border:0;border-radius:12px;padding:13px;font-size:12px;font-weight:800;cursor:pointer}
+.achievement-explore-action{background:var(--navy);color:white}
+.achievement-continue-action{background:#EAF2FA;color:var(--navy)}
+.achievement-explore-action:active,.achievement-continue-action:active{transform:scale(.98)}
+.confetti-piece{position:absolute;top:-15px;width:8px;height:13px;border-radius:2px;pointer-events:none;animation:confettiFall 2.8s linear forwards}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+.study-hub-back-wrap{display:none;padding:0 0 12px}
+.study-hub-back-wrap.visible{display:block}
+.study-hub-back-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 17px;border:1px solid #C9D9EA;border-radius:12px;background:#fff;color:var(--navy);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(20,43,74,.06)}
+.study-hub-back-btn span{font-size:17px;line-height:1}
+.page-frame{width:100%;height:0;min-height:0!important;border:none;background:transparent;display:block;overflow:hidden}
+
+/* STREAK MODAL */
+.streak-overlay{display:none;position:fixed;inset:0;z-index:2000;background:rgba(10,25,45,.68);backdrop-filter:blur(7px);align-items:center;justify-content:center;padding:18px}
+.streak-overlay.open{display:flex;animation:overlayFade .25s ease}
+@keyframes overlayFade{from{opacity:0}to{opacity:1}}
+.streak-modal{width:100%;max-width:390px;max-height:90vh;overflow-y:auto;background:#F8FBFF;border:1px solid #D5E3F1;border-radius:25px;padding:22px 19px;box-shadow:0 20px 65px rgba(0,0,0,.25);text-align:center;position:relative;animation:modalEnter .35s ease}
+@keyframes modalEnter{from{opacity:0;transform:translateY(25px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-close{position:absolute;right:13px;top:12px;width:31px;height:31px;border:none;border-radius:50%;background:#EAF2FA;color:var(--navy);font-size:19px;cursor:pointer;z-index:2}
+.celebration-heading{color:var(--navy);font-size:24px;font-weight:900;margin-top:8px}
+.celebration-subtitle{color:#647B96;font-size:12px;line-height:1.5;margin-top:6px}
+.pixie-celebration{width:155px;height:155px;object-fit:contain;display:block;margin:12px auto 8px;filter:drop-shadow(0 6px 14px rgba(49,92,133,.12))}
+.celebration-flame{color:#E77925;font-size:43px;font-weight:900;line-height:1.2}
+.celebration-flame small{display:block;color:#A95A17;font-size:11px;letter-spacing:2px;margin-top:3px}
+.streak-exam-label{display:inline-block;background:#E3EDF8;color:#315C85;padding:7px 13px;border-radius:20px;font-size:11px;font-weight:700;margin-top:12px;max-width:100%;overflow-wrap:anywhere}
+.modal-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:19px}
+.modal-stat{background:#EAF2FA;border:1px solid #D5E3F1;border-radius:14px;padding:13px 8px}
+.modal-stat span{display:block;font-size:10px;color:#527497;font-weight:700;margin-bottom:6px}
+.modal-stat strong{display:block;font-size:25px;color:var(--navy)}
+.modal-week-title{text-align:left;font-size:12px;font-weight:800;color:var(--navy);margin:19px 0 11px}
+.modal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.modal-day{display:flex;flex-direction:column;align-items:center;gap:7px}
+.modal-day-name{font-size:9px;color:#64809D;font-weight:700}
+.modal-day-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:white;border:1px solid #D5E3F1;color:#8A9BAE;font-size:13px}
+.modal-day.completed .modal-day-circle{background:#DDF1E7;border-color:#B9DEC9;color:#276749;font-weight:800}
+.modal-day.today .modal-day-circle{outline:2px solid #5B8CC0;outline-offset:2px}
+.modal-day.today .modal-day-name{color:#315C85}
+.modal-message{background:#E3EDF8;border-radius:12px;padding:12px;margin-top:16px;color:#315C85;font-size:11px;line-height:1.6}
+.modal-unfreeze{margin-top:13px;padding:13px;background:white;border:1px solid #D5E3F1;border-radius:13px;text-align:left}
+.modal-unfreeze-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.modal-unfreeze-top strong{font-size:12px}
+.modal-unfreeze-top span{font-size:10px;color:#527497;font-weight:700}
+.modal-unfreeze p{color:#6F8299;font-size:10px;line-height:1.5;margin-top:8px}
+.unfreeze-btn{width:100%;padding:11px;border:none;border-radius:10px;background:var(--navy);color:white;font-size:12px;font-weight:700;cursor:pointer}
+.continue-btn{width:100%;padding:14px;margin-top:16px;border:none;border-radius:13px;background:linear-gradient(120deg,#315C85,#142B4A);color:white;font-size:13px;font-weight:800;cursor:pointer}
+
+.mobile-nav{display:flex;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:430px;max-width:100%;min-height:70px;padding:8px 5px;padding-bottom:calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);border:1px solid var(--silver);border-bottom:none;border-radius:17px 17px 0 0;box-shadow:0 -4px 18px rgba(20,43,74,.10);justify-content:space-around;align-items:center;z-index:500;backdrop-filter:blur(12px);margin:0}
+.mobile-nav a{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border:none;background:transparent;color:#718096;text-decoration:none;font-size:10px;font-weight:600;cursor:pointer;min-width:0;padding:5px 1px;text-align:center}
+.mobile-nav .nav-icon{font-size:20px;line-height:1.2}
+.mobile-nav a.active{color:#397EDB}
+.mobile-nav a.active .nav-icon{transform:scale(1.1)}
+
+@media(max-width:480px){
+ body{background:var(--page)}
+ .app-shell{width:100%;min-height:0;margin:0;border:none;border-radius:0;box-shadow:none;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ .mobile-nav{position:fixed;bottom:0;left:0;right:0;transform:none;width:100%;max-width:100%;min-height:70px;margin:0;border-radius:16px 16px 0 0;border-left:none;border-right:none;border-bottom:none;padding:8px 5px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+ .navbar{padding:13px 9px}.logo{font-size:19px}.streak-counter{padding:7px 8px}.more-header-btn{padding:8px 9px}
+ .dashboard-layout{padding-left:11px;padding-right:11px}
+ .quick-card{padding:11px 10px}.quick-card h3{font-size:12px}.quick-card p{font-size:10px}
+ .streak-modal{padding:20px 14px}.mobile-nav a{font-size:9px}.mobile-nav .nav-icon{font-size:18px}
+}
+body.flashcard-fullscreen .navbar,body.flashcard-fullscreen .mobile-nav,body.flashcard-fullscreen .streak-overlay,body.flashcard-fullscreen .study-hub-back-wrap{display:none!important}
+body.flashcard-fullscreen #dashboardHome{display:none!important}
+@media(min-width:481px){
+ body.flashcard-fullscreen .app-shell{height:calc(100vh - 40px);max-height:860px;min-height:540px;padding-bottom:0!important;overflow:hidden!important}
+ body.flashcard-fullscreen .dashboard-layout,body.flashcard-fullscreen .main-content{display:block!important;height:100%!important;padding:0!important;margin:0!important}
+ body.flashcard-fullscreen #pageFrame{display:block!important;width:100%!important;height:100%!important;border:0!important;background:#F2F5FA!important}
+}
+@media(max-width:480px){
+ html.flashcard-fullscreen,body.flashcard-fullscreen{width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#F2F5FA!important}
+ body.flashcard-fullscreen .app-shell{position:fixed!important;inset:0!important;width:100%!important;max-width:100%!important;height:100vh!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;background:#F2F5FA!important}
+ body.flashcard-fullscreen .navbar,body.flashcard-fullscreen .mobile-nav,body.flashcard-fullscreen .streak-overlay,body.flashcard-fullscreen .study-hub-back-wrap{display:none!important}
+ body.flashcard-fullscreen .dashboard-layout{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;overflow:visible!important;z-index:99998!important}
+ body.flashcard-fullscreen .main-content{display:block!important;width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;padding:0!important}
+ body.flashcard-fullscreen #pageFrame{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#F2F5FA!important;overflow:hidden!important;z-index:99999!important}
+ body.flashcard-fullscreen #dashboardHome{display:none!important}
+}
+</style>
+</head>
+
+<body>
+<div class="app-shell">
+
+<header class="navbar">
+ <a href="dashboard.html" class="logo">PixieIQ 🩵</a>
+ <div class="header-right">
+  <button type="button" class="streak-counter" id="streakCounter" onclick="openStreakDetails()" aria-label="Open study streak details">
+   <span class="flame">🔥</span><span id="headerStreakCount">0</span>
+  </button>
+  <div class="more-header">
+   <button type="button" class="more-header-btn" id="moreToggle" aria-expanded="false">☰ More</button>
+   <div class="more-menu" id="moreMenu">
+    <a href="profile.html">👤 Profile</a>
+    <a href="settings.html">⚙️ Settings</a>
+    <a href="test-result.html">📊 Test Results</a>
+    <div class="menu-divider"></div>
+    <button type="button" class="logout-menu-btn" onclick="logout()">🚪 Logout</button>
+   </div>
+  </div>
+ </div>
+</header>
+
+<div class="dashboard-layout">
+<main class="main-content">
+<div id="dashboardHome" class="main-stack">
+
+<section class="welcome-banner">
+ <h1 id="welcomeMessage">Welcome back! 👋</h1>
+ <p id="welcomeDescription">Your preparation journey starts here. Track chapters, practice PYQs, and master weak topics.</p>
+</section>
+
+<section class="exam-box" id="examBox">
+ <div class="exam-box-top">
+  <label for="examSelect">🎯 Your Target Examination</label>
+  <span class="exam-hint">One active exam at a time</span>
+ </div>
+ <div class="active-exam-panel hidden" id="activeExamPanel">
+  <div class="active-exam-info">
+   <small>YOUR CURRENT TARGET</small>
+   <strong id="activeExamName">No exam selected</strong>
+   <span id="activeExamVariant"></span>
+  </div>
+  <button type="button" class="switch-exam-btn" id="switchExamBtn">🔄 Switch Exam</button>
+ </div>
+ <div id="examSelectionArea">
+  <select id="examSelect">
+   <option value="">Choose your exam</option>
+   <optgroup label="Government Exams">
+    <option>UPSC CSE</option><option>MPSC</option><option>SSC CGL</option><option>SSC CHSL</option><option>Banking Exams</option><option>Railway Exams</option><option>NDA</option><option>CDS</option>
+   </optgroup>
+   <optgroup label="Entrance Exams">
+    <option>JEE Mains</option><option>JEE Advanced</option><option>NEET</option><option>MHT CET</option><option>CUET</option><option>GATE</option><option>CAT</option>
+   </optgroup>
+  </select>
+  <div class="exam-variant-group hidden" id="examVariantGroup">
+   <label for="examVariantSelect" id="examVariantLabel">Select your exam option</label>
+   <select id="examVariantSelect"></select>
+  </div>
+  <div class="exam-action-row hidden" id="examActionRow">
+   <button type="button" class="exam-apply-btn" id="applyExamBtn">Use This Exam</button>
+   <button type="button" class="exam-cancel-btn hidden" id="cancelExamBtn">Cancel</button>
+  </div>
+ </div>
+ <p class="exam-notice" id="examNotice">Select your target exam to personalize your preparation dashboard.</p>
+ <p class="exam-status" id="examStatus" role="status" aria-live="polite"></p>
+</section>
+
+<section>
+ <div class="section-header"><h2 id="studySpaceTitle">Your Study Space 📚</h2></div>
+ <div class="quick-grid">
+  <a href="mock-test.html" class="quick-card">
+   <div><div class="card-icon">📝</div><h3>AI Mock Tests</h3><p>Attempt exam-specific mock tests and practice questions.</p></div>
+   <span class="card-cta">Take Test →</span>
+  </a>
+  <a href="answer-evaluation.html" class="quick-card" data-feature="answerEvaluation">
+   <div><div class="card-icon">✍️</div><h3>Answer Evaluation</h3><p>Get AI feedback on descriptive answers and writing practice.</p></div>
+   <span class="card-cta">Evaluate Answer →</span>
+  </a>
+  <a href="current-affairs.html" class="quick-card" data-feature="currentAffairs">
+   <div><div class="card-icon">📰</div><h3>Current Affairs</h3><p>Review important daily exam updates and quick quizzes.</p></div>
+   <span class="card-cta">Read Updates →</span>
+  </a>
+  <a href="study-planner.html" class="quick-card">
+   <div><div class="card-icon">📅</div><h3>Study Planner</h3><p>Follow a study schedule targeting your weak areas.</p></div>
+   <span class="card-cta">View Plan →</span>
+  </a>
+ </div>
+</section>
+
+<!-- COMPACT ACHIEVEMENTS -->
+<section class="achievements-card" id="achievementsCard">
+ <div class="ach-head">
+  <h2>🏆 Achievements</h2>
+  <button type="button" class="ach-viewall" id="achievementMoreBtn">View All →</button>
+ </div>
+ <div class="ach-row" id="achievementPreviewList"></div>
+</section>
+
+<section class="activity-card collapsed" id="activityCard">
+ <div class="activity-header" id="activityHeader" role="button" tabindex="0" aria-expanded="false" aria-controls="activityContent" aria-label="Expand Recent Activity">
+  <div class="activity-header-left"><h2>Recent Activity</h2><span class="activity-chevron" aria-hidden="true">⌄</span></div>
+  <a href="test-result.html" id="viewAllResults">View All Results →</a>
+ </div>
+ <div class="activity-content" id="activityContent">
+  <div id="activityList"><p style="color:#6F8299;font-size:13px;">No recent activity yet. Take an AI Mock Test to see your scores here!</p></div>
+ </div>
+</section>
+</div>
+
+<div class="study-hub-back-wrap" id="studyHubBackWrap">
+ <button type="button" class="study-hub-back-btn" id="studyHubBackBtn"><span>←</span> Back to Study Hub</button>
+</div>
+<iframe id="pageFrame" class="page-frame hidden" title="PixieIQ Workspace"></iframe>
+</main>
+</div>
+
+<!-- STREAK DETAILS MODAL -->
+<div class="streak-overlay" id="streakOverlay">
+ <section class="streak-modal" role="dialog" aria-modal="true" aria-labelledby="celebrationHeading">
+  <button type="button" class="modal-close" onclick="closeStreakModal()" aria-label="Close streak details">×</button>
+  <h2 class="celebration-heading" id="celebrationHeading">YOU DID IT! 🎉</h2>
+  <p class="celebration-subtitle" id="celebrationSubtitle">Every step takes you closer to your goal!</p>
+  <img src="images/pixie-streak-celebration.png" onerror="this.onerror=null;this.src='images/pixie.webp';" alt="Pixie celebrating" class="pixie-celebration" id="celebrationPixie">
+  <div class="celebration-flame">🔥 <span id="modalCurrentStreak">0</span><small>DAY STREAK</small></div>
+  <div class="streak-exam-label" id="modalExamName">Your selected exam</div>
+  <div class="modal-stats">
+   <div class="modal-stat"><span>CURRENT STREAK</span><strong id="modalCurrentStat">0</strong></div>
+   <div class="modal-stat"><span>BEST STREAK 🏆</span><strong id="modalBestStat">0</strong></div>
+  </div>
+  <h3 class="modal-week-title">Your Weekly Activity 📅</h3>
+  <div class="modal-week" id="modalWeekTracker"></div>
+  <div class="modal-message" id="modalStreakMessage">Keep learning. Your progress matters! 🩵</div>
+  <div class="modal-unfreeze">
+   <div class="modal-unfreeze-top"><strong>❄️ Streak Unfreeze</strong><span>Used: <span id="modalUnfreezeCount">0</span> times</span></div>
+   <button type="button" class="unfreeze-btn" id="unfreezeButton" onclick="handleStreakUnfreeze()">❄️ Use Streak Unfreeze</button>
+   <p>Missed an extra day after your grace period? Restore your streak using Unfreeze when eligible.</p>
+  </div>
+  <button type="button" class="continue-btn" onclick="closeStreakModal()">Continue →</button>
+ </section>
+</div>
+
+<!-- FULL ACHIEVEMENTS EXPLORER -->
+<div class="achievement-explorer" id="achievementExplorer" aria-hidden="true">
+ <div class="achievement-explorer-inner">
+  <header class="explorer-header">
+   <button type="button" class="explorer-back" id="achievementBackBtn">← Back</button>
+   <h2>Achievement Centre 🏆</h2>
+   <span style="width:55px"></span>
+  </header>
+  <section class="explorer-hero">
+   <h3>Keep going, you're doing great!</h3>
+   <p>Every test, every revision and every study session brings you closer to your goals.</p>
+   <div class="explorer-total"><strong id="explorerUnlockedTotal">0</strong><span>achievements unlocked</span></div>
+  </section>
+  <div class="achievement-filter-row" id="achievementFilters">
+   <button type="button" class="achievement-filter active" data-filter="all">All</button>
+   <button type="button" class="achievement-filter" data-filter="unlocked">Unlocked</button>
+   <button type="button" class="achievement-filter" data-filter="progress">In Progress</button>
+   <button type="button" class="achievement-filter" data-filter="locked">Locked</button>
+  </div>
+  <section>
+   <h3 class="achievement-category-heading">📝 Mock Test Achievements</h3>
+   <div class="achievement-detail-list" id="mockAchievementDetails"></div>
+  </section>
+  <section>
+   <h3 class="achievement-category-heading">📚 Flashcard Achievements</h3>
+   <div class="tracking-soon"><strong>Flashcard Starter · Card Collector</strong><p>These achievements will become active when real flashcard review activity is connected. Your progress will not be guessed or fabricated.</p></div>
+  </section>
+  <section>
+   <h3 class="achievement-category-heading">📖 Notes & Study Materials</h3>
+   <div class="tracking-soon"><strong>Note Explorer · Study Star</strong><p>These achievements will become active when real notes and study-material activity is connected.</p></div>
+  </section>
+  <section>
+   <h3 class="achievement-category-heading">🧠 Mnemonics</h3>
+   <div class="tracking-soon"><strong>Memory Starter · Memory Master</strong><p>These achievements will become active when real mnemonic activity is connected.</p></div>
+  </section>
+ </div>
+</div>
+
+<!-- NEW ACHIEVEMENT CELEBRATION -->
+<div class="achievement-overlay" id="achievementOverlay" aria-hidden="true">
+ <section class="achievement-celebration-modal" role="dialog" aria-modal="true" aria-labelledby="achievementCelebrationTitle">
+  <button type="button" class="modal-close" id="achievementCloseBtn" aria-label="Close">×</button>
+  <h2 id="achievementCelebrationTitle">🎉 Achievement Unlocked!</h2>
+  <img src="images/pixie-streak-celebration.png" onerror="this.onerror=null;this.src='images/pixie.webp';" alt="Pixie celebrating" class="ach-pixie">
+  <div class="ach-pop-shield" id="achievementCelebrationIcon"></div>
+  <div class="achievement-celebration-name" id="achievementCelebrationName">First Step</div>
+  <p id="achievementCelebrationMessage"></p>
+  <p class="ach-proud">Pixie is proud of you! 💙</p>
+  <p class="ach-quote" id="achievementCelebrationQuote"></p>
+  <div class="achievement-celebration-actions">
+   <button type="button" class="achievement-explore-action" id="achievementExploreAction">View All Achievements</button>
+   <button type="button" class="achievement-continue-action" id="achievementContinueAction">Continue Studying →</button>
+  </div>
+ </section>
+</div>
+
+<nav class="mobile-nav" aria-label="Mobile Navigation">
+ <a href="dashboard.html" class="active" data-page="dashboard.html"><span class="nav-icon">🏠</span><span>Home</span></a>
+ <a href="syllabus.html" data-page="syllabus.html"><span class="nav-icon">📚</span><span>Syllabus</span></a>
+ <a href="pyq.html" data-page="pyq.html"><span class="nav-icon">📄</span><span>PYQs</span></a>
+ <a href="study-hub.html" data-page="study-hub.html"><span class="nav-icon">🗂️</span><span>Study Hub</span></a>
+ <a href="pixie.html" data-page="pixie.html"><span class="nav-icon">✨</span><span>Pixie</span></a>
+</nav>
+</div>
+
+<script src="config.js"></script>
+<script src="streak.js"></script>
+<script src="exam-guard.js"></script>
+
+<script>
+"use strict";
+
+const API_BASE = (window.EXAMIQ_CONFIG && typeof window.EXAMIQ_CONFIG.API_BASE === "string")
+ ? window.EXAMIQ_CONFIG.API_BASE.replace(/\/$/,"")
+ : "http://localhost:8080";
+
+/* ---------------- ACCOUNT IDENTITY (strict per-account isolation) ----------------
+   Every achievement, popup history, result list and exam choice is keyed by the
+   logged-in account's email. There is NO shared "guest" fallback: a session
+   without an email is treated as logged out. */
+const studentName = localStorage.getItem("studentName") || "Student";
+const studentEmail = (localStorage.getItem("studentEmail") || "").trim().toLowerCase();
+const sessionIsValid = localStorage.getItem("isLoggedIn") === "true" && studentEmail !== "";
+
+if(!sessionIsValid){
+ localStorage.removeItem("isLoggedIn");
+ window.location.replace("auth.html");
+}
+
+const accountKey = encodeURIComponent(studentEmail);
+const resultsStorageKey = "examiq_results_" + accountKey;
+
+/* Achievement notification history is stored separately for each account. */
+const achievementSeenKey = "pixieiq_achievement_seen_" + accountKey;
+const achievementInitializedKey = "pixieiq_achievement_initialized_" + accountKey;
+
+function currentLoggedInIdentity(){
+ if(localStorage.getItem("isLoggedIn") !== "true") return "";
+ return (localStorage.getItem("studentEmail") || "").trim().toLowerCase();
+}
+
+/* If the logged-in account changes (another tab, back button, new login),
+   this page reloads so it can never show or write another account's data. */
+function enforceAccountIdentity(){
+ if(!sessionIsValid) return false;
+ if(currentLoggedInIdentity() === studentEmail) return true;
+ achievementQueue = [];
+ window.location.reload();
+ return false;
+}
+
+document.getElementById("welcomeMessage").textContent = "Welcome back, " + studentName + "! 👋";
+
+const examSelect = document.getElementById("examSelect");
+const examVariantGroup = document.getElementById("examVariantGroup");
+const examVariantSelect = document.getElementById("examVariantSelect");
+const examVariantLabel = document.getElementById("examVariantLabel");
+const examSelectionArea = document.getElementById("examSelectionArea");
+const activeExamPanel = document.getElementById("activeExamPanel");
+const activeExamName = document.getElementById("activeExamName");
+const activeExamVariant = document.getElementById("activeExamVariant");
+const examActionRow = document.getElementById("examActionRow");
+const applyExamBtn = document.getElementById("applyExamBtn");
+const cancelExamBtn = document.getElementById("cancelExamBtn");
+const examStatus = document.getElementById("examStatus");
+const examNotice = document.getElementById("examNotice");
+
+const examStorageKey = "selectedExam_" + studentEmail;
+
+function getVariantStorageKey(examName){
+ return "selectedExamVariant_" + studentEmail + "_" + examName.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_");
+}
+
+const sharedExamKeys = [
+ "examiq_selected_exam","activePrepIQExam","selectedExam",
+ "activePrepIQExamVariant","selectedExamVariant"
+];
+
+function clearSharedExamContext(){
+ sharedExamKeys.forEach(key=>localStorage.removeItem(key));
+}
+
+function hydrateSharedExamContext(examName,variant){
+ if(!examName){
+  clearSharedExamContext();
+  return;
+ }
+ const examData = {id:mapExamToId(examName),name:examName,variant:variant || null};
+ localStorage.setItem("examiq_selected_exam",JSON.stringify(examData));
+ localStorage.setItem("activePrepIQExam",examName);
+ localStorage.setItem("selectedExam",examName);
+ localStorage.setItem("activePrepIQExamVariant",variant || "");
+ localStorage.setItem("selectedExamVariant",variant || "");
+}
+
+const examFeatureRules = {
+ "UPSC CSE":{answerEvaluation:true,currentAffairs:true},
+ "MPSC":{answerEvaluation:true,currentAffairs:true},
+ "SSC CGL":{answerEvaluation:false,currentAffairs:true},
+ "SSC CHSL":{answerEvaluation:false,currentAffairs:true},
+ "Banking Exams":{answerEvaluation:true,currentAffairs:true},
+ "Railway Exams":{answerEvaluation:false,currentAffairs:true},
+ "NDA":{answerEvaluation:false,currentAffairs:true},
+ "CDS":{answerEvaluation:false,currentAffairs:true},
+ "JEE Mains":{answerEvaluation:false,currentAffairs:false},
+ "JEE Advanced":{answerEvaluation:false,currentAffairs:false},
+ "NEET":{answerEvaluation:false,currentAffairs:false},
+ "MHT CET":{answerEvaluation:false,currentAffairs:false},
+ "CUET":{answerEvaluation:false,currentAffairs:true},
+ "GATE":{answerEvaluation:false,currentAffairs:false},
+ "CAT":{answerEvaluation:false,currentAffairs:false}
+};
+
+const gatePapers = [
+ {code:"AE",name:"Aerospace Engineering"},
+ {code:"AG",name:"Agricultural Engineering"},
+ {code:"AR",name:"Architecture and Planning"},
+ {code:"BM",name:"Biomedical Engineering"},
+ {code:"BT",name:"Biotechnology"},
+ {code:"CE",name:"Civil Engineering"},
+ {code:"CH",name:"Chemical Engineering"},
+ {code:"CS",name:"Computer Science & Information Technology"},
+ {code:"CY",name:"Chemistry"},
+ {code:"DA",name:"Data Science & Artificial Intelligence"},
+ {code:"EC",name:"Electronics & Communication Engineering"},
+ {code:"EE",name:"Electrical Engineering"},
+ {code:"ES",name:"Environmental Science & Engineering"},
+ {code:"EY",name:"Ecology and Evolution"},
+ {code:"GE",name:"Geomatics Engineering"},
+ {code:"GG",name:"Geology & Geophysics"},
+ {code:"IN",name:"Instrumentation Engineering"},
+ {code:"MA",name:"Mathematics"},
+ {code:"ME",name:"Mechanical Engineering"},
+ {code:"MN",name:"Mining Engineering"},
+ {code:"MT",name:"Metallurgical Engineering"},
+ {code:"NM",name:"Naval Architecture & Marine Engineering"},
+ {code:"PE",name:"Petroleum Engineering"},
+ {code:"PH",name:"Physics"},
+ {code:"PI",name:"Production & Industrial Engineering"},
+ {code:"RA",name:"Robotics & Automation"},
+ {code:"ST",name:"Statistics"},
+ {code:"XE",name:"Engineering Sciences"},
+ {code:"XH",name:"Humanities & Social Sciences"},
+ {code:"XL",name:"Life Sciences"}
+];
+
+const examVariants = {
+ "MHT CET":{label:"Select your MHT CET group",options:["PCM","PCB"],defaultValue:"PCM"},
+ "GATE":{label:"Select your GATE paper",options:gatePapers,defaultValue:"CS"}
+};
+
+let activeExam = "";
+let activeVariant = "";
+let pendingExam = "";
+let previousExam = "";
+let previousVariant = "";
+let isCommittingExam = false;
+let resumeAfterUnlock = false;
+
+function mapExamToId(examName){
+ const banks = {"JEE Mains":1,"NEET":2,"SSC CGL":3,"UPSC CSE":4};
+ return banks[examName] ?? null;
+}
+
+function getActiveExam(){return activeExam || ""}
+function getActiveVariant(){return activeVariant || ""}
+function getExamRules(examName){return examFeatureRules[examName] || {answerEvaluation:false,currentAffairs:false}}
+
+function getVariantDisplayName(examName,variantCode){
+ if(!variantCode) return "";
+ if(examName === "GATE"){
+  const paper = gatePapers.find(item=>item.code === variantCode);
+  return paper ? paper.name + " (" + paper.code + ")" : variantCode;
+ }
+ return variantCode;
+}
+
+function getVariantStatusLabel(examName,variantCode){
+ if(!variantCode) return "";
+ if(examName === "GATE") return "Selected paper: " + getVariantDisplayName(examName,variantCode);
+ return "Selected option: " + getVariantDisplayName(examName,variantCode);
+}
+
+function readResults(){
+ if(!sessionIsValid) return [];
+ try{
+  const results = JSON.parse(localStorage.getItem(resultsStorageKey) || "[]");
+  return Array.isArray(results) ? results : [];
+ }catch(error){return []}
+}
+
+function setExamStatus(message,isError=false){
+ examStatus.textContent = message || "";
+ examStatus.style.color = isError ? "#B42335" : "#6F8299";
+}
+
+function readSavedVariant(examName){
+ const config = examVariants[examName];
+ if(!config) return "";
+ const saved = localStorage.getItem(getVariantStorageKey(examName));
+ if(!saved) return config.defaultValue;
+ const isValid = config.options.some(option=>typeof option === "string" ? option === saved : option && option.code === saved);
+ return isValid ? saved : config.defaultValue;
+}
+
+function renderExamVariant(examName){
+ const config = examVariants[examName];
+ if(!config){
+  examVariantGroup.classList.add("hidden");
+  examVariantSelect.innerHTML = "";
+  return;
+ }
+ examVariantGroup.classList.remove("hidden");
+ examVariantLabel.textContent = config.label;
+ examVariantSelect.innerHTML = "";
+ config.options.forEach(item=>{
+  const option = document.createElement("option");
+  if(typeof item === "string"){
+   option.value = item;
+   option.textContent = item;
+  }else{
+   option.value = item.code;
+   option.textContent = item.name + " (" + item.code + ")";
+  }
+  examVariantSelect.appendChild(option);
+ });
+ examVariantSelect.value = readSavedVariant(examName);
+}
+
+function updateExamFeatures(examName){
+ const rules = getExamRules(examName);
+ document.querySelectorAll("[data-feature]").forEach(element=>{
+  element.classList.toggle("hidden",rules[element.dataset.feature] !== true);
+ });
+ document.getElementById("studySpaceTitle").textContent = examName ? examName + " Study Space 📚" : "Your Study Space 📚";
+}
+
+function saveExamLocally(examName,variant){
+ if(!examName || !sessionIsValid) return;
+ localStorage.setItem(examStorageKey,examName);
+ if(variant && examVariants[examName]) localStorage.setItem(getVariantStorageKey(examName),variant);
+ hydrateSharedExamContext(examName,variant);
+}
+
+function showActiveExam(){
+ if(!activeExam){
+  activeExamPanel.classList.add("hidden");
+  examSelectionArea.classList.remove("hidden");
+  examSelect.value = "";
+  examNotice.textContent = "Select your target exam to personalize your preparation dashboard.";
+  updateExamFeatures("");
+  renderStreak();
+  return;
+ }
+ activeExamPanel.classList.remove("hidden");
+ examSelectionArea.classList.add("hidden");
+ activeExamName.textContent = activeExam;
+ const variantLabel = getVariantDisplayName(activeExam,activeVariant);
+ activeExamVariant.textContent = activeVariant ? getVariantStatusLabel(activeExam,activeVariant) : "Your active preparation exam";
+ examNotice.textContent = "Your dashboard is configured for " + activeExam + (variantLabel ? " (" + variantLabel + ")" : "") + ".";
+ updateExamFeatures(activeExam);
+ renderStreak();
+}
+
+function showExamPicker(){
+ previousExam = activeExam;
+ previousVariant = activeVariant;
+ pendingExam = "";
+ examSelect.value = "";
+ renderExamVariant("");
+ examActionRow.classList.add("hidden");
+ cancelExamBtn.classList.toggle("hidden",!activeExam);
+ examSelectionArea.classList.remove("hidden");
+ activeExamPanel.classList.add("hidden");
+ examNotice.textContent = activeExam ? "Choose another exam. Your existing progress will be saved." : "Select your target exam to personalize your preparation dashboard.";
+ setExamStatus("");
+}
+
+function cancelExamSelection(){
+ pendingExam = "";
+ activeExam = previousExam;
+ activeVariant = previousVariant;
+ examActionRow.classList.add("hidden");
+ if(activeExam) saveExamLocally(activeExam,activeVariant);
+ else clearSharedExamContext();
+ showActiveExam();
+ setExamStatus("Your previous exam is unchanged.");
+}
+
+function selectPendingExam(){
+ const selected = examSelect.value;
+ if(!selected){
+  pendingExam = "";
+  examActionRow.classList.add("hidden");
+  renderExamVariant("");
+  setExamStatus("Please choose an exam first.",true);
+  return;
+ }
+ pendingExam = selected;
+ renderExamVariant(selected);
+ examActionRow.classList.remove("hidden");
+ setExamStatus("");
+ examNotice.textContent = "Review your exam selection and tap Use This Exam to continue.";
+}
+
+function examGuardState(){
+ return window.ExamGuard && ExamGuard.state ? ExamGuard.state : null;
+}
+
+async function syncExamWithServer(examName){
+ const token = localStorage.getItem("examiq_token") || "";
+ if(!token) throw new Error("Your login session is missing. Please log in again.");
+ const response = await fetch(API_BASE + "/api/me/exam",{
+  method:"PUT",
+  headers:{"Content-Type":"application/json","X-Auth-Token":token},
+  body:JSON.stringify({examName})
+ });
+ if(response.status === 403) throw new Error("This exam is locked for your account.");
+ if(!response.ok) throw new Error("The server could not confirm this exam selection. Please try again.");
+ let data = {};
+ try{data = await response.json()}catch(_){}
+ const guard = examGuardState();
+ if(guard){
+  guard.enrolled = data.enrolledExam || guard.enrolled;
+  if(Array.isArray(data.allowed)) guard.allowed = data.allowed;
+ }
+ return data;
+}
+
+async function applyPendingExam(){
+ if(isCommittingExam) return;
+ if(!enforceAccountIdentity()) return;
+ const examName = pendingExam || examSelect.value;
+ if(!examName){
+  setExamStatus("Please choose an exam first.",true);
+  return;
+ }
+ const variant = examVariants[examName] ? examVariantSelect.value : "";
+ const guard = examGuardState();
+ isCommittingExam = true;
+ applyExamBtn.disabled = true;
+ applyExamBtn.textContent = "Please wait...";
+ setExamStatus("Checking exam access...");
+ try{
+  if(window.ExamGuard && ExamGuard.ready) await ExamGuard.ready;
+  if(guard && guard.loaded && guard.lockEnabled){
+   if(guard.enrolled !== null && !ExamGuard.isAllowed(examName)){
+    isCommittingExam = false;
+    applyExamBtn.disabled = false;
+    applyExamBtn.textContent = "Use This Exam";
+    resumeAfterUnlock = true;
+    setExamStatus("This exam needs to be unlocked first.");
+    ExamGuard.showUnlockModal(examName,examSelect);
+    return;
+   }
+   if(guard.enrolled === null){
+    const accepted = confirm('Enroll in "' + examName + '"?\n\nYou can use this exam as your free enrolled exam. Other exams may require unlocking.');
+    if(!accepted){
+     isCommittingExam = false;
+     applyExamBtn.disabled = false;
+     applyExamBtn.textContent = "Use This Exam";
+     return;
+    }
+   }
+  }
+  setExamStatus("Saving your exam selection...");
+  await syncExamWithServer(examName);
+  activeExam = examName;
+  activeVariant = variant;
+  saveExamLocally(activeExam,activeVariant);
+  pendingExam = "";
+  examActionRow.classList.add("hidden");
+  cancelExamBtn.classList.add("hidden");
+  applyExamBtn.disabled = false;
+  applyExamBtn.textContent = "Use This Exam";
+  isCommittingExam = false;
+  showActiveExam();
+  setExamStatus("Your active exam has been updated successfully.");
+  await loadDashboard();
+ }catch(error){
+  isCommittingExam = false;
+  applyExamBtn.disabled = false;
+  applyExamBtn.textContent = "Use This Exam";
+  setExamStatus(error.message || "Could not update your exam. Your previous exam is unchanged.",true);
+  examSelect.value = pendingExam || "";
+ }
+}
+
+function restoreSelectedExam(){
+ const savedExam = localStorage.getItem(examStorageKey) || "";
+ const savedVariant = savedExam ? readSavedVariant(savedExam) : "";
+ if(!savedExam){
+  activeExam = "";
+  activeVariant = "";
+  clearSharedExamContext();
+  showActiveExam();
+  return;
+ }
+ activeExam = savedExam;
+ activeVariant = savedVariant;
+ saveExamLocally(activeExam,activeVariant);
+ showActiveExam();
+}
+
+async function initializeExam(){
+ if(!sessionIsValid) return;
+ if(window.ExamGuard && ExamGuard.ready) await ExamGuard.ready;
+ if(!enforceAccountIdentity()) return;
+ const guard = examGuardState();
+ const savedExam = localStorage.getItem(examStorageKey) || "";
+ if(guard && guard.loaded && guard.lockEnabled){
+  if(guard.enrolled === null){
+   activeExam = "";
+   activeVariant = "";
+   clearSharedExamContext();
+   showActiveExam();
+   examNotice.textContent = "Choose your free enrolled exam to get started.";
+   loadDashboard();
+   return;
+  }
+  if(savedExam && ExamGuard.isAllowed(savedExam)) activeExam = savedExam;
+  else activeExam = guard.enrolled || "";
+ }else{
+  activeExam = savedExam;
+ }
+ activeVariant = activeExam ? readSavedVariant(activeExam) : "";
+ if(activeExam) saveExamLocally(activeExam,activeVariant);
+ else clearSharedExamContext();
+ showActiveExam();
+ loadDashboard();
+}
+
+examSelect.addEventListener("change",selectPendingExam);
+examVariantSelect.addEventListener("change",()=>{
+ if(pendingExam) setExamStatus(getVariantStatusLabel(pendingExam,examVariantSelect.value));
+});
+applyExamBtn.addEventListener("click",applyPendingExam);
+cancelExamBtn.addEventListener("click",cancelExamSelection);
+document.getElementById("switchExamBtn").addEventListener("click",showExamPicker);
+examSelect.addEventListener("change",()=>{
+ if(!resumeAfterUnlock) return;
+ resumeAfterUnlock = false;
+ pendingExam = examSelect.value;
+ applyPendingExam();
+});
+
+/* RECENT ACTIVITY COLLAPSE / EXPAND */
+const activityCard = document.getElementById("activityCard");
+const activityHeader = document.getElementById("activityHeader");
+
+function toggleRecentActivity(){
+ const wasCollapsed = activityCard.classList.contains("collapsed");
+ activityCard.classList.toggle("collapsed");
+ activityHeader.setAttribute("aria-expanded",String(wasCollapsed));
+ activityHeader.setAttribute("aria-label",wasCollapsed ? "Collapse Recent Activity" : "Expand Recent Activity");
+}
+
+activityHeader.addEventListener("click",event=>{
+ if(event.target.closest("#viewAllResults")) return;
+ toggleRecentActivity();
+});
+activityHeader.addEventListener("keydown",event=>{
+ if(event.target.closest("#viewAllResults")) return;
+ if(event.key === "Enter" || event.key === " "){
+  event.preventDefault();
+  toggleRecentActivity();
+ }
+});
+
+/* ---------------- ACHIEVEMENT SYSTEM ---------------- */
+
+const achievementDefinitions = [
+ {id:"first_test",icon:"🏁",name:"First Step",description:"Complete your very first mock test.",requirement:"Complete 1 mock test",type:"tests",target:1,
+  message:"You completed your first mock test!",quote:"Every little step takes you closer to something extraordinary."},
+ {id:"five_tests",icon:"🔥",name:"On Fire",description:"Build your practice habit by completing five mock tests.",requirement:"Complete 5 mock tests",type:"tests",target:5,
+  message:"Five mock tests done. Your practice habit is taking shape!",quote:"Consistency turns effort into confidence."},
+ {id:"twenty_tests",icon:"🏆",name:"Test Master",description:"Show your dedication by completing twenty mock tests.",requirement:"Complete 20 mock tests",type:"tests",target:20,
+  message:"Twenty mock tests completed. That is real dedication!",quote:"Champions are built one practice test at a time."},
+ {id:"sharp_shooter",icon:"🎯",name:"Sharp Shooter",description:"Score 90% or higher in at least one mock test.",requirement:"Score 90% or above in a mock test",type:"score",target:90,
+  message:"You scored 90% or higher. Right on target!",quote:"Precision is what hard work looks like."},
+ {id:"perfect_score",icon:"💯",name:"Perfect Score",description:"Achieve a perfect 100% score in a mock test.",requirement:"Score 100% in a mock test",type:"score",target:100,
+  message:"A perfect 100%! Absolutely flawless!",quote:"Believe in your preparation. It shows."}
+];
+
+let achievementQueue = [];
+let achievementPopupOpen = false;
+let achievementFilter = "all";
+let achievementLastResultSignature = "";
+let achievementBaselineReady = false;
+
+function makeShield(item,state,big){
+ const s = document.createElement("div");
+ s.className = "shield " + state + (big ? " big" : "");
+ s.innerHTML = '<div class="shield-face"><span class="shield-icon"></span></div>';
+ s.querySelector(".shield-icon").textContent = item.icon;
+ return s;
+}
+
+function getAchievementStats(results){
+ const safeResults = Array.isArray(results) ? results.filter(item=>item && typeof item === "object") : [];
+ const scores = safeResults.map(item=>Number(item.score)).filter(score=>Number.isFinite(score));
+ const testCount = safeResults.length;
+ const bestScore = scores.length ? Math.max(...scores) : 0;
+ return {testCount,bestScore};
+}
+
+function getUnlockedAchievementIds(results){
+ const stats = getAchievementStats(results);
+ const unlocked = [];
+ achievementDefinitions.forEach(item=>{
+  let achieved = false;
+  if(item.type === "tests") achieved = stats.testCount >= item.target;
+  if(item.type === "score") achieved = stats.bestScore >= item.target;
+  if(achieved) unlocked.push(item.id);
+ });
+ return unlocked;
+}
+
+function getAchievementProgress(item,results){
+ const stats = getAchievementStats(results);
+ if(item.type === "tests") return Math.min(stats.testCount,item.target);
+ if(item.type === "score") return Math.min(stats.bestScore,item.target);
+ return 0;
+}
+
+function getAchievementState(item,results){
+ const unlockedIds = getUnlockedAchievementIds(results);
+ if(unlockedIds.includes(item.id)) return "unlocked";
+ const progress = getAchievementProgress(item,results);
+ return progress > 0 ? "progress" : "locked";
+}
+
+function readSeenAchievements(){
+ if(!sessionIsValid) return [];
+ try{
+  const saved = JSON.parse(localStorage.getItem(achievementSeenKey) || "[]");
+  return Array.isArray(saved) ? saved : [];
+ }catch(_){return []}
+}
+
+function saveSeenAchievements(ids){
+ if(!sessionIsValid) return;
+ localStorage.setItem(achievementSeenKey,JSON.stringify([...new Set(ids)]));
+}
+
+function renderAchievementPreview(results){
+ const list = document.getElementById("achievementPreviewList");
+ list.innerHTML = "";
+ achievementDefinitions.forEach(item=>{
+  const state = getAchievementState(item,results);
+  const wrap = document.createElement("div");
+  wrap.className = "ach-item";
+  wrap.title = item.name + " · " + item.requirement;
+  const label = document.createElement("small");
+  label.textContent = item.name;
+  wrap.append(makeShield(item,state,false),label);
+  list.appendChild(wrap);
+ });
+}
+
+function renderAchievementExplorer(){
+ const results = readResults();
+ const unlockedIds = getUnlockedAchievementIds(results);
+ document.getElementById("explorerUnlockedTotal").textContent = unlockedIds.length;
+
+ const container = document.getElementById("mockAchievementDetails");
+ container.innerHTML = "";
+
+ achievementDefinitions.forEach(item=>{
+  const state = getAchievementState(item,results);
+  if(achievementFilter !== "all" && achievementFilter !== state) return;
+
+  const progress = getAchievementProgress(item,results);
+  const percent = item.target ? Math.min(100,(progress/item.target)*100) : 0;
+
+  const card = document.createElement("article");
+  card.className = "achievement-detail-card" + (state === "locked" ? " is-locked" : "");
+
+  const icon = document.createElement("div");
+  icon.className = "achievement-detail-icon";
+  icon.appendChild(makeShield(item,state,false));
+
+  const main = document.createElement("div");
+  main.className = "achievement-detail-main";
+
+  const top = document.createElement("div");
+  top.className = "achievement-detail-top";
+
+  const name = document.createElement("strong");
+  name.textContent = item.name;
+
+  const badge = document.createElement("span");
+  badge.className = "achievement-status " + state;
+  badge.textContent = state === "unlocked" ? "Unlocked" : state === "progress" ? "In progress" : "Locked";
+
+  top.append(name,badge);
+
+  const description = document.createElement("p");
+  description.textContent = item.description;
+
+  const requirement = document.createElement("div");
+  requirement.className = "achievement-requirement";
+  requirement.textContent = "Requirement: " + item.requirement;
+
+  const track = document.createElement("div");
+  track.className = "achievement-progress-track";
+
+  const fill = document.createElement("div");
+  fill.className = "achievement-progress-fill";
+  fill.style.width = percent + "%";
+  track.appendChild(fill);
+
+  const progressLabel = document.createElement("div");
+  progressLabel.className = "achievement-progress-label";
+
+  const left = document.createElement("span");
+  left.textContent = state === "unlocked" ? "Completed" : "Your progress";
+
+  const right = document.createElement("span");
+  right.textContent = item.type === "tests"
+   ? Math.min(progress,item.target) + " / " + item.target
+   : Math.min(progress,item.target) + "% / " + item.target + "%";
+
+  progressLabel.append(left,right);
+  main.append(top,description,requirement,track,progressLabel);
+  card.append(icon,main);
+  container.appendChild(card);
+ });
+
+ if(!container.children.length){
+  const empty = document.createElement("div");
+  empty.className = "achievement-empty";
+  empty.textContent = "No achievements in this category yet.";
+  container.appendChild(empty);
+ }
+}
+
+function openAchievementExplorer(){
+ if(!enforceAccountIdentity()) return;
+ closeMoreMenu();
+ document.getElementById("achievementExplorer").classList.add("open");
+ document.getElementById("achievementExplorer").setAttribute("aria-hidden","false");
+ document.body.style.overflow = "hidden";
+ renderAchievementExplorer();
+}
+
+function closeAchievementExplorer(){
+ document.getElementById("achievementExplorer").classList.remove("open");
+ document.getElementById("achievementExplorer").setAttribute("aria-hidden","true");
+ document.body.style.overflow = "";
+}
+
+document.getElementById("achievementMoreBtn").addEventListener("click",openAchievementExplorer);
+document.getElementById("achievementBackBtn").addEventListener("click",closeAchievementExplorer);
+
+document.getElementById("achievementFilters").addEventListener("click",event=>{
+ const button = event.target.closest("[data-filter]");
+ if(!button) return;
+ achievementFilter = button.dataset.filter;
+ document.querySelectorAll(".achievement-filter").forEach(item=>{
+  item.classList.toggle("active",item === button);
+ });
+ renderAchievementExplorer();
+});
+
+function createConfetti(){
+ const overlay = document.getElementById("achievementOverlay");
+ overlay.querySelectorAll(".confetti-piece").forEach(piece=>piece.remove());
+
+ const fragments = ["#5B8CC0","#A9C7E8","#E7B96C","#9BC9B0","#D69BC5","#F0A18C"];
+ for(let i=0;i<42;i++){
+  const piece = document.createElement("span");
+  piece.className = "confetti-piece";
+  piece.style.left = Math.random()*100 + "%";
+  piece.style.background = fragments[i % fragments.length];
+  piece.style.animationDelay = (Math.random()*.8) + "s";
+  piece.style.animationDuration = (2 + Math.random()*1.5) + "s";
+  piece.style.transform = "rotate(" + Math.random()*180 + "deg)";
+  overlay.appendChild(piece);
+ }
+}
+
+function showNextAchievement(){
+ if(achievementPopupOpen || !achievementQueue.length) return;
+ if(!enforceAccountIdentity()) return;
+
+ if(document.getElementById("streakOverlay").classList.contains("open")) return;
+ if(document.getElementById("achievementExplorer").classList.contains("open")) return;
+
+ const next = achievementQueue.shift();
+ if(!next) return;
+
+ achievementPopupOpen = true;
+
+ const iconBox = document.getElementById("achievementCelebrationIcon");
+ iconBox.innerHTML = "";
+ iconBox.appendChild(makeShield(next,"unlocked",true));
+ document.getElementById("achievementCelebrationName").textContent = next.name;
+ document.getElementById("achievementCelebrationMessage").textContent = next.message;
+ document.getElementById("achievementCelebrationQuote").textContent = "\u201C" + next.quote + "\u201D";
+
+ document.getElementById("achievementOverlay").classList.add("open");
+ document.getElementById("achievementOverlay").setAttribute("aria-hidden","false");
+ document.body.style.overflow = "hidden";
+ createConfetti();
+}
+
+function closeAchievementCelebration(){
+ document.getElementById("achievementOverlay").classList.remove("open");
+ document.getElementById("achievementOverlay").setAttribute("aria-hidden","true");
+ document.getElementById("achievementOverlay").querySelectorAll(".confetti-piece").forEach(piece=>piece.remove());
+ achievementPopupOpen = false;
+ document.body.style.overflow = "";
+ setTimeout(showNextAchievement,350);
+}
+
+document.getElementById("achievementCloseBtn").addEventListener("click",closeAchievementCelebration);
+document.getElementById("achievementContinueAction").addEventListener("click",closeAchievementCelebration);
+document.getElementById("achievementExploreAction").addEventListener("click",()=>{
+ closeAchievementCelebration();
+ setTimeout(openAchievementExplorer,400);
+});
+
+function checkNewAchievements(results){
+ if(!sessionIsValid) return;
+ const unlockedIds = getUnlockedAchievementIds(results);
+
+ /* On the first visit of THIS account, its existing achievements are marked as already seen.
+    This prevents old historical test results from triggering surprise popups.
+    The flag is stored per account, so every account gets its own baseline. */
+ if(localStorage.getItem(achievementInitializedKey) !== "true"){
+  saveSeenAchievements(unlockedIds);
+  localStorage.setItem(achievementInitializedKey,"true");
+  achievementBaselineReady = true;
+  return;
+ }
+
+ const seen = readSeenAchievements();
+ const newlyUnlocked = achievementDefinitions.filter(item=>
+  unlockedIds.includes(item.id) && !seen.includes(item.id)
+ );
+
+ if(newlyUnlocked.length){
+  const updatedSeen = seen.concat(newlyUnlocked.map(item=>item.id));
+  saveSeenAchievements(updatedSeen);
+  newlyUnlocked.forEach(item=>achievementQueue.push(item));
+  showNextAchievement();
+ }
+}
+
+function refreshAchievements(results){
+ renderAchievementPreview(results);
+ checkNewAchievements(results);
+}
+
+/* ---------------- STREAK SYSTEM ---------------- */
+
+function renderStreak(){
+ const counter = document.getElementById("headerStreakCount");
+ if(!activeExam || typeof window.getPrepIQStreak !== "function"){
+  counter.textContent = "0";
+  return;
+ }
+ const streak = window.getPrepIQStreak(activeExam);
+ counter.textContent = streak.currentStreak || 0;
+ if(document.getElementById("streakOverlay").classList.contains("open")) renderStreakDetails();
+}
+
+function renderModalWeek(dates){
+ const tracker = document.getElementById("modalWeekTracker");
+ tracker.innerHTML = "";
+ const today = new Date();
+ const mondayOffset = (today.getDay()+6)%7;
+ const monday = new Date(today);
+ monday.setDate(today.getDate()-mondayOffset);
+ const dayNames = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+ const todayString = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+
+ for(let i=0;i<7;i++){
+  const date = new Date(monday);
+  date.setDate(monday.getDate()+i);
+  const dateString = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+  const dayElement = document.createElement("div");
+  dayElement.className = "modal-day";
+  if(dates.includes(dateString)) dayElement.classList.add("completed");
+  if(dateString === todayString) dayElement.classList.add("today");
+  const nameElement = document.createElement("span");
+  nameElement.className = "modal-day-name";
+  nameElement.textContent = dayNames[i];
+  const circle = document.createElement("div");
+  circle.className = "modal-day-circle";
+  circle.textContent = dates.includes(dateString) ? "✓" : "·";
+  dayElement.append(nameElement,circle);
+  tracker.appendChild(dayElement);
+ }
+}
+
+function renderStreakDetails(){
+ if(!activeExam || typeof window.getPrepIQStreak !== "function") return;
+ const streak = window.getPrepIQStreak(activeExam);
+ const current = streak.currentStreak || 0;
+ document.getElementById("modalCurrentStreak").textContent = current;
+ document.getElementById("modalCurrentStat").textContent = current;
+ document.getElementById("modalBestStat").textContent = streak.bestStreak || 0;
+ const modalVariant = getVariantDisplayName(activeExam,activeVariant);
+ document.getElementById("modalExamName").textContent = activeExam + (modalVariant ? " · " + modalVariant : "");
+ document.getElementById("modalUnfreezeCount").textContent = streak.unfreezeCount || 0;
+ renderModalWeek(streak.activityDates || []);
+ const message = document.getElementById("modalStreakMessage");
+ if(streak.studiedToday) message.textContent = "Amazing! You've already studied today. Keep your momentum going! 🩵";
+ else if(current > 0) message.textContent = "Your streak is active. Complete a study activity today to keep it going!";
+ else message.textContent = "Every great journey starts with one step. Complete a study activity to begin!";
+ if(document.getElementById("streakOverlay").dataset.mode !== "celebration"){
+  document.getElementById("celebrationHeading").textContent = "Your Study Streak 🔥";
+  document.getElementById("celebrationSubtitle").textContent = "Small steps every day create big achievements.";
+ }
+}
+
+function openStreakDetails(){
+ const overlay = document.getElementById("streakOverlay");
+ overlay.dataset.mode = "details";
+ renderStreakDetails();
+ overlay.classList.add("open");
+ document.body.style.overflow = "hidden";
+}
+
+function showStreakCelebration(eventData){
+ const overlay = document.getElementById("streakOverlay");
+ overlay.dataset.mode = "celebration";
+ document.getElementById("celebrationHeading").textContent = "YOU DID IT! 🎉";
+ document.getElementById("celebrationSubtitle").textContent = eventData.newStudyDay
+  ? "Another day of learning completed. Pixie is proud of you!"
+  : "You completed another activity today. Keep shining!";
+ document.getElementById("modalStreakMessage").textContent = eventData.newStudyDay
+  ? "Your study streak has been updated. Keep showing up for your goals! 🩵"
+  : "Your streak is safe! More than one activity in a day still counts as one study day.";
+ const pixie = document.getElementById("celebrationPixie");
+ if(pixie) pixie.style.animation = "none";
+ renderStreakDetails();
+ overlay.classList.add("open");
+ document.body.style.overflow = "hidden";
+}
+
+window.addEventListener("pixieiq:streak-updated",event=>{
+ const data = event.detail || {};
+ renderStreak();
+ if(data.streak && data.activityType) showStreakCelebration(data);
+});
+
+function closeStreakModal(){
+ const overlay = document.getElementById("streakOverlay");
+ overlay.classList.remove("open");
+ document.body.style.overflow = "";
+ overlay.dataset.mode = "details";
+ setTimeout(showNextAchievement,350);
+}
+
+document.getElementById("streakOverlay").addEventListener("click",event=>{
+ if(event.target === event.currentTarget) closeStreakModal();
+});
+
+function handleStreakUnfreeze(){
+ if(typeof window.usePrepIQStreakUnfreeze !== "function"){
+  alert("Streak Unfreeze is not available. Please check streak.js.");
+  return;
+ }
+ if(!activeExam){
+  alert("Please select an exam first.");
+  return;
+ }
+ const confirmation = confirm("Do you want to use Streak Unfreeze for " + activeExam + "?\n\nThis action will restore your streak if you are eligible.");
+ if(!confirmation) return;
+ const result = window.usePrepIQStreakUnfreeze(activeExam);
+ if(result && result.success){
+  renderStreak();
+  renderStreakDetails();
+  document.getElementById("modalStreakMessage").textContent = "❄️ Your streak has been restored successfully! Keep going! 🩵";
+  alert("❄️ " + result.message + "\n\nYour " + activeExam + " streak has been restored!");
+ }else{
+  alert("❄️ " + (result?.message || "Unfreeze could not be completed."));
+  renderStreak();
+  renderStreakDetails();
+ }
+}
+
+/* ---------------- RECENT ACTIVITY ---------------- */
+
+function renderRecentActivity(remoteActivity,localResults){
+ const container = document.getElementById("activityList");
+ if(!activeExam){
+  container.innerHTML = '<p style="color:#6F8299;font-size:13px;">Choose your target exam to view your recent activity.</p>';
+  return;
+ }
+ const matchingResults = (localResults || []).filter(result=>{
+  if(!result || result.exam !== activeExam) return false;
+  if(activeVariant){
+   const resultVariant = result.variant || result.examVariant || result.paperCode || "";
+   if(resultVariant && resultVariant !== activeVariant) return false;
+  }
+  return true;
+ });
+ let items = matchingResults.slice().reverse().slice(0,5).map(result=>({
+  title:result.exam + (result.variant ? " · " + getVariantDisplayName(result.exam,result.variant) : "") + " Mock Test",
+  detail:`${result.correct ?? 0} correct · ${result.wrong ?? 0} wrong · ${result.unattempted ?? 0} skipped`,
+  score:Number(result.score)||0,
+  date:result.date
+ }));
+ if(!items.length){
+  const activeExamId = mapExamToId(activeExam);
+  const matchingRemote = activeExamId === null ? [] : (remoteActivity || []).filter(test=>Number(test.examId) === activeExamId);
+  items = matchingRemote.slice(0,5).map(test=>({
+   title:activeExam + " Mock Test",
+   detail:`${test.correctAnswers ?? 0} correct · ${test.wrongAnswers ?? 0} wrong`,
+   score:Number(test.score)||0,
+   date:test.takenAt
+  }));
+ }
+ if(!items.length){
+  container.innerHTML = '<p style="color:#6F8299;font-size:13px;">No recent activity for ' + activeExam + (activeVariant ? " (" + getVariantDisplayName(activeExam,activeVariant) + ")" : "") + ' yet. Start practising!</p>';
+  return;
+ }
+ container.innerHTML = "";
+ items.forEach(item=>{
+  const row = document.createElement("div");
+  row.className = "activity-row";
+  const left = document.createElement("div");
+  const strong = document.createElement("strong");
+  strong.textContent = item.title;
+  const sub = document.createElement("small");
+  sub.textContent = `${item.detail} · ${item.date ? new Date(item.date).toLocaleDateString() : "Recent"}`;
+  left.append(strong,sub);
+  const badge = document.createElement("span");
+  badge.className = "score-badge" + (item.score < 60 ? " low" : "");
+  badge.textContent = `${item.score}%`;
+  row.append(left,badge);
+  container.appendChild(row);
+ });
+}
+
+async function loadDashboard(){
+ if(!enforceAccountIdentity()) return;
+ const localResults = readResults();
+ refreshAchievements(localResults);
+ let remoteActivity = [];
+ try{
+  const user = JSON.parse(localStorage.getItem("examiq_user") || "null");
+  const query = user && user.id ? `?userId=${encodeURIComponent(user.id)}` : "";
+  const token = localStorage.getItem("examiq_token") || "";
+  const res = await fetch(API_BASE + "/api/dashboard/stats" + query,{
+   headers:token ? {"X-Auth-Token":token} : {}
+  });
+  if(res.ok){
+   const data = await res.json();
+   remoteActivity = Array.isArray(data.recentActivity) ? data.recentActivity : [];
+  }
+ }catch(_){}
+ if(!enforceAccountIdentity()) return;
+ renderRecentActivity(remoteActivity,localResults);
+ renderStreak();
+}
+
+/* Refresh when this account's results change (e.g. another tab), and reload if the
+   logged-in account itself changed. */
+window.addEventListener("storage",event=>{
+ if(event.key === null || ["isLoggedIn","studentEmail","examiq_user","examiq_token"].includes(event.key)){
+  enforceAccountIdentity();
+  return;
+ }
+ if(event.key === resultsStorageKey) loadDashboard();
+});
+
+/* Re-check the account whenever the page becomes visible again. */
+window.addEventListener("focus",enforceAccountIdentity);
+window.addEventListener("pageshow",enforceAccountIdentity);
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden) enforceAccountIdentity();
+});
+
+/* Safety net: when the embedded mock test saves its result, show the popup right away. */
+let lastResultsRaw = localStorage.getItem(resultsStorageKey);
+setInterval(()=>{
+ if(!enforceAccountIdentity()) return;
+ const raw = localStorage.getItem(resultsStorageKey);
+ if(raw !== lastResultsRaw){
+  lastResultsRaw = raw;
+  loadDashboard();
+ }
+},1500);
+
+/* ---------------- EMBEDDED PAGE NAVIGATION ---------------- */
+
+const embeddedPages = new Set([
+ "syllabus.html","pyq.html","notes-flashcards.html","study-hub.html","mnemonics.html","study-materials.html","study-history.html","mock-test.html","test-result.html","study-planner.html","answer-evaluation.html","current-affairs.html","pixie.html","profile.html","settings.html"
+]);
+
+const studyHubFeaturePages = new Set(["notes-flashcards.html","mnemonics.html","study-materials.html","study-history.html"]);
+const dashboardHome = document.getElementById("dashboardHome");
+const pageFrame = document.getElementById("pageFrame");
+const moreMenu = document.getElementById("moreMenu");
+const moreToggle = document.getElementById("moreToggle");
+const studyHubBackWrap = document.getElementById("studyHubBackWrap");
+const studyHubBackBtn = document.getElementById("studyHubBackBtn");
+
+let frameResizeObserver = null;
+let frameMutationObserver = null;
+let frameHeightTimer = null;
+let flashcardModeObserver = null;
+
+function updateStudyHubBackButton(pageFile){
+ studyHubBackWrap.classList.toggle("visible",studyHubFeaturePages.has(pageFile));
+}
+studyHubBackBtn.addEventListener("click",()=>openPage("study-hub.html"));
+
+function clearFlashcardFullscreen(){
+ document.documentElement.classList.remove("flashcard-fullscreen");
+ document.body.classList.remove("flashcard-fullscreen");
+ if(flashcardModeObserver){
+  flashcardModeObserver.disconnect();
+  flashcardModeObserver=null;
+ }
+}
+
+function isFlashcardStudyMode(frameDocument){
+ if(!frameDocument || !frameDocument.body) return false;
+ return frameDocument.documentElement.classList.contains("study-mode") ||
+  frameDocument.body.classList.contains("study-mode") ||
+  !!frameDocument.querySelector(".study-mode");
+}
+
+function updateFlashcardFullscreen(){
+ try{
+  const frameDocument = pageFrame.contentDocument;
+  if(!frameDocument || !frameDocument.body) return;
+  const studying = isFlashcardStudyMode(frameDocument);
+  document.documentElement.classList.toggle("flashcard-fullscreen",studying);
+  document.body.classList.toggle("flashcard-fullscreen",studying);
+ }catch(error){
+  console.log("Flashcard fullscreen detection unavailable.");
+ }
+}
+
+function watchFlashcardMode(){
+ if(flashcardModeObserver){
+  flashcardModeObserver.disconnect();
+  flashcardModeObserver=null;
+ }
+ try{
+  const frameDocument = pageFrame.contentDocument;
+  if(!frameDocument || !frameDocument.body) return;
+  flashcardModeObserver = new MutationObserver(updateFlashcardFullscreen);
+  flashcardModeObserver.observe(frameDocument.documentElement,{
+   attributes:true,attributeFilter:["class"],childList:true,subtree:true
+  });
+  updateFlashcardFullscreen();
+ }catch(error){
+  console.log("Could not monitor flashcard study mode.");
+ }
+}
+
+function canOpenPage(pageFile){
+ const rules = getExamRules(getActiveExam());
+ if(pageFile === "answer-evaluation.html" && !rules.answerEvaluation){
+  alert("Answer Evaluation is not included in the regular preparation pattern for " + (getActiveExam() || "your selected exam") + ".");
+  return false;
+ }
+ if(pageFile === "current-affairs.html" && !rules.currentAffairs){
+  alert("Current Affairs is not required for the selected " + (getActiveExam() || "exam") + " preparation pattern.");
+  return false;
+ }
+ return true;
+}
+
+function closeMoreMenu(){
+ moreMenu.classList.remove("open");
+ moreToggle.setAttribute("aria-expanded","false");
+}
+
+function setActiveNav(pageFile){
+ document.querySelectorAll(".mobile-nav a").forEach(link=>{
+  link.classList.toggle("active",link.dataset.page === pageFile);
+ });
+}
+
+function stopFrameObservers(){
+ if(frameResizeObserver){frameResizeObserver.disconnect();frameResizeObserver=null;}
+ if(frameMutationObserver){frameMutationObserver.disconnect();frameMutationObserver=null;}
+ if(frameHeightTimer){clearTimeout(frameHeightTimer);frameHeightTimer=null;}
+}
+
+function syncFrameHeight(){
+ if(pageFrame.classList.contains("hidden") || !pageFrame.contentDocument) return;
+ try{
+  const doc = pageFrame.contentDocument;
+  if(!doc.body) return;
+  if(isFlashcardStudyMode(doc) || document.body.classList.contains("flashcard-fullscreen")){
+   pageFrame.style.height = "100%";
+   updateFlashcardFullscreen();
+   return;
+  }
+  const body = doc.body;
+  const height = Math.ceil(Math.max(body.scrollHeight,body.offsetHeight,body.getBoundingClientRect().height));
+  pageFrame.style.height = Math.max(height,1) + "px";
+ }catch(error){
+  console.log("Could not measure embedded page height.");
+ }
+}
+
+function scheduleFrameHeight(){
+ clearTimeout(frameHeightTimer);
+ frameHeightTimer = setTimeout(syncFrameHeight,100);
+}
+
+function openPage(targetHref,pushHash=true){
+ if(!enforceAccountIdentity()) return;
+ const cleanFile = (targetHref || "dashboard.html").split("?")[0].split("#")[0].split("/").pop();
+ closeMoreMenu();
+
+ if(!cleanFile || cleanFile === "dashboard.html" || !embeddedPages.has(cleanFile)){
+  clearFlashcardFullscreen();
+  stopFrameObservers();
+  updateStudyHubBackButton("");
+  pageFrame.classList.add("hidden");
+  pageFrame.style.height = "0px";
+  pageFrame.src = "about:blank";
+  dashboardHome.classList.remove("hidden");
+  setActiveNav("dashboard.html");
+  if(pushHash && window.location.hash) history.pushState(null,"","dashboard.html");
+  loadDashboard();
+  window.scrollTo({top:0,behavior:"smooth"});
+  return;
+ }
+
+ if(!canOpenPage(cleanFile)){
+  dashboardHome.classList.remove("hidden");
+  pageFrame.classList.add("hidden");
+  pageFrame.style.height = "0px";
+  clearFlashcardFullscreen();
+  updateStudyHubBackButton("");
+  setActiveNav("dashboard.html");
+  return;
+ }
+
+ dashboardHome.classList.add("hidden");
+ pageFrame.classList.remove("hidden");
+ updateStudyHubBackButton(cleanFile);
+ setActiveNav(cleanFile);
+
+ const targetSrc = cleanFile + "?embed=1";
+ const currentSrc = pageFrame.getAttribute("src") || "";
+
+ if(!currentSrc.endsWith(targetSrc)){
+  clearFlashcardFullscreen();
+  stopFrameObservers();
+  pageFrame.style.height = "0px";
+  pageFrame.src = targetSrc;
+ }else{
+  syncFrameHeight();
+  updateFlashcardFullscreen();
+ }
+
+ const hashName = "#" + cleanFile.replace(".html","");
+ if(pushHash && window.location.hash !== hashName) history.pushState(null,"",hashName);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+pageFrame.addEventListener("load",()=>{
+ stopFrameObservers();
+ watchFlashcardMode();
+ try{
+  const doc = pageFrame.contentDocument;
+  if(!doc || !doc.head || pageFrame.src === "about:blank") return;
+
+  const style = doc.createElement("style");
+  style.textContent = `
+   html,body{min-height:0!important;height:auto!important;overflow-y:hidden!important}
+   body{background:transparent!important;padding:0!important;margin:0!important}
+   .container{max-width:100%!important;margin:0!important;padding:0!important}
+   body.study-mode,body.study-mode .notes-page{width:100%!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#F2F5FA!important}
+   body.study-mode #studySection{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;z-index:999999!important}
+  `;
+  doc.head.appendChild(style);
+
+  doc.addEventListener("click",e=>{
+   const anchor = e.target.closest("a[href]");
+   if(!anchor) return;
+   const href = anchor.getAttribute("href");
+   if(!href || href.startsWith("http") || href.startsWith("#")) return;
+   const file = href.split("?")[0].split("#")[0].split("/").pop();
+   if(file === "dashboard.html" || embeddedPages.has(file)){
+    e.preventDefault();
+    openPage(file);
+   }
+  });
+
+  doc.addEventListener("click",()=>setTimeout(()=>{
+   syncFrameHeight();
+   updateFlashcardFullscreen();
+   loadDashboard();
+  },150));
+
+  doc.addEventListener("change",()=>setTimeout(()=>{
+   syncFrameHeight();
+   updateFlashcardFullscreen();
+   loadDashboard();
+  },100));
+
+  if(window.ResizeObserver && doc.body){
+   frameResizeObserver = new ResizeObserver(scheduleFrameHeight);
+   frameResizeObserver.observe(doc.body);
+  }
+
+  if(window.MutationObserver && doc.body){
+   frameMutationObserver = new MutationObserver(scheduleFrameHeight);
+   frameMutationObserver.observe(doc.body,{
+    childList:true,subtree:true,attributes:true,characterData:true
+   });
+  }
+
+  syncFrameHeight();
+  updateFlashcardFullscreen();
+  setTimeout(syncFrameHeight,200);
+  setTimeout(syncFrameHeight,600);
+  setTimeout(syncFrameHeight,1200);
+ }catch(error){
+  console.log("Workspace loaded.");
+ }
+});
+
+/* DASHBOARD LINK CLICKS */
+document.addEventListener("click",e=>{
+ const anchor = e.target.closest("a[href]");
+ if(!anchor) return;
+ const href = anchor.getAttribute("href");
+ if(!href || href.startsWith("http") || href.startsWith("#")) return;
+ const file = href.split("?")[0].split("#")[0].split("/").pop();
+ if(file === "dashboard.html" || embeddedPages.has(file)){
+  e.preventDefault();
+  openPage(file);
+ }
+});
+
+moreToggle.addEventListener("click",e=>{
+ e.stopPropagation();
+ const isOpen = moreMenu.classList.toggle("open");
+ moreToggle.setAttribute("aria-expanded",String(isOpen));
+});
+
+document.addEventListener("click",e=>{
+ if(!moreMenu.contains(e.target) && !moreToggle.contains(e.target)) closeMoreMenu();
+});
+
+document.addEventListener("keydown",event=>{
+ if(event.key === "Escape"){
+  if(document.getElementById("achievementOverlay").classList.contains("open")){
+   closeAchievementCelebration();
+   return;
+  }
+  if(document.getElementById("achievementExplorer").classList.contains("open")){
+   closeAchievementExplorer();
+   return;
+  }
+  closeStreakModal();
+  closeMoreMenu();
+  if(!examSelectionArea.classList.contains("hidden")) cancelExamSelection();
+ }
+});
+
+function syncFromHash(){
+ const hash = window.location.hash.replace("#","").trim();
+ if(!hash){
+  openPage("dashboard.html",false);
+  return;
+ }
+ const candidate = hash + ".html";
+ if(embeddedPages.has(candidate)) openPage(candidate,false);
+}
+
+window.addEventListener("hashchange",syncFromHash);
+window.addEventListener("popstate",syncFromHash);
+
+if(sessionIsValid && window.location.hash) syncFromHash();
+
+function logout(){
+ /* Achievements, popup history and results stay saved under THIS account's own keys.
+    Only in-memory popups and the shared exam context are cleared here. */
+ achievementQueue = [];
+ achievementPopupOpen = false;
+ document.getElementById("achievementOverlay").classList.remove("open");
+ clearFlashcardFullscreen();
+ closeMoreMenu();
+ clearSharedExamContext();
+ localStorage.removeItem("allowedExams");
+ localStorage.removeItem("isLoggedIn");
+ localStorage.removeItem("userRole");
+ localStorage.removeItem("studentEmail");
+ localStorage.removeItem("studentName");
+ localStorage.removeItem("studentId");
+ localStorage.removeItem("examiq_user");
+ localStorage.removeItem("examiq_token");
+ window.location.href = "auth.html";
+}
+
+/* INITIALIZATION */
+initializeExam();
+</script>
+</body>
+</html>
