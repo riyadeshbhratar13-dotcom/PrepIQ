@@ -7,35 +7,38 @@ ExamIQ is a full-stack exam preparation platform built with **Java Spring Boot**
 ## 📁 Project Structure
 
 ```
-ExamIQ/
-├── frontend/                 # HTML/CSS/JS website
-│   ├── pages/                # 10 HTML pages
-│   ├── css/                  # 4 stylesheets
-│   └── js/                   # Frontend logic
+PrepIQ-main/
+├── frontend/                 # HTML/CSS/JS website & Nginx container
+│   ├── index.html, dashboard.html, syllabus.html, mock-test.html, ...
+│   └── config.js, exam-guard.js, notes-api.js, streak.js, style.css
 ├── java-backend/             # Spring Boot REST API
 │   ├── pom.xml
 │   ├── src/main/java/com/examiq/
-│   │   ├── controller/       # UserController, ExamController, MockTestController
-│   │   ├── service/          # UserService, ExamService, MockTestService
-│   │   ├── repository/       # UserRepository, QuestionRepository
-│   │   ├── model/            # User, Exam, Question, MockTest
+│   │   ├── admin/            # Admin portal APIs & security
+│   │   ├── controller/       # Auth, Exam, MockTest, Dashboard, Notes
+│   │   ├── student/          # Student preferences, catalog, achievements, stats
+│   │   ├── service/          # Business logic & validation
+│   │   ├── repository/       # Spring Data JPA repositories
+│   │   ├── model/            # Database entities
 │   │   └── config/           # DatabaseConfig
-│   └── src/main/resources/
-│       └── application.properties
+│   └── src/main/resources/   # application.properties, application-h2.properties, syllabus/
 ├── python-ai/                # Flask AI/ML service
 │   ├── app.py
 │   ├── requirements.txt
 │   ├── mock_test/            # test_generator.py, difficulty_selector.py
-│   ├── question_analysis/    # question_classifier.py, similarity_detector.py
+│   ├── notes_ai/             # chunker.py, extractor.py, flashcard_generator.py, rag_engine.py
+│   ├── question_analysis/    # pyq_analyzer.py, question_classifier.py, similarity_detector.py
 │   ├── performance/          # result_analyzer.py, weak_topic_detector.py
 │   ├── planner/              # study_planner.py
 │   └── utils/                # database.py
 ├── database/                 # MySQL schema and sample data
 │   ├── examiq.sql
 │   └── sample_data.sql
-├── documents/                # Report, diagrams, screenshots
-├── README.md
-└── .gitignore
+├── docs/                     # Admin portal notes & project report
+├── scripts/                  # Smoke tests (smoke_student_api.py)
+├── docker-compose.yml
+├── .env.example
+└── README.md
 ```
 
 ## 🛠 Technologies Used
@@ -109,7 +112,7 @@ The AI service runs on **http://localhost:5000**.
 
 ### Step 4 – Frontend
 
-Open `frontend/pages/index.html` in Chrome, or serve with any static server (e.g., VS Code Live Server).
+Open `frontend/index.html` in Chrome, or serve `frontend/` with any static HTTP server (e.g., VS Code Live Server or `python -m http.server 5505`).
 
 ## 📋 Development Milestones
 

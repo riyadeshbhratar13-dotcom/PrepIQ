@@ -1,14 +1,37 @@
-# Root ignores
-.claude/
-.DS_Store
-Thumbs.db
-*.log
-*.pyc
-__pycache__/
-target/
-examiq_h2_db*
-uploads/
+# Secrets
 .env
+
+# Java / Maven
+target/
+*.class
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+env/
+.venv/
+pixie_rl_policy.json
+
+# Local runtime & data
+uploads/
+examiq_h2_db*
 *.mv.db
 *.trace.db
-pixie_rl_policy.json
+*.log
+*.dump
+*.sql.bak
+
+# Archives & patches
+*.zip
+*.patch
+*.bundle
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.claude/
+.github/modernize/
+.DS_Store
+Thumbs.db
