@@ -1,0 +1,3881 @@
+{
+ "UPSC CSE": {
+  "": [
+   {
+    "name": "Prelims General Studies",
+    "chapters": [
+     "Current Events",
+     "History of India and Indian National Movement",
+     "Indian and World Geography",
+     "Indian Polity and Governance",
+     "Indian Economy and Social Development",
+     "Environment, Ecology and Biodiversity",
+     "General Science"
+    ]
+   },
+   {
+    "name": "Prelims CSAT",
+    "chapters": [
+     "Comprehension",
+     "Interpersonal and Communication Skills",
+     "Logical Reasoning",
+     "Analytical Ability",
+     "Decision Making",
+     "Problem Solving",
+     "General Mental Ability",
+     "Basic Numeracy",
+     "Data Interpretation"
+    ]
+   },
+   {
+    "name": "Mains GS Paper I",
+    "chapters": [
+     "Indian Heritage and Culture",
+     "Modern Indian History",
+     "World History",
+     "Indian Society",
+     "Physical Geography",
+     "Resources and Industries",
+     "Geophysical Phenomena"
+    ]
+   },
+   {
+    "name": "Mains GS Paper II",
+    "chapters": [
+     "Indian Constitution",
+     "Federalism",
+     "Parliament and State Legislatures",
+     "Executive and Judiciary",
+     "Governance",
+     "Social Justice",
+     "International Relations"
+    ]
+   },
+   {
+    "name": "Mains GS Paper III",
+    "chapters": [
+     "Indian Economy",
+     "Budgeting",
+     "Agriculture",
+     "Science and Technology",
+     "Environment",
+     "Disaster Management",
+     "Internal Security"
+    ]
+   },
+   {
+    "name": "Mains GS Paper IV",
+    "chapters": [
+     "Ethics and Human Interface",
+     "Attitude",
+     "Emotional Intelligence",
+     "Thinkers and Philosophers",
+     "Public Service Values",
+     "Probity in Governance",
+     "Case Studies"
+    ]
+   },
+   {
+    "name": "Mains Essay",
+    "chapters": [
+     "Essay Practice",
+     "Social Issues",
+     "Political Issues",
+     "Economic Issues",
+     "Environmental Issues",
+     "Science and Technology Issues"
+    ]
+   }
+  ]
+ },
+ "MPSC": {
+  "": [
+   {
+    "name": "Prelims General Studies",
+    "chapters": [
+     "History of India",
+     "History of Maharashtra",
+     "Geography of India",
+     "Geography of Maharashtra",
+     "Indian Constitution",
+     "Maharashtra Administration",
+     "Indian Economy",
+     "Maharashtra Economy",
+     "Environment and Ecology",
+     "General Science",
+     "Current Affairs"
+    ]
+   },
+   {
+    "name": "Prelims CSAT",
+    "chapters": [
+     "Comprehension",
+     "Logical Reasoning",
+     "Analytical Ability",
+     "Decision Making",
+     "Basic Numeracy",
+     "Data Interpretation",
+     "Interpersonal Skills"
+    ]
+   },
+   {
+    "name": "Mains Marathi",
+    "chapters": [
+     "Marathi Grammar",
+     "Vocabulary",
+     "Comprehension",
+     "Translation",
+     "Precis Writing",
+     "Essay Writing"
+    ]
+   },
+   {
+    "name": "Mains English",
+    "chapters": [
+     "English Grammar",
+     "Vocabulary",
+     "Comprehension",
+     "Precis Writing",
+     "Translation",
+     "Essay Writing"
+    ]
+   },
+   {
+    "name": "Mains Essay",
+    "chapters": [
+     "Social Issues",
+     "Political Issues",
+     "Economic Issues",
+     "Environmental Issues",
+     "Maharashtra-related Issues"
+    ]
+   },
+   {
+    "name": "Mains General Studies I",
+    "chapters": [
+     "Indian Heritage and Culture",
+     "Modern Indian History",
+     "Maharashtra History",
+     "Indian Society",
+     "Geography of India",
+     "Geography of Maharashtra"
+    ]
+   },
+   {
+    "name": "Mains General Studies II",
+    "chapters": [
+     "Indian Constitution",
+     "Governance",
+     "Public Administration",
+     "Social Justice",
+     "International Relations"
+    ]
+   },
+   {
+    "name": "Mains General Studies III",
+    "chapters": [
+     "Indian Economy",
+     "Maharashtra Economy",
+     "Agriculture",
+     "Science and Technology",
+     "Environment",
+     "Disaster Management"
+    ]
+   },
+   {
+    "name": "Mains General Studies IV",
+    "chapters": [
+     "Ethics",
+     "Integrity",
+     "Attitude",
+     "Emotional Intelligence",
+     "Public Service Values",
+     "Case Studies"
+    ]
+   }
+  ]
+ },
+ "SSC CGL": {
+  "": [
+   {
+    "name": "General Intelligence and Reasoning",
+    "chapters": [
+     "Analogies",
+     "Classification",
+     "Series",
+     "Coding and Decoding",
+     "Blood Relations",
+     "Direction and Distance",
+     "Order and Ranking",
+     "Syllogism",
+     "Venn Diagrams",
+     "Non-Verbal Reasoning"
+    ]
+   },
+   {
+    "name": "Quantitative Aptitude",
+    "chapters": [
+     "Number System",
+     "Percentage",
+     "Ratio and Proportion",
+     "Average",
+     "Profit and Loss",
+     "Simple and Compound Interest",
+     "Time and Work",
+     "Time Speed and Distance",
+     "Algebra",
+     "Geometry",
+     "Mensuration",
+     "Trigonometry",
+     "Data Interpretation"
+    ]
+   },
+   {
+    "name": "English Comprehension",
+    "chapters": [
+     "Vocabulary",
+     "Grammar",
+     "Sentence Improvement",
+     "Error Detection",
+     "Fill in the Blanks",
+     "Idioms and Phrases",
+     "One Word Substitution",
+     "Active and Passive Voice",
+     "Direct and Indirect Speech",
+     "Reading Comprehension"
+    ]
+   },
+   {
+    "name": "General Awareness",
+    "chapters": [
+     "History",
+     "Geography",
+     "Indian Polity",
+     "Economics",
+     "General Science",
+     "Environment",
+     "Current Affairs"
+    ]
+   },
+   {
+    "name": "Computer Knowledge",
+    "chapters": [
+     "Computer Fundamentals",
+     "Hardware and Software",
+     "Operating Systems",
+     "Internet and Email",
+     "Office Applications",
+     "Cyber Security"
+    ]
+   }
+  ]
+ },
+ "SSC CHSL": {
+  "": [
+   {
+    "name": "General Intelligence",
+    "chapters": [
+     "Analogy",
+     "Classification",
+     "Series",
+     "Coding and Decoding",
+     "Blood Relations",
+     "Direction Test",
+     "Venn Diagrams",
+     "Non-Verbal Reasoning"
+    ]
+   },
+   {
+    "name": "Quantitative Aptitude",
+    "chapters": [
+     "Number System",
+     "Percentage",
+     "Ratio and Proportion",
+     "Average",
+     "Profit and Loss",
+     "Interest",
+     "Time and Work",
+     "Time Speed and Distance",
+     "Algebra",
+     "Geometry",
+     "Mensuration",
+     "Data Interpretation"
+    ]
+   },
+   {
+    "name": "English Language",
+    "chapters": [
+     "Vocabulary",
+     "Grammar",
+     "Sentence Structure",
+     "Error Detection",
+     "Fill in the Blanks",
+     "Synonyms and Antonyms",
+     "Idioms and Phrases",
+     "Reading Comprehension"
+    ]
+   },
+   {
+    "name": "General Awareness",
+    "chapters": [
+     "History",
+     "Geography",
+     "Indian Polity",
+     "Economics",
+     "General Science",
+     "Current Affairs"
+    ]
+   },
+   {
+    "name": "Computer Knowledge",
+    "chapters": [
+     "Computer Fundamentals",
+     "Computer Hardware",
+     "Software",
+     "Operating Systems",
+     "Internet",
+     "Cyber Security"
+    ]
+   }
+  ]
+ },
+ "Banking Exams": {
+  "": [
+   {
+    "name": "Reasoning Ability",
+    "chapters": [
+     "Puzzles",
+     "Seating Arrangement",
+     "Input Output",
+     "Syllogism",
+     "Inequality",
+     "Coding and Decoding",
+     "Blood Relations",
+     "Direction Sense",
+     "Alphanumeric Series",
+     "Logical Reasoning"
+    ]
+   },
+   {
+    "name": "Quantitative Aptitude",
+    "chapters": [
+     "Number Series",
+     "Simplification",
+     "Approximation",
+     "Percentage",
+     "Ratio and Proportion",
+     "Average",
+     "Profit and Loss",
+     "Simple and Compound Interest",
+     "Time and Work",
+     "Time Speed and Distance",
+     "Data Interpretation"
+    ]
+   },
+   {
+    "name": "English Language",
+    "chapters": [
+     "Reading Comprehension",
+     "Cloze Test",
+     "Error Detection",
+     "Sentence Improvement",
+     "Para Jumbles",
+     "Fill in the Blanks",
+     "Vocabulary"
+    ]
+   },
+   {
+    "name": "General and Financial Awareness",
+    "chapters": [
+     "Current Affairs",
+     "Banking Awareness",
+     "RBI and Monetary Policy",
+     "Financial Institutions",
+     "Economy",
+     "Government Schemes"
+    ]
+   },
+   {
+    "name": "Computer Aptitude",
+    "chapters": [
+     "Computer Fundamentals",
+     "Hardware and Software",
+     "Operating Systems",
+     "Networking",
+     "Internet",
+     "Cyber Security"
+    ]
+   }
+  ]
+ },
+ "Railway Exams": {
+  "": [
+   {
+    "name": "Mathematics",
+    "chapters": [
+     "Number System",
+     "BODMAS",
+     "Decimals and Fractions",
+     "LCM and HCF",
+     "Ratio and Proportion",
+     "Percentage",
+     "Mensuration",
+     "Time and Work",
+     "Time Speed and Distance",
+     "Simple and Compound Interest",
+     "Profit and Loss",
+     "Algebra",
+     "Geometry",
+     "Trigonometry",
+     "Statistics"
+    ]
+   },
+   {
+    "name": "General Intelligence and Reasoning",
+    "chapters": [
+     "Analogies",
+     "Classification",
+     "Series",
+     "Coding and Decoding",
+     "Mathematical Operations",
+     "Relationships",
+     "Direction Sense",
+     "Syllogism",
+     "Venn Diagrams",
+     "Statement and Conclusion",
+     "Decision Making"
+    ]
+   },
+   {
+    "name": "General Awareness",
+    "chapters": [
+     "Current Affairs",
+     "Indian History",
+     "Geography",
+     "Indian Polity",
+     "Indian Economy",
+     "General Science",
+     "Environment",
+     "Sports",
+     "Culture"
+    ]
+   },
+   {
+    "name": "General Science",
+    "chapters": [
+     "Physics",
+     "Chemistry",
+     "Life Sciences"
+    ]
+   }
+  ]
+ },
+ "NDA": {
+  "": [
+   {
+    "name": "Mathematics",
+    "chapters": [
+     "Algebra",
+     "Matrices and Determinants",
+     "Trigonometry",
+     "Analytical Geometry",
+     "Differential Calculus",
+     "Integral Calculus",
+     "Differential Equations",
+     "Vector Algebra",
+     "Statistics",
+     "Probability"
+    ]
+   },
+   {
+    "name": "English",
+    "chapters": [
+     "Grammar and Usage",
+     "Vocabulary",
+     "Comprehension",
+     "Sentence Arrangement"
+    ]
+   },
+   {
+    "name": "Physics",
+    "chapters": [
+     "Physical Properties and States of Matter",
+     "Motion",
+     "Force and Laws of Motion",
+     "Work, Energy and Power",
+     "Heat",
+     "Sound",
+     "Light",
+     "Electricity",
+     "Magnetism"
+    ]
+   },
+   {
+    "name": "Chemistry",
+    "chapters": [
+     "Elements and Compounds",
+     "Chemical Reactions",
+     "Air and Water",
+     "Acids, Bases and Salts",
+     "Carbon and its Compounds"
+    ]
+   },
+   {
+    "name": "General Science",
+    "chapters": [
+     "Living Organisms",
+     "Human Body",
+     "Food and Nutrition",
+     "Solar System",
+     "Scientific Developments"
+    ]
+   },
+   {
+    "name": "History and Freedom Movement",
+    "chapters": [
+     "Ancient Indian History",
+     "Medieval Indian History",
+     "Modern Indian History",
+     "Indian Freedom Movement",
+     "World History"
+    ]
+   },
+   {
+    "name": "Geography",
+    "chapters": [
+     "Earth and its Structure",
+     "Latitude and Longitude",
+     "Climate",
+     "Natural Resources",
+     "Indian Geography",
+     "World Geography"
+    ]
+   },
+   {
+    "name": "Current Events",
+    "chapters": [
+     "National Events",
+     "International Events",
+     "Sports",
+     "Defence",
+     "Science and Technology"
+    ]
+   }
+  ]
+ },
+ "CDS": {
+  "": [
+   {
+    "name": "English",
+    "chapters": [
+     "Reading Comprehension",
+     "Grammar",
+     "Vocabulary",
+     "Sentence Completion",
+     "Error Detection",
+     "Ordering of Words"
+    ]
+   },
+   {
+    "name": "General Knowledge",
+    "chapters": [
+     "Physics",
+     "Chemistry",
+     "Biology",
+     "History",
+     "Geography",
+     "Indian Polity",
+     "Economics",
+     "Environment",
+     "Current Affairs"
+    ]
+   },
+   {
+    "name": "Elementary Mathematics",
+    "chapters": [
+     "Arithmetic",
+     "Number System",
+     "Algebra",
+     "Trigonometry",
+     "Geometry",
+     "Mensuration",
+     "Statistics"
+    ]
+   }
+  ]
+ },
+ "JEE Mains": {
+  "": [
+   {
+    "name": "Physics",
+    "chapters": [
+     "Units and Measurements",
+     "Kinematics",
+     "Laws of Motion",
+     "Work, Energy and Power",
+     "Rotational Motion",
+     "Gravitation",
+     "Properties of Solids and Liquids",
+     "Thermodynamics",
+     "Kinetic Theory of Gases",
+     "Oscillations and Waves",
+     "Electrostatics",
+     "Current Electricity",
+     "Magnetic Effects of Current and Magnetism",
+     "Electromagnetic Induction and Alternating Currents",
+     "Electromagnetic Waves",
+     "Optics",
+     "Dual Nature of Matter and Radiation",
+     "Atoms and Nuclei",
+     "Electronic Devices",
+     "Experimental Skills"
+    ]
+   },
+   {
+    "name": "Chemistry",
+    "chapters": [
+     "Some Basic Concepts in Chemistry",
+     "Atomic Structure",
+     "Chemical Bonding and Molecular Structure",
+     "Chemical Thermodynamics",
+     "Solutions",
+     "Equilibrium",
+     "Redox Reactions and Electrochemistry",
+     "Chemical Kinetics",
+     "Classification of Elements and Periodicity",
+     "p-Block Elements",
+     "d- and f-Block Elements",
+     "Coordination Compounds",
+     "Purification and Characterisation of Organic Compounds",
+     "Some Basic Principles of Organic Chemistry",
+     "Hydrocarbons",
+     "Organic Compounds Containing Halogens",
+     "Organic Compounds Containing Oxygen",
+     "Organic Compounds Containing Nitrogen",
+     "Biomolecules",
+     "Principles Related to Practical Chemistry"
+    ]
+   },
+   {
+    "name": "Mathematics",
+    "chapters": [
+     "Sets, Relations and Functions",
+     "Complex Numbers and Quadratic Equations",
+     "Matrices and Determinants",
+     "Permutations and Combinations",
+     "Binomial Theorem",
+     "Sequences and Series",
+     "Limits, Continuity and Differentiability",
+     "Integral Calculus",
+     "Differential Equations",
+     "Coordinate Geometry",
+     "Three Dimensional Geometry",
+     "Vector Algebra",
+     "Statistics and Probability",
+     "Trigonometry"
+    ]
+   }
+  ]
+ },
+ "JEE Advanced": {
+  "": [
+   {
+    "name": "Physics",
+    "chapters": [
+     "General Physics and Measurement",
+     "Kinematics",
+     "Laws of Motion",
+     "Work, Energy and Power",
+     "Rotational Motion",
+     "Gravitation",
+     "Mechanics of Solids and Fluids",
+     "Thermal Physics",
+     "Electrostatics",
+     "Current Electricity",
+     "Magnetism",
+     "Electromagnetic Induction",
+     "Alternating Current",
+     "Electromagnetic Waves",
+     "Optics",
+     "Modern Physics"
+    ]
+   },
+   {
+    "name": "Chemistry",
+    "chapters": [
+     "General Topics and Mole Concept",
+     "Atomic Structure",
+     "Chemical Bonding",
+     "States of Matter",
+     "Chemical Thermodynamics",
+     "Chemical and Ionic Equilibrium",
+     "Electrochemistry",
+     "Chemical Kinetics",
+     "Solid State",
+     "Solutions",
+     "Periodic Properties",
+     "Hydrogen",
+     "s-Block Elements",
+     "p-Block Elements",
+     "d- and f-Block Elements",
+     "Coordination Compounds",
+     "Metallurgy",
+     "Qualitative Analysis",
+     "Organic Chemistry Fundamentals",
+     "Hydrocarbons",
+     "Organic Compounds Containing Halogens",
+     "Organic Compounds Containing Oxygen",
+     "Organic Compounds Containing Nitrogen",
+     "Biomolecules",
+     "Polymers",
+     "Chemistry in Everyday Life"
+    ]
+   },
+   {
+    "name": "Mathematics",
+    "chapters": [
+     "Sets, Relations and Functions",
+     "Algebra",
+     "Matrices and Determinants",
+     "Trigonometry",
+     "Analytical Geometry",
+     "Sequences and Series",
+     "Differential Calculus",
+     "Integral Calculus",
+     "Differential Equations",
+     "Vectors",
+     "Probability",
+     "Statistics"
+    ]
+   }
+  ]
+ },
+ "NEET": {
+  "": [
+   {
+    "name": "Physics",
+    "chapters": [
+     "Physics and Measurement",
+     "Kinematics",
+     "Laws of Motion",
+     "Work, Energy and Power",
+     "Rotational Motion",
+     "Gravitation",
+     "Properties of Solids and Liquids",
+     "Thermodynamics",
+     "Kinetic Theory of Gases",
+     "Oscillations and Waves",
+     "Electrostatics",
+     "Current Electricity",
+     "Magnetic Effects of Current and Magnetism",
+     "Electromagnetic Induction and Alternating Current",
+     "Electromagnetic Waves",
+     "Optics",
+     "Dual Nature of Matter and Radiation",
+     "Atoms and Nuclei",
+     "Electronic Devices",
+     "Experimental Skills"
+    ]
+   },
+   {
+    "name": "Chemistry",
+    "chapters": [
+     "Some Basic Concepts",
+     "Atomic Structure",
+     "Chemical Bonding",
+     "Chemical Thermodynamics",
+     "Solutions",
+     "Equilibrium",
+     "Redox Reactions",
+     "Electrochemistry",
+     "Chemical Kinetics",
+     "Periodic Classification",
+     "p-Block Elements",
+     "d- and f-Block Elements",
+     "Coordination Compounds",
+     "Organic Chemistry Basics",
+     "Hydrocarbons",
+     "Organic Compounds Containing Halogens",
+     "Organic Compounds Containing Oxygen",
+     "Organic Compounds Containing Nitrogen",
+     "Biomolecules",
+     "Practical Chemistry"
+    ]
+   },
+   {
+    "name": "Botany",
+    "chapters": [
+     "The Living World",
+     "Biological Classification",
+     "Plant Kingdom",
+     "Morphology of Flowering Plants",
+     "Anatomy of Flowering Plants",
+     "Cell: The Unit of Life",
+     "Biomolecules",
+     "Cell Cycle and Cell Division",
+     "Photosynthesis in Higher Plants",
+     "Respiration in Plants",
+     "Plant Growth and Development",
+     "Sexual Reproduction in Flowering Plants",
+     "Principles of Inheritance and Variation",
+     "Molecular Basis of Inheritance",
+     "Evolution",
+     "Microbes in Human Welfare"
+    ]
+   },
+   {
+    "name": "Zoology",
+    "chapters": [
+     "Animal Kingdom",
+     "Structural Organisation in Animals",
+     "Human Physiology",
+     "Human Reproduction",
+     "Reproductive Health",
+     "Human Health and Disease",
+     "Biotechnology",
+     "Organisms and Populations",
+     "Ecosystem",
+     "Biodiversity and Conservation"
+    ]
+   }
+  ]
+ },
+ "MHT CET": {
+  "PCM": [
+   {
+    "name": "Physics",
+    "chapters": [
+     "Measurements",
+     "Scalars and Vectors",
+     "Force",
+     "Friction",
+     "Refraction of Light",
+     "Ray Optics",
+     "Magnetic Effects of Electric Current",
+     "Electrostatics",
+     "Electromagnetic Induction",
+     "Current Electricity",
+     "Magnetic Fields due to Electric Current",
+     "Alternating Current",
+     "Dual Nature of Radiation and Matter",
+     "Structure of Atoms and Nuclei",
+     "Semiconductors"
+    ]
+   },
+   {
+    "name": "Chemistry",
+    "chapters": [
+     "Basic Concepts of Chemistry",
+     "Structure of Atom",
+     "Chemical Bonding",
+     "Redox Reactions",
+     "Elements of Groups 1 and 2",
+     "States of Matter",
+     "Adsorption and Colloids",
+     "Chemical Equilibrium",
+     "Chemical Thermodynamics",
+     "Electrochemistry",
+     "Chemical Kinetics",
+     "Elements of Groups 16, 17 and 18",
+     "Transition and Inner Transition Elements",
+     "Coordination Compounds",
+     "Halogen Derivatives",
+     "Alcohols, Phenols and Ethers",
+     "Aldehydes, Ketones and Carboxylic Acids",
+     "Amines",
+     "Biomolecules",
+     "Polymers"
+    ]
+   },
+   {
+    "name": "Mathematics",
+    "chapters": [
+     "Trigonometric Functions",
+     "Straight Line",
+     "Circle",
+     "Conic Sections",
+     "Vectors",
+     "Three Dimensional Geometry",
+     "Line and Plane",
+     "Linear Programming",
+     "Differentiation",
+     "Applications of Derivatives",
+     "Indefinite Integration",
+     "Definite Integration",
+     "Differential Equations",
+     "Probability",
+     "Binomial Distribution"
+    ]
+   }
+  ],
+  "PCB": [
+   {
+    "name": "Physics",
+    "chapters": [
+     "Measurements",
+     "Scalars and Vectors",
+     "Force",
+     "Friction",
+     "Refraction of Light",
+     "Ray Optics",
+     "Magnetic Effects of Electric Current",
+     "Electrostatics",
+     "Electromagnetic Induction",
+     "Current Electricity",
+     "Alternating Current",
+     "Dual Nature of Radiation and Matter",
+     "Atoms and Nuclei",
+     "Semiconductors"
+    ]
+   },
+   {
+    "name": "Chemistry",
+    "chapters": [
+     "Basic Concepts of Chemistry",
+     "Atomic Structure",
+     "Chemical Bonding",
+     "Redox Reactions",
+     "Chemical Equilibrium",
+     "Chemical Thermodynamics",
+     "Electrochemistry",
+     "Chemical Kinetics",
+     "Periodic Table",
+     "Coordination Compounds",
+     "Organic Chemistry",
+     "Biomolecules",
+     "Polymers"
+    ]
+   },
+   {
+    "name": "Biology",
+    "chapters": [
+     "Living World",
+     "Biological Classification",
+     "Plant Kingdom",
+     "Animal Kingdom",
+     "Morphology of Plants",
+     "Anatomy of Plants",
+     "Cell Biology",
+     "Biomolecules",
+     "Plant Physiology",
+     "Human Physiology",
+     "Reproduction",
+     "Genetics and Evolution",
+     "Biotechnology",
+     "Ecology and Environment"
+    ]
+   }
+  ]
+ },
+ "CUET": {
+  "": [
+   {
+    "name": "Language Test - Select Language",
+    "chapters": [
+     "Reading Comprehension",
+     "Vocabulary",
+     "Verbal Ability",
+     "Grammar",
+     "Literary Aptitude"
+    ]
+   },
+   {
+    "name": "General Aptitude Test - Optional",
+    "chapters": [
+     "General Knowledge",
+     "Current Affairs",
+     "General Mental Ability",
+     "Numerical Ability",
+     "Quantitative Reasoning",
+     "Logical and Analytical Reasoning"
+    ]
+   },
+   {
+    "name": "Domain Subjects - Select Required Domains",
+    "chapters": [
+     "Accountancy",
+     "Agriculture",
+     "Anthropology",
+     "Biology",
+     "Business Studies",
+     "Chemistry",
+     "Computer Science",
+     "Economics",
+     "Geography",
+     "History",
+     "Mathematics",
+     "Physics",
+     "Political Science",
+     "Psychology",
+     "Sociology"
+    ]
+   }
+  ]
+ },
+ "GATE": {
+  "AE": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Numerical Methods",
+     "Probability and Statistics"
+    ]
+   },
+   {
+    "name": "Flight Mechanics and Space Dynamics",
+    "chapters": [
+     "Atmosphere",
+     "Aircraft Configuration",
+     "Flight Instruments",
+     "Aerodynamic Forces",
+     "Aircraft Performance",
+     "Static Stability",
+     "Space Dynamics",
+     "Orbital Motion"
+    ]
+   },
+   {
+    "name": "Aerodynamics",
+    "chapters": [
+     "Fluid Mechanics",
+     "Viscous Flow",
+     "Potential Flow",
+     "Airfoils and Wings",
+     "Compressible Flow",
+     "Shock Waves",
+     "Nozzles"
+    ]
+   },
+   {
+    "name": "Structures",
+    "chapters": [
+     "Strength of Materials",
+     "Stress and Strain",
+     "Structural Analysis",
+     "Thin-Walled Structures",
+     "Structural Dynamics",
+     "Vibrations"
+    ]
+   },
+   {
+    "name": "Propulsion",
+    "chapters": [
+     "Thermodynamics",
+     "Aircraft Engines",
+     "Gas Turbines",
+     "Compressors",
+     "Turbines",
+     "Combustion",
+     "Rockets"
+    ]
+   }
+  ],
+  "AG": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Vector Calculus",
+     "Differential Equations",
+     "Probability",
+     "Statistics",
+     "Numerical Methods"
+    ]
+   },
+   {
+    "name": "Farm Machinery",
+    "chapters": [
+     "Machine Design",
+     "Soil Tillage",
+     "Sowing",
+     "Planting",
+     "Harvesting",
+     "Spraying",
+     "Precision Agriculture"
+    ]
+   },
+   {
+    "name": "Farm Power",
+    "chapters": [
+     "Sources of Farm Power",
+     "IC Engines",
+     "Engine Performance",
+     "Tractors",
+     "Power Tillers",
+     "Transmission Systems"
+    ]
+   },
+   {
+    "name": "Soil and Water Conservation Engineering",
+    "chapters": [
+     "Fluid Mechanics",
+     "Soil Mechanics",
+     "Hydrology",
+     "Surveying",
+     "Soil Erosion",
+     "Watershed Management"
+    ]
+   },
+   {
+    "name": "Irrigation and Drainage Engineering",
+    "chapters": [
+     "Soil-Water-Plant Relationships",
+     "Irrigation Methods",
+     "Agricultural Drainage",
+     "Groundwater",
+     "Wells and Pumps"
+    ]
+   },
+   {
+    "name": "Agricultural Process Engineering",
+    "chapters": [
+     "Properties of Agricultural Produce",
+     "Drying",
+     "Evaporation",
+     "Size Reduction",
+     "Material Handling",
+     "Processing",
+     "Storage"
+    ]
+   },
+   {
+    "name": "Dairy and Food Engineering",
+    "chapters": [
+     "Heat and Mass Transfer",
+     "Food Processing Operations",
+     "Pasteurization",
+     "Sterilization",
+     "Food Preservation",
+     "Refrigeration"
+    ]
+   }
+  ],
+  "AR": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Design and Graphics",
+    "chapters": [
+     "Architectural Graphics",
+     "Visual Composition",
+     "Form",
+     "Anthropometrics",
+     "Ergonomics",
+     "Building Plans",
+     "Projections",
+     "Perspective"
+    ]
+   },
+   {
+    "name": "Environmental Planning and Landscape",
+    "chapters": [
+     "Ecosystems",
+     "Sustainability",
+     "Pollution",
+     "Climate Change",
+     "Landscape Planning",
+     "Environmental Impact Assessment"
+    ]
+   },
+   {
+    "name": "Urban Design and Conservation",
+    "chapters": [
+     "Urban Form",
+     "Urban Spaces",
+     "Urban Design Principles",
+     "Heritage Conservation",
+     "Urban Renewal"
+    ]
+   },
+   {
+    "name": "Town Planning, Housing and Real Estate",
+    "chapters": [
+     "Planning Principles",
+     "Planned Cities",
+     "Housing",
+     "Neighbourhood Design",
+     "Slums",
+     "Real Estate Valuation"
+    ]
+   },
+   {
+    "name": "History and Theory of Architecture",
+    "chapters": [
+     "Indian Architecture",
+     "World Architecture",
+     "Modern Architecture",
+     "Architectural Styles"
+    ]
+   },
+   {
+    "name": "Climatology and Environmentally Responsive Design",
+    "chapters": [
+     "Climate",
+     "Solar Architecture",
+     "Thermal Comfort",
+     "Passive Design",
+     "Energy Management"
+    ]
+   },
+   {
+    "name": "Building Construction and Structural Systems",
+    "chapters": [
+     "Foundations",
+     "Masonry",
+     "RCC",
+     "Steel",
+     "Building Materials",
+     "Structural Design",
+     "High-Rise Structures"
+    ]
+   },
+   {
+    "name": "Building Services",
+    "chapters": [
+     "HVAC",
+     "Water Supply",
+     "Drainage",
+     "Sanitation",
+     "Lighting",
+     "Acoustics",
+     "Fire Safety",
+     "Building Automation"
+    ]
+   },
+   {
+    "name": "Computer Applications in Architecture",
+    "chapters": [
+     "CAD",
+     "3D Modelling",
+     "BIM",
+     "Rendering",
+     "VR",
+     "AR",
+     "Computational Design",
+     "AI"
+    ]
+   },
+   {
+    "name": "Project Management and Professional Practice",
+    "chapters": [
+     "Estimation",
+     "Costing",
+     "PERT",
+     "CPM",
+     "Contracts",
+     "Professional Ethics"
+    ]
+   },
+   {
+    "name": "Planning History, Theory and Techniques",
+    "chapters": [
+     "Urbanization",
+     "City Models",
+     "Urban Geography",
+     "Surveys",
+     "Demography",
+     "Population Forecasting"
+    ]
+   },
+   {
+    "name": "Planning Policy and Practice",
+    "chapters": [
+     "Urban Policies",
+     "Planning Laws",
+     "Development Plans",
+     "Land Acquisition",
+     "Urban Governance"
+    ]
+   },
+   {
+    "name": "Infrastructure, Services and Utilities",
+    "chapters": [
+     "Water Supply",
+     "Sewerage",
+     "Waste Management",
+     "Drainage",
+     "Power Distribution"
+    ]
+   },
+   {
+    "name": "Urban Land Use and Transportation",
+    "chapters": [
+     "Land Use",
+     "Urban Transport",
+     "Traffic Planning",
+     "Transport Demand",
+     "Accessibility"
+    ]
+   }
+  ],
+  "BM": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Complex Variables",
+     "Probability",
+     "Statistics",
+     "Numerical Methods"
+    ]
+   },
+   {
+    "name": "Electrical Circuits",
+    "chapters": [
+     "Circuit Laws",
+     "RLC Circuits",
+     "AC Analysis",
+     "Network Theorems",
+     "Filters"
+    ]
+   },
+   {
+    "name": "Signals and Systems",
+    "chapters": [
+     "Continuous Signals",
+     "Discrete Signals",
+     "Sampling",
+     "Fourier Transform",
+     "Laplace Transform",
+     "Z-Transform",
+     "Filters"
+    ]
+   },
+   {
+    "name": "Analog and Digital Electronics",
+    "chapters": [
+     "Diodes",
+     "BJT",
+     "MOSFET",
+     "Op-Amps",
+     "Boolean Algebra",
+     "Logic Circuits",
+     "ADC",
+     "DAC",
+     "Microprocessors"
+    ]
+   },
+   {
+    "name": "Measurements and Control Systems",
+    "chapters": [
+     "Measurement Errors",
+     "Instruments",
+     "Bridges",
+     "Control Systems",
+     "Transfer Functions"
+    ]
+   },
+   {
+    "name": "Sensors and Bioinstrumentation",
+    "chapters": [
+     "Sensors",
+     "ECG",
+     "EEG",
+     "EMG",
+     "EOG",
+     "Blood Pressure",
+     "Ventilators",
+     "Pacemakers",
+     "Defibrillators"
+    ]
+   },
+   {
+    "name": "Cell Biology, Anatomy and Physiology",
+    "chapters": [
+     "Cells",
+     "Tissues",
+     "Musculoskeletal System",
+     "Respiratory System",
+     "Circulatory System",
+     "Nervous System",
+     "Endocrine System"
+    ]
+   },
+   {
+    "name": "Medical Imaging Systems",
+    "chapters": [
+     "X-Ray",
+     "CT",
+     "SPECT",
+     "PET",
+     "MRI",
+     "Ultrasound"
+    ]
+   },
+   {
+    "name": "Biomechanics",
+    "chapters": [
+     "Muscle and Joint Kinematics",
+     "Forces",
+     "Stress",
+     "Strain",
+     "Gait Analysis",
+     "Bone and Soft Tissue Mechanics"
+    ]
+   },
+   {
+    "name": "Biomaterials and Tissue Engineering",
+    "chapters": [
+     "Metals",
+     "Ceramics",
+     "Polymers",
+     "Implants",
+     "Biocompatibility",
+     "Tissue Engineering",
+     "3D Bioprinting"
+    ]
+   }
+  ],
+  "BT": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Probability",
+     "Statistics",
+     "Numerical Methods"
+    ]
+   },
+   {
+    "name": "General Biology",
+    "chapters": [
+     "Biochemistry",
+     "Microbiology",
+     "Immunology",
+     "Metabolism",
+     "Enzymes",
+     "Microbial Growth",
+     "Immune Systems"
+    ]
+   },
+   {
+    "name": "Genetics, Cellular and Molecular Biology",
+    "chapters": [
+     "Genetics",
+     "Evolution",
+     "Cell Biology",
+     "Cell Signalling",
+     "DNA Replication",
+     "Transcription",
+     "Translation"
+    ]
+   },
+   {
+    "name": "Fundamentals of Biological Engineering",
+    "chapters": [
+     "Bioreaction Engineering",
+     "Enzyme Kinetics",
+     "Reactor Design",
+     "Upstream Processing",
+     "Downstream Processing",
+     "Process Control"
+    ]
+   },
+   {
+    "name": "Plant, Animal and Microbial Biotechnology",
+    "chapters": [
+     "Plant Tissue Culture",
+     "Animal Cell Culture",
+     "Stem Cells",
+     "Transgenic Organisms",
+     "Industrial Microbiology"
+    ]
+   },
+   {
+    "name": "Recombinant DNA Technology and Other Tools",
+    "chapters": [
+     "Gene Cloning",
+     "PCR",
+     "DNA Sequencing",
+     "CRISPR",
+     "Genomics",
+     "Proteomics",
+     "Bioinformatics"
+    ]
+   }
+  ],
+  "CE": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "ODE",
+     "PDE",
+     "Probability",
+     "Statistics",
+     "Numerical Methods"
+    ]
+   },
+   {
+    "name": "Structural Engineering",
+    "chapters": [
+     "Engineering Mechanics",
+     "Solid Mechanics",
+     "Structural Analysis",
+     "Concrete Structures",
+     "Steel Structures"
+    ]
+   },
+   {
+    "name": "Geotechnical Engineering",
+    "chapters": [
+     "Soil Properties",
+     "Soil Classification",
+     "Permeability",
+     "Consolidation",
+     "Shear Strength",
+     "Foundations",
+     "Slope Stability"
+    ]
+   },
+   {
+    "name": "Water Resources Engineering",
+    "chapters": [
+     "Fluid Mechanics",
+     "Hydraulics",
+     "Hydrology",
+     "Irrigation",
+     "Dams",
+     "Canals"
+    ]
+   },
+   {
+    "name": "Environmental Engineering",
+    "chapters": [
+     "Water Quality",
+     "Water Treatment",
+     "Wastewater Treatment",
+     "Air Pollution",
+     "Solid Waste Management"
+    ]
+   },
+   {
+    "name": "Transportation Engineering",
+    "chapters": [
+     "Highway Design",
+     "Railway Engineering",
+     "Airport Design",
+     "Pavements",
+     "Traffic Engineering",
+     "Transportation Planning"
+    ]
+   },
+   {
+    "name": "Geomatics Engineering",
+    "chapters": [
+     "Surveying",
+     "Levelling",
+     "GNSS",
+     "Mapping",
+     "Photogrammetry",
+     "Cartography"
+    ]
+   },
+   {
+    "name": "Construction Materials and Management",
+    "chapters": [
+     "Cement",
+     "Concrete",
+     "Steel",
+     "Construction Equipment",
+     "Estimation",
+     "Costing",
+     "PERT",
+     "CPM"
+    ]
+   }
+  ],
+  "CH": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Probability",
+     "Statistics",
+     "Numerical Methods"
+    ]
+   },
+   {
+    "name": "Process Calculations",
+    "chapters": [
+     "Mass Balances",
+     "Energy Balances",
+     "Reacting Systems",
+     "Recycle",
+     "Bypass",
+     "Purge",
+     "Phase Rule"
+    ]
+   },
+   {
+    "name": "Thermodynamics",
+    "chapters": [
+     "Laws of Thermodynamics",
+     "Entropy",
+     "Chemical Potential",
+     "Mixtures",
+     "Phase Equilibrium",
+     "Chemical Equilibrium"
+    ]
+   },
+   {
+    "name": "Fluid Mechanics and Mechanical Operations",
+    "chapters": [
+     "Fluid Properties",
+     "Fluid Flow",
+     "Pumps",
+     "Packed Beds",
+     "Particle Size",
+     "Filtration",
+     "Mixing"
+    ]
+   },
+   {
+    "name": "Heat Transfer",
+    "chapters": [
+     "Conduction",
+     "Convection",
+     "Radiation",
+     "Heat Exchangers",
+     "Evaporation"
+    ]
+   },
+   {
+    "name": "Mass Transfer",
+    "chapters": [
+     "Diffusion",
+     "Distillation",
+     "Absorption",
+     "Extraction",
+     "Adsorption",
+     "Drying"
+    ]
+   },
+   {
+    "name": "Chemical Reaction Engineering",
+    "chapters": [
+     "Reaction Kinetics",
+     "Reactor Design",
+     "Batch Reactors",
+     "CSTR",
+     "PFR",
+     "Catalysis"
+    ]
+   },
+   {
+    "name": "Process Dynamics and Control",
+    "chapters": [
+     "Process Modelling",
+     "Dynamic Response",
+     "Feedback Control",
+     "Controllers",
+     "Stability"
+    ]
+   },
+   {
+    "name": "Plant Design and Economics",
+    "chapters": [
+     "Process Equipment",
+     "Cost Estimation",
+     "Plant Layout",
+     "Economic Analysis"
+    ]
+   }
+  ],
+  "CS": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Discrete Mathematics",
+     "Linear Algebra",
+     "Calculus",
+     "Probability and Statistics"
+    ]
+   },
+   {
+    "name": "Digital Logic",
+    "chapters": [
+     "Boolean Algebra",
+     "Logic Gates",
+     "Combinational Circuits",
+     "Sequential Circuits",
+     "Number Systems"
+    ]
+   },
+   {
+    "name": "Computer Organization and Architecture",
+    "chapters": [
+     "Instruction Sets",
+     "ALU",
+     "Control Unit",
+     "Memory",
+     "Cache",
+     "Pipelining"
+    ]
+   },
+   {
+    "name": "Programming and Data Structures",
+    "chapters": [
+     "C Programming",
+     "Recursion",
+     "Arrays",
+     "Stacks",
+     "Queues",
+     "Linked Lists",
+     "Trees",
+     "Graphs",
+     "Hashing"
+    ]
+   },
+   {
+    "name": "Algorithms",
+    "chapters": [
+     "Searching",
+     "Sorting",
+     "Complexity Analysis",
+     "Greedy Algorithms",
+     "Dynamic Programming",
+     "Graph Algorithms"
+    ]
+   },
+   {
+    "name": "Theory of Computation",
+    "chapters": [
+     "Finite Automata",
+     "Regular Expressions",
+     "Context-Free Grammars",
+     "Pushdown Automata",
+     "Turing Machines"
+    ]
+   },
+   {
+    "name": "Compiler Design",
+    "chapters": [
+     "Lexical Analysis",
+     "Parsing",
+     "Syntax-Directed Translation",
+     "Intermediate Code",
+     "Code Optimization"
+    ]
+   },
+   {
+    "name": "Operating Systems",
+    "chapters": [
+     "Processes",
+     "Threads",
+     "Scheduling",
+     "Deadlocks",
+     "Memory Management",
+     "Virtual Memory",
+     "File Systems"
+    ]
+   },
+   {
+    "name": "Databases",
+    "chapters": [
+     "ER Model",
+     "Relational Algebra",
+     "SQL",
+     "Normalization",
+     "Indexing",
+     "Transactions"
+    ]
+   },
+   {
+    "name": "Computer Networks",
+    "chapters": [
+     "Network Layers",
+     "Data Link",
+     "Routing",
+     "IP",
+     "TCP",
+     "UDP",
+     "DNS",
+     "HTTP"
+    ]
+   }
+  ],
+  "CY": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Physical Chemistry",
+    "chapters": [
+     "Atomic Structure",
+     "Molecular Structure",
+     "Chemical Bonding",
+     "Thermodynamics",
+     "Chemical Equilibrium",
+     "Chemical Kinetics",
+     "Electrochemistry",
+     "Quantum Chemistry",
+     "Spectroscopy"
+    ]
+   },
+   {
+    "name": "Inorganic Chemistry",
+    "chapters": [
+     "Periodic Properties",
+     "Coordination Chemistry",
+     "Organometallic Chemistry",
+     "Main Group Elements",
+     "Transition Elements",
+     "Lanthanides",
+     "Actinides",
+     "Solid State Chemistry"
+    ]
+   },
+   {
+    "name": "Organic Chemistry",
+    "chapters": [
+     "Organic Reaction Mechanisms",
+     "Stereochemistry",
+     "Aromaticity",
+     "Substitution Reactions",
+     "Addition Reactions",
+     "Elimination Reactions",
+     "Carbonyl Compounds",
+     "Natural Products",
+     "Heterocyclic Chemistry"
+    ]
+   }
+  ],
+  "DA": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Probability and Statistics",
+    "chapters": [
+     "Probability",
+     "Conditional Probability",
+     "Random Variables",
+     "Distributions",
+     "Estimation",
+     "Hypothesis Testing"
+    ]
+   },
+   {
+    "name": "Linear Algebra",
+    "chapters": [
+     "Matrices",
+     "Determinants",
+     "Vector Spaces",
+     "Eigenvalues",
+     "Eigenvectors",
+     "Matrix Decomposition"
+    ]
+   },
+   {
+    "name": "Calculus and Optimization",
+    "chapters": [
+     "Limits",
+     "Continuity",
+     "Differentiation",
+     "Integration",
+     "Maxima",
+     "Minima",
+     "Optimization"
+    ]
+   },
+   {
+    "name": "Programming, Data Structures and Algorithms",
+    "chapters": [
+     "Python",
+     "Stacks",
+     "Queues",
+     "Linked Lists",
+     "Trees",
+     "Hash Tables",
+     "Searching",
+     "Sorting",
+     "Graph Algorithms"
+    ]
+   },
+   {
+    "name": "Database Management and Warehousing",
+    "chapters": [
+     "ER Model",
+     "Relational Algebra",
+     "SQL",
+     "Normalization",
+     "Indexing",
+     "Data Transformation",
+     "Data Warehousing"
+    ]
+   },
+   {
+    "name": "Machine Learning",
+    "chapters": [
+     "Regression",
+     "Classification",
+     "KNN",
+     "Naive Bayes",
+     "SVM",
+     "Decision Trees",
+     "Neural Networks",
+     "Clustering",
+     "PCA"
+    ]
+   },
+   {
+    "name": "Artificial Intelligence",
+    "chapters": [
+     "Search Algorithms",
+     "Adversarial Search",
+     "Logic",
+     "Reasoning",
+     "Probabilistic Inference"
+    ]
+   }
+  ],
+  "EC": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Probability and Statistics"
+    ]
+   },
+   {
+    "name": "Networks",
+    "chapters": [
+     "Circuit Analysis",
+     "Network Theorems",
+     "Transient Analysis",
+     "AC Circuits",
+     "Resonance",
+     "Two-Port Networks"
+    ]
+   },
+   {
+    "name": "Signals and Systems",
+    "chapters": [
+     "Continuous and Discrete Signals",
+     "Fourier Series",
+     "Fourier Transform",
+     "Laplace Transform",
+     "Z-Transform",
+     "Sampling"
+    ]
+   },
+   {
+    "name": "Electronic Devices",
+    "chapters": [
+     "Semiconductor Physics",
+     "Diodes",
+     "BJT",
+     "MOSFET",
+     "PN Junctions"
+    ]
+   },
+   {
+    "name": "Analog Circuits",
+    "chapters": [
+     "Amplifiers",
+     "Op-Amps",
+     "Feedback",
+     "Oscillators",
+     "Filters",
+     "Power Amplifiers"
+    ]
+   },
+   {
+    "name": "Digital Circuits",
+    "chapters": [
+     "Number Systems",
+     "Boolean Algebra",
+     "Logic Gates",
+     "Combinational Circuits",
+     "Sequential Circuits",
+     "ADC",
+     "DAC"
+    ]
+   },
+   {
+    "name": "Control Systems",
+    "chapters": [
+     "Feedback",
+     "Transfer Functions",
+     "Stability",
+     "Root Locus",
+     "Bode Plot",
+     "State-Space Analysis"
+    ]
+   },
+   {
+    "name": "Communications",
+    "chapters": [
+     "Analog Communication",
+     "Digital Communication",
+     "Modulation",
+     "Noise",
+     "Information Theory"
+    ]
+   },
+   {
+    "name": "Electromagnetics",
+    "chapters": [
+     "Electrostatics",
+     "Magnetostatics",
+     "Maxwell's Equations",
+     "Wave Propagation",
+     "Transmission Lines",
+     "Antennas"
+    ]
+   }
+  ],
+  "EE": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Probability",
+     "Statistics"
+    ]
+   },
+   {
+    "name": "Electric Circuits",
+    "chapters": [
+     "Circuit Laws",
+     "Network Theorems",
+     "AC Circuits",
+     "Transient Analysis",
+     "Resonance"
+    ]
+   },
+   {
+    "name": "Electromagnetic Fields",
+    "chapters": [
+     "Electric Fields",
+     "Magnetic Fields",
+     "Maxwell's Equations",
+     "Electromagnetic Waves"
+    ]
+   },
+   {
+    "name": "Signals and Systems",
+    "chapters": [
+     "Signal Analysis",
+     "Fourier Transform",
+     "Laplace Transform",
+     "Z-Transform",
+     "Sampling"
+    ]
+   },
+   {
+    "name": "Electrical Machines",
+    "chapters": [
+     "Transformers",
+     "DC Machines",
+     "Induction Motors",
+     "Synchronous Machines"
+    ]
+   },
+   {
+    "name": "Power Systems",
+    "chapters": [
+     "Power Generation",
+     "Transmission",
+     "Distribution",
+     "Load Flow",
+     "Fault Analysis",
+     "Protection",
+     "Stability"
+    ]
+   },
+   {
+    "name": "Control Systems",
+    "chapters": [
+     "Feedback",
+     "Stability",
+     "Controllers",
+     "Root Locus",
+     "Frequency Response",
+     "State-Space"
+    ]
+   },
+   {
+    "name": "Electrical and Electronic Measurements",
+    "chapters": [
+     "Measuring Instruments",
+     "Errors",
+     "Bridges",
+     "Transducers",
+     "Digital Instruments"
+    ]
+   },
+   {
+    "name": "Analog and Digital Electronics",
+    "chapters": [
+     "Diodes",
+     "Transistors",
+     "Op-Amps",
+     "Logic Gates",
+     "Counters",
+     "Flip-Flops"
+    ]
+   },
+   {
+    "name": "Power Electronics",
+    "chapters": [
+     "Rectifiers",
+     "Inverters",
+     "Choppers",
+     "Converters",
+     "Semiconductor Switching Devices"
+    ]
+   }
+  ],
+  "ES": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Mathematics and Basic Sciences",
+    "chapters": [
+     "Mathematics",
+     "Statistics",
+     "Chemistry",
+     "Physics"
+    ]
+   },
+   {
+    "name": "Environmental Chemistry",
+    "chapters": [
+     "Chemical Equilibrium",
+     "Water Chemistry",
+     "Atmospheric Chemistry",
+     "Soil Chemistry"
+    ]
+   },
+   {
+    "name": "Environmental Microbiology",
+    "chapters": [
+     "Microorganisms",
+     "Microbial Growth",
+     "Biological Treatment",
+     "Microbial Processes"
+    ]
+   },
+   {
+    "name": "Water Resources and Environmental Hydraulics",
+    "chapters": [
+     "Hydrology",
+     "Fluid Mechanics",
+     "Groundwater",
+     "Water Supply"
+    ]
+   },
+   {
+    "name": "Water and Wastewater Treatment",
+    "chapters": [
+     "Water Quality",
+     "Treatment Processes",
+     "Wastewater Management",
+     "Sludge Treatment"
+    ]
+   },
+   {
+    "name": "Air Pollution",
+    "chapters": [
+     "Pollutants",
+     "Atmospheric Dispersion",
+     "Air Quality",
+     "Pollution Control"
+    ]
+   },
+   {
+    "name": "Solid and Hazardous Waste Management",
+    "chapters": [
+     "Waste Generation",
+     "Collection",
+     "Treatment",
+     "Recycling",
+     "Disposal"
+    ]
+   },
+   {
+    "name": "Environmental Management",
+    "chapters": [
+     "Environmental Impact Assessment",
+     "Environmental Laws",
+     "Risk Assessment",
+     "Sustainability"
+    ]
+   },
+   {
+    "name": "Climate and Environmental Systems",
+    "chapters": [
+     "Climate Change",
+     "Ecosystems",
+     "Natural Resources",
+     "Energy and Environment"
+    ]
+   }
+  ],
+  "EY": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Ecological Principles",
+    "chapters": [
+     "Organisms",
+     "Adaptation",
+     "Population Ecology",
+     "Community Ecology"
+    ]
+   },
+   {
+    "name": "Ecosystem Ecology",
+    "chapters": [
+     "Ecosystem Structure",
+     "Energy Flow",
+     "Nutrient Cycles",
+     "Productivity"
+    ]
+   },
+   {
+    "name": "Biodiversity",
+    "chapters": [
+     "Species Diversity",
+     "Biodiversity Patterns",
+     "Conservation",
+     "Threats to Biodiversity"
+    ]
+   },
+   {
+    "name": "Evolution",
+    "chapters": [
+     "Natural Selection",
+     "Genetic Drift",
+     "Speciation",
+     "Population Genetics",
+     "Evolutionary Biology"
+    ]
+   },
+   {
+    "name": "Behavioural Ecology",
+    "chapters": [
+     "Animal Behaviour",
+     "Social Behaviour",
+     "Foraging",
+     "Mating Systems"
+    ]
+   },
+   {
+    "name": "Conservation Biology",
+    "chapters": [
+     "Conservation Strategies",
+     "Protected Areas",
+     "Wildlife Management",
+     "Restoration Ecology"
+    ]
+   }
+  ],
+  "GE": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Probability",
+     "Statistics",
+     "Numerical Methods"
+    ]
+   },
+   {
+    "name": "Surveying",
+    "chapters": [
+     "Plane Surveying",
+     "Geodetic Surveying",
+     "Levelling",
+     "Traversing",
+     "Total Station"
+    ]
+   },
+   {
+    "name": "Geomatics",
+    "chapters": [
+     "Coordinate Systems",
+     "Geodesy",
+     "GNSS",
+     "Positioning"
+    ]
+   },
+   {
+    "name": "Photogrammetry",
+    "chapters": [
+     "Aerial Photography",
+     "Image Geometry",
+     "Stereo Photogrammetry",
+     "Digital Photogrammetry"
+    ]
+   },
+   {
+    "name": "Remote Sensing",
+    "chapters": [
+     "Electromagnetic Radiation",
+     "Sensors",
+     "Satellite Imagery",
+     "Image Interpretation"
+    ]
+   },
+   {
+    "name": "GIS and Cartography",
+    "chapters": [
+     "Spatial Data",
+     "Raster and Vector Data",
+     "Spatial Analysis",
+     "Map Projections",
+     "Thematic Mapping"
+    ]
+   }
+  ],
+  "GG": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Common Geology and Geophysics",
+    "chapters": [
+     "Earth Structure",
+     "Plate Tectonics",
+     "Earth Surface Processes",
+     "Structural Geology",
+     "Mineralogy",
+     "Rocks",
+     "Stratigraphy",
+     "Remote Sensing",
+     "Hydrogeology"
+    ]
+   },
+   {
+    "name": "Advanced Geology",
+    "chapters": [
+     "Geomorphology",
+     "Structural Geology",
+     "Crystallography",
+     "Mineralogy",
+     "Geochemistry",
+     "Igneous Petrology",
+     "Sedimentology",
+     "Metamorphic Petrology",
+     "Paleontology",
+     "Stratigraphy",
+     "Resource Geology",
+     "Engineering Geology",
+     "Hydrogeology"
+    ]
+   },
+   {
+    "name": "Advanced Geophysics",
+    "chapters": [
+     "Heat Flow",
+     "Geodesy",
+     "Seismology",
+     "Earthquake Seismology",
+     "Gravity",
+     "Magnetic Methods",
+     "Electrical Methods",
+     "Electromagnetic Methods",
+     "Seismic Methods",
+     "Reservoir Geophysics",
+     "Signal Processing",
+     "Well Logging",
+     "Geophysical Inversion"
+    ]
+   }
+  ],
+  "IN": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Complex Variables",
+     "Probability",
+     "Statistics",
+     "Numerical Methods"
+    ]
+   },
+   {
+    "name": "Electricity and Magnetism",
+    "chapters": [
+     "Electric Fields",
+     "Magnetic Fields",
+     "Coulomb's Law",
+     "Gauss's Law",
+     "Maxwell's Equations"
+    ]
+   },
+   {
+    "name": "Electrical Circuits and Machines",
+    "chapters": [
+     "Circuit Analysis",
+     "AC Circuits",
+     "Network Theorems",
+     "Transformers",
+     "Motors",
+     "Converters"
+    ]
+   },
+   {
+    "name": "Signals and Systems",
+    "chapters": [
+     "Fourier Series",
+     "Laplace Transform",
+     "Z-Transform",
+     "DFT",
+     "FFT",
+     "Filters"
+    ]
+   },
+   {
+    "name": "Control Systems",
+    "chapters": [
+     "Feedback",
+     "Stability",
+     "PID Controllers",
+     "Bode Plot",
+     "Root Locus",
+     "PLC",
+     "DCS"
+    ]
+   },
+   {
+    "name": "Analog Electronics",
+    "chapters": [
+     "Diodes",
+     "BJT",
+     "MOSFET",
+     "Op-Amps",
+     "Amplifiers",
+     "Oscillators",
+     "Filters"
+    ]
+   },
+   {
+    "name": "Digital Electronics",
+    "chapters": [
+     "Number Systems",
+     "Boolean Algebra",
+     "Logic Circuits",
+     "Flip-Flops",
+     "Counters",
+     "ADC",
+     "DAC",
+     "Embedded Systems"
+    ]
+   },
+   {
+    "name": "Measurements",
+    "chapters": [
+     "Measurement Errors",
+     "Bridges",
+     "Multimeters",
+     "Oscilloscopes",
+     "Power Measurement",
+     "Frequency Measurement"
+    ]
+   },
+   {
+    "name": "Sensors and Industrial Instrumentation",
+    "chapters": [
+     "Sensors",
+     "Transducers",
+     "Pressure Measurement",
+     "Flow Measurement",
+     "Temperature Measurement",
+     "Level Measurement",
+     "pH Measurement"
+    ]
+   },
+   {
+    "name": "Communication and Optical Instrumentation",
+    "chapters": [
+     "Modulation",
+     "Demodulation",
+     "Transmitters",
+     "Receivers",
+     "Optical Sensors",
+     "Spectrometers"
+    ]
+   }
+  ],
+  "MA": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Calculus",
+    "chapters": [
+     "Multivariable Calculus",
+     "Partial Derivatives",
+     "Multiple Integrals",
+     "Vector Calculus"
+    ]
+   },
+   {
+    "name": "Linear Algebra",
+    "chapters": [
+     "Vector Spaces",
+     "Linear Transformations",
+     "Eigenvalues",
+     "Eigenvectors",
+     "Matrices",
+     "Quadratic Forms"
+    ]
+   },
+   {
+    "name": "Real Analysis",
+    "chapters": [
+     "Metric Spaces",
+     "Continuity",
+     "Sequences",
+     "Series",
+     "Differentiability",
+     "Integration"
+    ]
+   },
+   {
+    "name": "Complex Analysis",
+    "chapters": [
+     "Analytic Functions",
+     "Cauchy Theorems",
+     "Taylor Series",
+     "Laurent Series",
+     "Residues"
+    ]
+   },
+   {
+    "name": "Ordinary Differential Equations",
+    "chapters": [
+     "First Order ODEs",
+     "Higher Order ODEs",
+     "Linear Systems",
+     "Boundary Value Problems"
+    ]
+   },
+   {
+    "name": "Partial Differential Equations",
+    "chapters": [
+     "Wave Equation",
+     "Heat Equation",
+     "Laplace Equation",
+     "Boundary Value Problems"
+    ]
+   },
+   {
+    "name": "Algebra",
+    "chapters": [
+     "Groups",
+     "Rings",
+     "Fields",
+     "Subgroups",
+     "Homomorphisms"
+    ]
+   },
+   {
+    "name": "Functional Analysis",
+    "chapters": [
+     "Normed Spaces",
+     "Banach Spaces",
+     "Hilbert Spaces",
+     "Linear Operators"
+    ]
+   },
+   {
+    "name": "Numerical Analysis",
+    "chapters": [
+     "Numerical Solutions",
+     "Interpolation",
+     "Approximation",
+     "Numerical Integration"
+    ]
+   },
+   {
+    "name": "Topology",
+    "chapters": [
+     "Metric and Topological Spaces",
+     "Compactness",
+     "Connectedness"
+    ]
+   },
+   {
+    "name": "Linear Programming",
+    "chapters": [
+     "Optimization",
+     "Simplex Method",
+     "Duality"
+    ]
+   }
+  ],
+  "ME": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Probability and Statistics"
+    ]
+   },
+   {
+    "name": "Applied Mechanics and Design",
+    "chapters": [
+     "Engineering Mechanics",
+     "Strength of Materials",
+     "Theory of Machines",
+     "Vibrations",
+     "Machine Design"
+    ]
+   },
+   {
+    "name": "Fluid Mechanics",
+    "chapters": [
+     "Fluid Properties",
+     "Fluid Statics",
+     "Fluid Dynamics",
+     "Flow Through Pipes",
+     "Boundary Layers"
+    ]
+   },
+   {
+    "name": "Thermal Sciences",
+    "chapters": [
+     "Thermodynamics",
+     "Heat Transfer",
+     "Refrigeration",
+     "Air Conditioning",
+     "Combustion"
+    ]
+   },
+   {
+    "name": "Manufacturing Engineering",
+    "chapters": [
+     "Casting",
+     "Forming",
+     "Welding",
+     "Machining",
+     "CNC",
+     "Additive Manufacturing"
+    ]
+   },
+   {
+    "name": "Industrial Engineering",
+    "chapters": [
+     "Production Planning",
+     "Inventory Control",
+     "Operations Research",
+     "Quality Control",
+     "Optimization"
+    ]
+   }
+  ],
+  "MN": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Probability and Statistics"
+    ]
+   },
+   {
+    "name": "Mine Development and Surveying",
+    "chapters": [
+     "Mine Planning",
+     "Mine Surveying",
+     "Shaft Sinking",
+     "Mine Openings"
+    ]
+   },
+   {
+    "name": "Mining Geology",
+    "chapters": [
+     "Mineral Deposits",
+     "Rock Properties",
+     "Geological Structures",
+     "Ore Reserves"
+    ]
+   },
+   {
+    "name": "Mining Methods",
+    "chapters": [
+     "Surface Mining",
+     "Underground Mining",
+     "Stoping",
+     "Drilling",
+     "Blasting"
+    ]
+   },
+   {
+    "name": "Ground Control",
+    "chapters": [
+     "Rock Mechanics",
+     "Rock Mass Classification",
+     "Slope Stability",
+     "Mine Supports"
+    ]
+   },
+   {
+    "name": "Mine Ventilation",
+    "chapters": [
+     "Airflow",
+     "Ventilation Networks",
+     "Mine Gases",
+     "Dust Control"
+    ]
+   },
+   {
+    "name": "Mine Environment and Safety",
+    "chapters": [
+     "Mine Hazards",
+     "Safety Management",
+     "Mine Legislation",
+     "Occupational Health"
+    ]
+   },
+   {
+    "name": "Mine Machinery",
+    "chapters": [
+     "Drilling Equipment",
+     "Haulage",
+     "Excavation Machinery",
+     "Pumps",
+     "Winding Systems"
+    ]
+   }
+  ],
+  "MT": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Probability and Statistics"
+    ]
+   },
+   {
+    "name": "Thermodynamics",
+    "chapters": [
+     "Laws of Thermodynamics",
+     "Chemical Equilibrium",
+     "Phase Equilibria"
+    ]
+   },
+   {
+    "name": "Transport Phenomena",
+    "chapters": [
+     "Heat Transfer",
+     "Mass Transfer",
+     "Fluid Flow"
+    ]
+   },
+   {
+    "name": "Physical Metallurgy",
+    "chapters": [
+     "Crystal Structure",
+     "Defects",
+     "Phase Diagrams",
+     "Diffusion",
+     "Solidification"
+    ]
+   },
+   {
+    "name": "Mechanical Metallurgy",
+    "chapters": [
+     "Stress",
+     "Strain",
+     "Plastic Deformation",
+     "Fracture",
+     "Fatigue",
+     "Creep"
+    ]
+   },
+   {
+    "name": "Extractive Metallurgy",
+    "chapters": [
+     "Mineral Processing",
+     "Pyrometallurgy",
+     "Hydrometallurgy",
+     "Electrometallurgy"
+    ]
+   },
+   {
+    "name": "Manufacturing Processes",
+    "chapters": [
+     "Casting",
+     "Forming",
+     "Welding",
+     "Powder Metallurgy"
+    ]
+   },
+   {
+    "name": "Materials Characterization",
+    "chapters": [
+     "Microscopy",
+     "X-Ray Diffraction",
+     "Mechanical Testing",
+     "Material Analysis"
+    ]
+   }
+  ],
+  "NM": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Probability",
+     "Statistics"
+    ]
+   },
+   {
+    "name": "Fluid Mechanics",
+    "chapters": [
+     "Fluid Properties",
+     "Hydrostatics",
+     "Hydrodynamics",
+     "Viscous Flow"
+    ]
+   },
+   {
+    "name": "Naval Architecture",
+    "chapters": [
+     "Ship Geometry",
+     "Hydrostatics",
+     "Stability",
+     "Buoyancy",
+     "Resistance",
+     "Propulsion"
+    ]
+   },
+   {
+    "name": "Marine Structures",
+    "chapters": [
+     "Structural Analysis",
+     "Ship Strength",
+     "Structural Design",
+     "Fatigue"
+    ]
+   },
+   {
+    "name": "Marine Engineering",
+    "chapters": [
+     "Marine Engines",
+     "Boilers",
+     "Propulsion Machinery",
+     "Auxiliary Systems"
+    ]
+   },
+   {
+    "name": "Ship Design and Construction",
+    "chapters": [
+     "Ship Types",
+     "Design Principles",
+     "Shipbuilding",
+     "Materials",
+     "Welding"
+    ]
+   },
+   {
+    "name": "Marine Hydrodynamics",
+    "chapters": [
+     "Waves",
+     "Ship Motions",
+     "Manoeuvring",
+     "Seakeeping"
+    ]
+   },
+   {
+    "name": "Marine Systems",
+    "chapters": [
+     "Steering",
+     "Pumps",
+     "Piping",
+     "Electrical Systems",
+     "Safety"
+    ]
+   }
+  ],
+  "PE": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Probability",
+     "Statistics"
+    ]
+   },
+   {
+    "name": "Petroleum Geology",
+    "chapters": [
+     "Sedimentary Basins",
+     "Source Rocks",
+     "Reservoir Rocks",
+     "Traps",
+     "Petroleum Exploration"
+    ]
+   },
+   {
+    "name": "Fluid Mechanics",
+    "chapters": [
+     "Fluid Properties",
+     "Fluid Flow",
+     "Multiphase Flow",
+     "Pipe Flow"
+    ]
+   },
+   {
+    "name": "Thermodynamics",
+    "chapters": [
+     "Phase Behaviour",
+     "PVT Properties",
+     "Gas Laws",
+     "Phase Equilibrium"
+    ]
+   },
+   {
+    "name": "Drilling Engineering",
+    "chapters": [
+     "Drilling Rigs",
+     "Drilling Fluids",
+     "Well Design",
+     "Casing",
+     "Cementing",
+     "Well Control"
+    ]
+   },
+   {
+    "name": "Reservoir Engineering",
+    "chapters": [
+     "Reservoir Properties",
+     "Material Balance",
+     "Fluid Displacement",
+     "Reservoir Simulation"
+    ]
+   },
+   {
+    "name": "Production Engineering",
+    "chapters": [
+     "Well Completion",
+     "Artificial Lift",
+     "Production Optimization",
+     "Well Testing"
+    ]
+   },
+   {
+    "name": "Formation Evaluation",
+    "chapters": [
+     "Well Logging",
+     "Log Interpretation",
+     "Porosity",
+     "Permeability",
+     "Saturation"
+    ]
+   },
+   {
+    "name": "Petroleum Economics",
+    "chapters": [
+     "Project Evaluation",
+     "Production Costs",
+     "Economic Analysis"
+    ]
+   }
+  ],
+  "PH": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Mathematical Physics",
+    "chapters": [
+     "Vector Calculus",
+     "Linear Algebra",
+     "Differential Equations",
+     "Complex Analysis",
+     "Fourier Analysis"
+    ]
+   },
+   {
+    "name": "Classical Mechanics",
+    "chapters": [
+     "Newtonian Mechanics",
+     "Lagrangian Mechanics",
+     "Hamiltonian Mechanics",
+     "Oscillations"
+    ]
+   },
+   {
+    "name": "Electromagnetic Theory",
+    "chapters": [
+     "Electrostatics",
+     "Magnetostatics",
+     "Maxwell's Equations",
+     "Electromagnetic Waves"
+    ]
+   },
+   {
+    "name": "Quantum Mechanics",
+    "chapters": [
+     "Wave Functions",
+     "Schrödinger Equation",
+     "Angular Momentum",
+     "Perturbation Theory"
+    ]
+   },
+   {
+    "name": "Thermodynamics and Statistical Physics",
+    "chapters": [
+     "Laws of Thermodynamics",
+     "Entropy",
+     "Statistical Ensembles",
+     "Partition Functions"
+    ]
+   },
+   {
+    "name": "Atomic and Molecular Physics",
+    "chapters": [
+     "Atomic Spectra",
+     "Molecular Spectra",
+     "Zeeman Effect",
+     "Raman Effect",
+     "Spectroscopy"
+    ]
+   },
+   {
+    "name": "Solid State Physics",
+    "chapters": [
+     "Crystal Structure",
+     "Band Theory",
+     "Semiconductors",
+     "Magnetism",
+     "Superconductivity"
+    ]
+   },
+   {
+    "name": "Nuclear and Particle Physics",
+    "chapters": [
+     "Nuclear Models",
+     "Radioactivity",
+     "Nuclear Reactions",
+     "Elementary Particles"
+    ]
+   },
+   {
+    "name": "Electronics",
+    "chapters": [
+     "Diodes",
+     "Transistors",
+     "Amplifiers",
+     "Oscillators",
+     "Digital Circuits",
+     "ADC",
+     "DAC"
+    ]
+   }
+  ],
+  "PI": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Probability",
+     "Statistics"
+    ]
+   },
+   {
+    "name": "General Engineering",
+    "chapters": [
+     "Engineering Mechanics",
+     "Strength of Materials",
+     "Materials Science",
+     "Thermodynamics"
+    ]
+   },
+   {
+    "name": "Manufacturing Processes",
+    "chapters": [
+     "Casting",
+     "Forming",
+     "Welding",
+     "Machining",
+     "Non-Traditional Machining"
+    ]
+   },
+   {
+    "name": "Machining and Machine Tools",
+    "chapters": [
+     "Cutting Mechanics",
+     "Tool Wear",
+     "Tool Life",
+     "Machine Tool Design",
+     "CNC"
+    ]
+   },
+   {
+    "name": "Metrology and Inspection",
+    "chapters": [
+     "Measurement",
+     "Limits and Fits",
+     "Gauges",
+     "Quality Inspection",
+     "Surface Finish"
+    ]
+   },
+   {
+    "name": "Computer Integrated Manufacturing",
+    "chapters": [
+     "CAD",
+     "CAM",
+     "CNC",
+     "Automation",
+     "Robotics",
+     "Flexible Manufacturing"
+    ]
+   },
+   {
+    "name": "Industrial Engineering",
+    "chapters": [
+     "Production Planning",
+     "Inventory",
+     "Scheduling",
+     "Facility Layout",
+     "Operations Research"
+    ]
+   },
+   {
+    "name": "Operations Management",
+    "chapters": [
+     "Quality Control",
+     "Reliability",
+     "Maintenance",
+     "Project Management",
+     "Supply Chain"
+    ]
+   }
+  ],
+  "RA": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Engineering Mathematics",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Probability",
+     "Statistics"
+    ]
+   },
+   {
+    "name": "Mechanics and Dynamics",
+    "chapters": [
+     "Engineering Mechanics",
+     "Kinematics",
+     "Dynamics",
+     "Rigid Body Motion"
+    ]
+   },
+   {
+    "name": "Robot Kinematics",
+    "chapters": [
+     "Coordinate Transformations",
+     "Forward Kinematics",
+     "Inverse Kinematics",
+     "Jacobian"
+    ]
+   },
+   {
+    "name": "Robot Dynamics and Control",
+    "chapters": [
+     "Robot Dynamics",
+     "Trajectory Planning",
+     "Feedback Control",
+     "Motion Control"
+    ]
+   },
+   {
+    "name": "Sensors and Actuators",
+    "chapters": [
+     "Position Sensors",
+     "Force Sensors",
+     "Vision Sensors",
+     "Motors",
+     "Actuators"
+    ]
+   },
+   {
+    "name": "Robot Manipulators",
+    "chapters": [
+     "Robot Configurations",
+     "End Effectors",
+     "Workspace",
+     "Motion Planning"
+    ]
+   },
+   {
+    "name": "Automation Systems",
+    "chapters": [
+     "PLC",
+     "Industrial Automation",
+     "Manufacturing Automation",
+     "Control Systems"
+    ]
+   },
+   {
+    "name": "Computer Science and AI",
+    "chapters": [
+     "Programming",
+     "Algorithms",
+     "Computer Vision",
+     "Machine Learning",
+     "AI for Robotics"
+    ]
+   }
+  ],
+  "ST": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "Probability",
+    "chapters": [
+     "Random Variables",
+     "Probability Distributions",
+     "Conditional Probability",
+     "Joint Distributions"
+    ]
+   },
+   {
+    "name": "Statistical Inference",
+    "chapters": [
+     "Estimation",
+     "Hypothesis Testing",
+     "Confidence Intervals",
+     "Likelihood"
+    ]
+   },
+   {
+    "name": "Linear Models",
+    "chapters": [
+     "Regression",
+     "ANOVA",
+     "Design of Experiments"
+    ]
+   },
+   {
+    "name": "Stochastic Processes",
+    "chapters": [
+     "Markov Chains",
+     "Poisson Processes",
+     "Renewal Processes"
+    ]
+   },
+   {
+    "name": "Sampling Theory",
+    "chapters": [
+     "Sampling Methods",
+     "Estimation",
+     "Sampling Distributions"
+    ]
+   },
+   {
+    "name": "Multivariate Analysis",
+    "chapters": [
+     "Multivariate Distributions",
+     "Principal Component Analysis",
+     "Discriminant Analysis"
+    ]
+   },
+   {
+    "name": "Time Series",
+    "chapters": [
+     "Stationarity",
+     "Autocorrelation",
+     "AR Models",
+     "MA Models",
+     "ARMA Models"
+    ]
+   },
+   {
+    "name": "Operations Research",
+    "chapters": [
+     "Linear Programming",
+     "Optimization",
+     "Decision Theory"
+    ]
+   },
+   {
+    "name": "Numerical Methods",
+    "chapters": [
+     "Numerical Integration",
+     "Statistical Computation",
+     "Simulation"
+    ]
+   }
+  ],
+  "XE": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "XE0 - Engineering Mathematics (Compulsory)",
+    "chapters": [
+     "Linear Algebra",
+     "Calculus",
+     "Differential Equations",
+     "Vector Calculus",
+     "Probability",
+     "Numerical Methods"
+    ]
+   },
+   {
+    "name": "XE1 - Fluid Mechanics (Optional)",
+    "chapters": [
+     "Fluid Statics",
+     "Fluid Dynamics",
+     "Flow Through Pipes",
+     "Boundary Layers",
+     "Turbulent Flow"
+    ]
+   },
+   {
+    "name": "XE2 - Materials Science (Optional)",
+    "chapters": [
+     "Crystal Structure",
+     "Defects",
+     "Phase Diagrams",
+     "Diffusion",
+     "Mechanical Properties",
+     "Material Processing"
+    ]
+   },
+   {
+    "name": "XE3 - Solid Mechanics (Optional)",
+    "chapters": [
+     "Stress",
+     "Strain",
+     "Elasticity",
+     "Bending",
+     "Torsion",
+     "Failure Theories",
+     "Structural Analysis"
+    ]
+   },
+   {
+    "name": "XE4 - Thermodynamics (Optional)",
+    "chapters": [
+     "Laws of Thermodynamics",
+     "Properties of Pure Substances",
+     "Thermodynamic Cycles",
+     "Entropy"
+    ]
+   },
+   {
+    "name": "XE5 - Polymer Science and Engineering (Optional)",
+    "chapters": [
+     "Polymer Chemistry",
+     "Polymerization",
+     "Polymer Structure",
+     "Properties",
+     "Processing"
+    ]
+   },
+   {
+    "name": "XE6 - Food Technology (Optional)",
+    "chapters": [
+     "Food Chemistry",
+     "Food Microbiology",
+     "Food Processing",
+     "Preservation",
+     "Food Engineering"
+    ]
+   },
+   {
+    "name": "XE7 - Atmospheric and Oceanic Sciences (Optional)",
+    "chapters": [
+     "Atmospheric Physics",
+     "Weather",
+     "Climate",
+     "Ocean Circulation",
+     "Ocean Waves"
+    ]
+   },
+   {
+    "name": "XE8 - Energy Science (Optional)",
+    "chapters": [
+     "Energy Resources",
+     "Solar Energy",
+     "Wind Energy",
+     "Biomass",
+     "Energy Conversion",
+     "Energy Storage"
+    ]
+   },
+   {
+    "name": "XE9 - Textile Engineering and Fibre Science (Optional)",
+    "chapters": [
+     "Fibre Science",
+     "Yarn Manufacturing",
+     "Fabric Manufacturing",
+     "Textile Testing",
+     "Textile Processing"
+    ]
+   }
+  ],
+  "XH": [
+   {
+    "name": "XH0 - Reasoning and Comprehension (Compulsory)",
+    "chapters": [
+     "Verbal Reasoning",
+     "Analytical Reasoning",
+     "Logical Reasoning",
+     "Reading Comprehension"
+    ]
+   },
+   {
+    "name": "XH1 - Economics (Optional)",
+    "chapters": [
+     "Microeconomics",
+     "Macroeconomics",
+     "Mathematical Economics",
+     "Statistics",
+     "Econometrics",
+     "Development Economics",
+     "Indian Economy"
+    ]
+   },
+   {
+    "name": "XH2 - English (Optional)",
+    "chapters": [
+     "Literary Theory",
+     "British Literature",
+     "American Literature",
+     "Indian Writing in English",
+     "Linguistics",
+     "Criticism"
+    ]
+   },
+   {
+    "name": "XH3 - Linguistics (Optional)",
+    "chapters": [
+     "Phonetics",
+     "Phonology",
+     "Morphology",
+     "Syntax",
+     "Semantics",
+     "Sociolinguistics",
+     "Psycholinguistics"
+    ]
+   },
+   {
+    "name": "XH4 - Philosophy (Optional)",
+    "chapters": [
+     "Logic",
+     "Ethics",
+     "Metaphysics",
+     "Epistemology",
+     "Indian Philosophy",
+     "Western Philosophy"
+    ]
+   },
+   {
+    "name": "XH5 - Psychology (Optional)",
+    "chapters": [
+     "Biological Psychology",
+     "Cognitive Psychology",
+     "Social Psychology",
+     "Developmental Psychology",
+     "Personality",
+     "Research Methods"
+    ]
+   },
+   {
+    "name": "XH6 - Sociology (Optional)",
+    "chapters": [
+     "Sociological Theory",
+     "Research Methods",
+     "Social Institutions",
+     "Social Stratification",
+     "Indian Society",
+     "Social Change"
+    ]
+   }
+  ],
+  "XL": [
+   {
+    "name": "General Aptitude",
+    "chapters": [
+     "Verbal Aptitude",
+     "Quantitative Aptitude",
+     "Analytical Aptitude",
+     "Spatial Aptitude"
+    ]
+   },
+   {
+    "name": "XL0 - Chemistry (Compulsory)",
+    "chapters": [
+     "Atomic Structure",
+     "Chemical Bonding",
+     "Thermodynamics",
+     "Chemical Equilibrium",
+     "Reaction Kinetics",
+     "Organic Chemistry",
+     "Inorganic Chemistry"
+    ]
+   },
+   {
+    "name": "XL1 - Biochemistry (Optional)",
+    "chapters": [
+     "Biomolecules",
+     "Enzymes",
+     "Metabolism",
+     "Molecular Biology",
+     "Bioenergetics",
+     "Protein Structure"
+    ]
+   },
+   {
+    "name": "XL2 - Botany (Optional)",
+    "chapters": [
+     "Plant Anatomy",
+     "Plant Physiology",
+     "Plant Taxonomy",
+     "Genetics",
+     "Plant Ecology",
+     "Plant Biotechnology"
+    ]
+   },
+   {
+    "name": "XL3 - Microbiology (Optional)",
+    "chapters": [
+     "Microbial Diversity",
+     "Microbial Physiology",
+     "Microbial Genetics",
+     "Immunology",
+     "Virology",
+     "Industrial Microbiology"
+    ]
+   },
+   {
+    "name": "XL4 - Zoology (Optional)",
+    "chapters": [
+     "Animal Diversity",
+     "Animal Physiology",
+     "Genetics",
+     "Developmental Biology",
+     "Ecology",
+     "Evolution"
+    ]
+   },
+   {
+    "name": "XL5 - Food Technology (Optional)",
+    "chapters": [
+     "Food Chemistry",
+     "Food Microbiology",
+     "Food Processing",
+     "Food Preservation",
+     "Food Engineering",
+     "Food Safety"
+    ]
+   }
+  ]
+ },
+ "CAT": {
+  "": [
+   {
+    "name": "VARC - Verbal Ability and Reading Comprehension",
+    "chapters": [
+     "Reading Comprehension",
+     "Para Jumbles",
+     "Para Summary",
+     "Odd Sentence Out",
+     "Sentence Completion",
+     "Vocabulary in Context"
+    ]
+   },
+   {
+    "name": "DILR - Data Interpretation and Logical Reasoning",
+    "chapters": [
+     "Tables",
+     "Bar Graphs",
+     "Line Graphs",
+     "Pie Charts",
+     "Caselets",
+     "Seating Arrangements",
+     "Grouping and Selection",
+     "Games and Tournaments",
+     "Routes and Networks",
+     "Venn Diagrams",
+     "Logical Puzzles"
+    ]
+   },
+   {
+    "name": "QA - Quantitative Ability",
+    "chapters": [
+     "Number System",
+     "Arithmetic",
+     "Percentages",
+     "Ratio and Proportion",
+     "Profit and Loss",
+     "Simple and Compound Interest",
+     "Time and Work",
+     "Time Speed and Distance",
+     "Algebra",
+     "Geometry",
+     "Mensuration",
+     "Modern Mathematics"
+    ]
+   }
+  ]
+ }
+}

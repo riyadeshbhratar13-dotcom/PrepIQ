@@ -39,6 +39,13 @@ public class MockTest {
     @Column(name = "total_questions")
     private Integer totalQuestions;
 
+    // Nullable: rows saved before exam tagging map their exam from examId
+    @Column(name = "exam_name")
+    private String examName;
+
+    @Column(name = "variant")
+    private String variant;
+
     @Column(name = "taken_at")
     private LocalDateTime takenAt = LocalDateTime.now();
 }
