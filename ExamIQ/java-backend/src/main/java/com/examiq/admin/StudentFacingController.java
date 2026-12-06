@@ -3,6 +3,8 @@ package com.examiq.admin;
 import com.examiq.model.User;
 import com.examiq.service.AuthTokenService;
 import com.examiq.service.ExamAccess;
+import com.examiq.student.ExamVariants;
+import com.examiq.student.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -33,6 +35,9 @@ public class StudentFacingController {
     @Autowired
     private ExamAccess access;
 
+    @Autowired
+    private StudentService student;
+
     @Value("${examiq.ai.event.key:}")
     private String eventKey;
 
@@ -57,9 +62,16 @@ public class StudentFacingController {
                 u.setEnrolledExam(enrolled);          // keep the original enrollment (also saves it for older accounts)
             }
         }
+        // MHT CET group / GATE paper: validated, remembered per exam, never touches other exams' data
+        String variant = ExamVariants.resolve(name, Db.opt(body, "variant") != null ? Db.opt(body, "variant")
+                : ExamVariants.hasVariants(name) ? student.savedVariant(u.getId(), name) : null);
+        student.saveVariant(u.getId(), name, variant);
         u.setSelectedExam(name);
         db.save(u);
-        return accessView(u);
+        Map<String, Object> view = accessView(u);
+        view.put("variant", variant);
+        view.put("variantOptions", ExamVariants.options(name));
+        return view;
     }
 
     @GetMapping("/me/access")

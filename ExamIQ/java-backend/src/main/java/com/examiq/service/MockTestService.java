@@ -130,7 +130,14 @@ public class MockTestService {
     }
 
     public MockTest saveResult(Long userId, Long examId, int score, int correct, int wrong, int unattempted, int totalQuestions) {
+        return saveResult(userId, examId, null, null, score, correct, wrong, unattempted, totalQuestions);
+    }
+
+    public MockTest saveResult(Long userId, Long examId, String examName, String variant,
+                               int score, int correct, int wrong, int unattempted, int totalQuestions) {
         MockTest mockTest = new MockTest();
+        mockTest.setExamName(examName);
+        mockTest.setVariant(variant);
         mockTest.setUserId(userId);
         mockTest.setExamId(examId);
         mockTest.setScore(score);

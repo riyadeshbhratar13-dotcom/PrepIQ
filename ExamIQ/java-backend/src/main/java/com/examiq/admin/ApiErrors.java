@@ -47,6 +47,11 @@ public class ApiErrors {
                 .body(Map.of("code", "FILE_TOO_LARGE", "message", "This file is larger than 25 MB. Please choose a smaller file."));
     }
 
+    @ExceptionHandler(com.examiq.student.BadInput.class)
+    public ResponseEntity<?> handleBadInput(com.examiq.student.BadInput e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", String.valueOf(e.getMessage())));
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<?> handle(ResponseStatusException e) {
         return ResponseEntity.status(e.getStatusCode()).body(Map.of("message", String.valueOf(e.getReason())));

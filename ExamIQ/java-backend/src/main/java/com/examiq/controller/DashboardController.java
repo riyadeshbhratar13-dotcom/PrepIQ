@@ -5,7 +5,10 @@ import com.examiq.repository.ChapterProgressRepository;
 import com.examiq.repository.ExamRepository;
 import com.examiq.repository.MockTestRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.examiq.service.AuthTokenService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -26,11 +29,17 @@ public class DashboardController {
     @Autowired
     private ExamRepository examRepository;
 
+    @Autowired
+    private AuthTokenService auth;
+
+    /** Stats for the logged-in student only. A userId query parameter is ignored. */
     @GetMapping("/stats")
-    public ResponseEntity<?> getStats(@RequestParam(required = false) Long userId) {
-        List<MockTest> tests = (userId != null)
-            ? mockTestRepository.findByUserIdOrderByTakenAtDesc(userId)
-            : mockTestRepository.findAll();
+    public ResponseEntity<?> getStats(@RequestHeader(value = "X-Auth-Token", required = false) String token,
+                                      @RequestParam(required = false) Long userId) {
+        Long uid = auth.authenticateToken(null, token)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please log in again")).getId();
+        userId = uid;
+        List<MockTest> tests = mockTestRepository.findByUserIdOrderByTakenAtDesc(userId);
 
         long examsTaken = tests.size();
         long avgScore = examsTaken > 0
