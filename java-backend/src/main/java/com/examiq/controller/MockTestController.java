@@ -42,27 +42,58 @@ public class MockTestController {
         return u;
     }
 
+    private Long resolveExamId(Map<String, Object> request) {
+        Object rawId = request.get("examId");
+        Object rawName = request.get("examName");
+        if (rawId != null && !rawId.toString().isBlank()) {
+            try {
+                return Long.valueOf(rawId.toString().trim());
+            } catch (NumberFormatException e) {
+                throw new BadInput("examId must be a valid number");
+            }
+        }
+        if (rawName != null && !rawName.toString().isBlank()) {
+            String canon = ExamAccess.canonical(rawName.toString());
+            Long mapped = ExamAccess.mockBankId(canon);
+            if (mapped != null) return mapped;
+        }
+        return null;
+    }
+
     @PostMapping("/generate")
     public ResponseEntity<?> generateMockTest(@RequestHeader(value = "X-Auth-Token", required = false) String token,
                                               @RequestBody Map<String, Object> request) {
-        Long examId = request.get("examId") != null ? Long.valueOf(request.get("examId").toString()) : 1L;
-        guard(token, examId);
-        Integer questionCount = Integer.valueOf(request.getOrDefault("questionCount", 20).toString());
+        Long examId = resolveExamId(request);
+        if (examId == null) examId = 1L;
+        User u = guard(token, examId);
+        String exam = ExamAccess.examForBankId(examId);
+        String reqVariant = request.get("variant") == null ? null : request.get("variant").toString();
+        String variant = ExamVariants.hasVariants(exam)
+                ? ExamVariants.resolve(exam, (reqVariant == null || reqVariant.isBlank()) ? student.savedVariant(u.getId(), exam) : reqVariant)
+                : "";
+        int questionCount = intField(request, "questionCount", 20);
+        if (questionCount < 1 || questionCount > 100) {
+            throw new BadInput("questionCount must be between 1 and 100");
+        }
 
-        List<Map<String, Object>> questions = mockTestService.generateMockTest(examId, questionCount);
-        return ResponseEntity.ok(Map.of("questions", questions, "count", questions.size()));
+        List<Map<String, Object>> questions = mockTestService.generateMockTest(examId, questionCount, exam, variant);
+        return ResponseEntity.ok(Map.of("questions", questions, "count", questions.size(), "exam", exam, "variant", variant));
     }
 
     @PostMapping("/submit")
     public ResponseEntity<?> submitMockTest(@RequestHeader(value = "X-Auth-Token", required = false) String token,
                                             @RequestBody Map<String, Object> request) {
-        if (request.get("userId") == null || request.get("examId") == null) {
-            return ResponseEntity.badRequest().body(Map.of("message", "userId and examId are required"));
+        Long examId = resolveExamId(request);
+        if (examId == null) {
+            return ResponseEntity.badRequest().body(Map.of("message", "examId or examName is required"));
         }
-        Long examId = Long.valueOf(request.get("examId").toString());
-        Long userId = guard(token, examId).getId();   // never trust userId from the body
+        User u = guard(token, examId);   // never trust userId from the body
+        Long userId = u.getId();
         String exam = ExamAccess.examForBankId(examId);
-        String variant = ExamVariants.resolve(exam, request.get("variant") == null ? null : request.get("variant").toString());
+        String reqVariant = request.get("variant") == null ? null : request.get("variant").toString();
+        String variant = ExamVariants.hasVariants(exam)
+                ? ExamVariants.resolve(exam, (reqVariant == null || reqVariant.isBlank()) ? student.savedVariant(userId, exam) : reqVariant)
+                : ExamVariants.resolve(exam, reqVariant);
         int score = intField(request, "score", 0);
         int correct = intField(request, "correct", 0);
         int wrong = intField(request, "wrong", 0);

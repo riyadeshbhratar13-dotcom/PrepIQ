@@ -7,12 +7,14 @@ import com.examiq.repository.MockTestRepository;
 import com.examiq.service.ExamAccess;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
 /** Database side of the dashboard, settings, achievements and syllabus modules. Every query is scoped to one user id. */
 @Service
+@Transactional
 public class StudentService {
     @Autowired
     private Db db;
@@ -117,6 +119,7 @@ public class StudentService {
                 a.userId = userId;
                 a.achievementId = s.def().id();
                 db.save(a);
+                have.add(s.def().id());
             }
         }
         return statuses;
@@ -161,7 +164,11 @@ public class StudentService {
         List<GateSelection> l = db.list(GateSelection.class,
                 "select g from GateSelection g where g.userId = :u and g.paper = :p", "u", userId, "p", variant);
         Set<String> out = new LinkedHashSet<>();
-        if (!l.isEmpty() && l.get(0).sections != null && !l.get(0).sections.isBlank()) out.addAll(Arrays.asList(l.get(0).sections.split(",")));
+        if (!l.isEmpty() && l.get(0).sections != null && !l.get(0).sections.isBlank()) {
+            for (String code : l.get(0).sections.split(",")) {
+                if (!code.isBlank()) out.add(code.trim().toUpperCase());
+            }
+        }
         return out;
     }
 

@@ -61,6 +61,11 @@ class StudentLogicTest {
         assertEquals("Completed", Validation.status("Completed"));
         assertThrows(BadInput.class, () -> Validation.status("Done"));
         assertThrows(BadInput.class, () -> Validation.note("x".repeat(Validation.MAX_NOTE_CHARS + 1)));
+        assertEquals("student@example.com", Validation.email("  Student@Example.COM "));
+        assertThrows(BadInput.class, () -> Validation.email("bad-email"));
+        assertEquals("Passw0rd!", Validation.password("Passw0rd!"));
+        assertThrows(BadInput.class, () -> Validation.password("12345"));
+        assertThrows(BadInput.class, () -> Validation.password("      "));
     }
 
     // ---- achievements ----

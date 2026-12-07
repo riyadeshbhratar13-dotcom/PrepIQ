@@ -489,6 +489,59 @@ body {
     margin-top:10px;
 }
 
+.pw-form {
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin-top:12px;
+}
+
+.pw-field label {
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    color:var(--navy);
+    margin-bottom:5px;
+}
+
+.pw-input-wrap {
+    position:relative;
+    display:flex;
+    align-items:center;
+}
+
+.pw-input-wrap input {
+    width:100%;
+    padding:10px 58px 10px 12px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    font-size:13px;
+    background:var(--white);
+    color:var(--text);
+    outline:none;
+}
+
+.pw-input-wrap input:focus {
+    border-color:var(--blue);
+}
+
+.pw-toggle {
+    position:absolute;
+    right:10px;
+    background:none;
+    border:none;
+    color:var(--ocean);
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.pw-status {
+    font-size:12px;
+    font-weight:700;
+    min-height:16px;
+}
+
 .footer {
     text-align:center;
     color:var(--muted);
@@ -656,7 +709,7 @@ body.dark-mode .save-button {
                 <div class="menu-icon">🛡️</div>
                 <div class="menu-content">
                     <h3>Privacy & Security</h3>
-                    <p>Local preferences and data storage</p>
+                    <p>Password management and account storage</p>
                 </div>
                 <span class="menu-arrow">›</span>
             </button>
@@ -854,34 +907,61 @@ body.dark-mode .save-button {
         <button class="back-button" data-back>‹</button>
         <div>
             <h2>Privacy & Security</h2>
-            <p>Understand how your settings are stored</p>
+            <p>Change your password and review data storage</p>
         </div>
     </div>
 
     <section class="section">
+        <h3 class="section-title">🔑 Change Password</h3>
+        <form id="changePasswordForm" class="pw-form">
+            <div class="pw-field">
+                <label for="currentPassword">Current Password</label>
+                <div class="pw-input-wrap">
+                    <input type="password" id="currentPassword" placeholder="Enter current password" autocomplete="current-password" required>
+                    <button type="button" class="pw-toggle" data-pw-toggle="currentPassword">Show</button>
+                </div>
+            </div>
+            <div class="pw-field">
+                <label for="newPassword">New Password</label>
+                <div class="pw-input-wrap">
+                    <input type="password" id="newPassword" placeholder="At least 6 characters" minlength="6" autocomplete="new-password" required>
+                    <button type="button" class="pw-toggle" data-pw-toggle="newPassword">Show</button>
+                </div>
+            </div>
+            <div class="pw-field">
+                <label for="confirmNewPassword">Confirm New Password</label>
+                <div class="pw-input-wrap">
+                    <input type="password" id="confirmNewPassword" placeholder="Re-enter new password" minlength="6" autocomplete="new-password" required>
+                    <button type="button" class="pw-toggle" data-pw-toggle="confirmNewPassword">Show</button>
+                </div>
+            </div>
+            <div class="save-row" style="margin-top:4px;">
+                <span class="pw-status" id="changePasswordStatus" role="status" aria-live="polite"></span>
+                <button type="submit" class="save-button" id="changePasswordBtn">Update Password</button>
+            </div>
+        </form>
+    </section>
 
-        <h3 class="section-title">🛡️ Local Preferences</h3>
+    <section class="section">
+
+        <h3 class="section-title">🛡️ Account Storage &amp; Isolation</h3>
 
         <div class="setting-info">
             <div class="setting-icon">🔐</div>
             <div>
-                <h3>Browser Storage</h3>
-                <p>Your settings are saved separately for each student account in this browser.</p>
+                <h3>PixieIQ Account Sync</h3>
+                <p>Your theme, reminders, study goal, and preferences are saved per account in the PixieIQ database.</p>
             </div>
         </div>
 
         <div class="privacy-note" style="margin-top:17px;">
             <strong>How your preferences are stored</strong>
             <br>
-            • Each student has a separate preference record.
+            • Each student has an isolated database record linked to their login token.
             <br>
-            • Preferences remain saved after refreshing.
+            • Theme, reminder preferences, and daily goal restore automatically after refresh or login on any device.
             <br>
-            • Clearing browser data may erase locally saved preferences.
-            <br>
-            • Local storage does not sync across devices.
-            <br>
-            • Server-side storage will be handled through the PixieIQ backend.
+            • Updating or resetting your password automatically signs out older sessions.
         </div>
 
     </section>
@@ -914,7 +994,15 @@ body.dark-mode .save-button {
 </div>
 
 
+<script src="config.js"></script>
 <script>
+
+const API_BASE = (window.EXAMIQ_CONFIG && typeof window.EXAMIQ_CONFIG.API_BASE === "string")
+    ? window.EXAMIQ_CONFIG.API_BASE.replace(/\/$/, "")
+    : "http://localhost:8080";
+function getAuthToken() {
+    return localStorage.getItem("examiq_token") || "";
+}
 
 /* =========================================
    ACCOUNT STORAGE
@@ -1099,11 +1187,25 @@ function loadTheme() {
 
 lightThemeBtn.addEventListener("click",() => {
     applyTheme("light");
+    persistThemeToBackend("light");
 });
 
 darkThemeBtn.addEventListener("click",() => {
     applyTheme("dark");
+    persistThemeToBackend("dark");
 });
+
+async function persistThemeToBackend(theme) {
+    const token = getAuthToken();
+    if (!token) return;
+    try {
+        await fetch(API_BASE + "/api/student/settings", {
+            method:"PUT",
+            headers:{"Content-Type":"application/json","X-Auth-Token":token},
+            body:JSON.stringify({theme})
+        });
+    } catch (_) {}
+}
 
 
 /* RECEIVE THEME CHANGES */
@@ -1176,12 +1278,12 @@ const defaultPreferences = {
     studyReminders:false,
     streakUpdates:false,
     reminderTime:"19:00",
-    dailyStudyGoal:5
+    dailyStudyGoal:2
 };
 
 let currentPreferences = {...defaultPreferences};
 
-function loadPreferences() {
+async function loadPreferences() {
 
     const key = getPreferencesKey();
 
@@ -1214,11 +1316,29 @@ function loadPreferences() {
 
         currentPreferences.dailyStudyGoal = Math.min(
             12,
-            Math.max(1,Number(currentPreferences.dailyStudyGoal) || 5)
+            Math.max(1,Number(currentPreferences.dailyStudyGoal) || 2)
         );
 
         if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(currentPreferences.reminderTime)) {
             currentPreferences.reminderTime = "19:00";
+        }
+
+        const token = getAuthToken();
+        if (token) {
+            try {
+                const res = await fetch(API_BASE + "/api/student/settings", {
+                    headers:{"X-Auth-Token":token}
+                });
+                if (res.ok) {
+                    const remote = await res.json();
+                    currentPreferences.studyReminders = remote.reminderEnabled === true;
+                    currentPreferences.streakUpdates = remote.streakUpdates === true;
+                    currentPreferences.reminderTime = remote.reminderTime || "19:00";
+                    currentPreferences.dailyStudyGoal = Math.min(12, Math.max(1, Number(remote.dailyStudyGoal) || 2));
+                    if (remote.theme) applyTheme(remote.theme, true, false);
+                    localStorage.setItem(key, JSON.stringify(currentPreferences));
+                }
+            } catch (_) {}
         }
 
         renderPreferences();
@@ -1270,7 +1390,7 @@ function readPreferences() {
 
 }
 
-function savePreferences() {
+async function savePreferences() {
 
     const key = getPreferencesKey();
 
@@ -1284,7 +1404,33 @@ function savePreferences() {
 
     currentPreferences = readPreferences();
 
+    const saveBtn = document.getElementById("savePreferences");
+    if (saveBtn) saveBtn.disabled = true;
+
     try {
+
+        const token = getAuthToken();
+        if (token) {
+            const res = await fetch(API_BASE + "/api/student/settings", {
+                method:"PUT",
+                headers:{
+                    "Content-Type":"application/json",
+                    "X-Auth-Token":token
+                },
+                body:JSON.stringify({
+                    reminderEnabled:currentPreferences.studyReminders,
+                    streakUpdates:currentPreferences.streakUpdates,
+                    reminderTime:currentPreferences.reminderTime,
+                    dailyStudyGoal:currentPreferences.dailyStudyGoal,
+                    theme:currentTheme
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                saveStatusEl.textContent = data.message || "Could not save preferences to server";
+                return;
+            }
+        }
 
         localStorage.setItem(
             key,
@@ -1316,6 +1462,8 @@ function savePreferences() {
 
         saveStatusEl.textContent = "Unable to save preferences";
 
+    } finally {
+        if (saveBtn) saveBtn.disabled = false;
     }
 
 }
@@ -1431,6 +1579,71 @@ document.getElementById("notificationPermissionBtn")
 
     });
 
+
+document.querySelectorAll("[data-pw-toggle]").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.pwToggle);
+        if (!input) return;
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        btn.textContent = show ? "Hide" : "Show";
+    });
+});
+
+document.getElementById("changePasswordForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const statusEl = document.getElementById("changePasswordStatus");
+    const btn = document.getElementById("changePasswordBtn");
+    const currentPassword = document.getElementById("currentPassword").value;
+    const newPassword = document.getElementById("newPassword").value;
+    const confirmNewPassword = document.getElementById("confirmNewPassword").value;
+
+    const setStatus = (msg, ok) => {
+        statusEl.textContent = msg;
+        statusEl.style.color = ok ? "var(--success)" : "#B42335";
+    };
+
+    const token = getAuthToken();
+    if (!token) {
+        setStatus("Please log in with a valid server session first.", false);
+        return;
+    }
+    if (newPassword.length < 6) {
+        setStatus("New password must be at least 6 characters.", false);
+        return;
+    }
+    if (newPassword !== confirmNewPassword) {
+        setStatus("New passwords do not match.", false);
+        return;
+    }
+
+    btn.disabled = true;
+    setStatus("Updating password...", true);
+    try {
+        const res = await fetch(API_BASE + "/api/student/change-password", {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json",
+                "X-Auth-Token":token
+            },
+            body:JSON.stringify({currentPassword, newPassword})
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            setStatus(data.message || "Could not update password.", false);
+            return;
+        }
+        if (data.token) {
+            localStorage.setItem("examiq_token", data.token);
+        }
+        document.getElementById("changePasswordForm").reset();
+        setStatus(data.message || "Password updated successfully.", true);
+    } catch (error) {
+        setStatus("Cannot reach backend server right now.", false);
+    } finally {
+        btn.disabled = false;
+    }
+});
 
 /* =========================================
    INITIALIZATION

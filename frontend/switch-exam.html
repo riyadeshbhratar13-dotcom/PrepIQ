@@ -384,11 +384,9 @@ const variants = {
     "GATE": {
         label: "Select your GATE paper code",
         options: [
-            "CS", "DA", "EC", "EE", "ME", "CE",
-            "MA", "CY", "PH", "AE", "AG", "AR",
-            "BM", "BT", "CH", "GG", "IN", "MN",
-            "MT", "NM", "PE", "PI", "ST", "TF",
-            "ES", "EY", "GE", "XE", "XH", "XL"
+            "AE", "AG", "AR", "BM", "BT", "CE", "CH", "CS", "CY", "DA",
+            "EC", "EE", "ES", "EY", "GE", "GG", "IN", "MA", "ME", "MN",
+            "MT", "NM", "PE", "PH", "PI", "RA", "ST", "XE", "XH", "XL"
         ],
         defaultValue: "CS"
     }
@@ -398,7 +396,18 @@ const examIds = {
     "JEE Mains": 1,
     "NEET": 2,
     "SSC CGL": 3,
-    "UPSC CSE": 4
+    "UPSC CSE": 4,
+    "MPSC": 5,
+    "SSC CHSL": 6,
+    "Banking Exams": 7,
+    "Railway Exams": 8,
+    "NDA": 9,
+    "CDS": 10,
+    "JEE Advanced": 11,
+    "MHT CET": 12,
+    "CUET": 13,
+    "GATE": 14,
+    "CAT": 15
 };
 
 const state = {
@@ -685,7 +694,7 @@ function chooseExam(exam) {
         return;
     }
 
-    if (canon(exam) === canon(state.current)) {
+    if (canon(exam) === canon(state.current) && !variants[exam]) {
         showMessage("This exam is already active.", "success");
         return;
     }
@@ -759,7 +768,8 @@ async function activateExam(exam, variant) {
                     "X-Auth-Token": token()
                 },
                 body: JSON.stringify({
-                    examName: exam
+                    examName: exam,
+                    variant: variant || ""
                 })
             });
 
@@ -863,6 +873,28 @@ async function init() {
     updateActiveCard(state.current);
 
     await loadAccess();
+
+    if (token()) {
+        try {
+            const res = await fetch(API + "/student/exam", {
+                headers: { "X-Auth-Token": token() }
+            });
+            if (res.ok) {
+                const d = await res.json();
+                if (d.selectedExam) {
+                    state.current = canon(d.selectedExam);
+                    localStorage.setItem(examStorageKey, state.current);
+                    localStorage.setItem("selectedExam", state.current);
+                    localStorage.setItem("activePrepIQExam", state.current);
+                }
+                if (d.variant && state.current) {
+                    localStorage.setItem(variantKey(state.current), d.variant);
+                    localStorage.setItem("activePrepIQExamVariant", d.variant);
+                    localStorage.setItem("selectedExamVariant", d.variant);
+                }
+            }
+        } catch (_) {}
+    }
 
     renderGroups();
 

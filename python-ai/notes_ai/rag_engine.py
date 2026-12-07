@@ -216,42 +216,51 @@ def _try_llm_rag(
     prompt = _build_llm_rag_prompt(question, chunks, cards, strategy=strategy)
 
     openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
-    if openai_key and now >= _RAG_PROVIDER_COOLDOWN.get("openai", 0):
-        try:
-            from openai import OpenAI
-            client = OpenAI(api_key=openai_key, max_retries=0, timeout=15)
-            model = os.environ.get("NOTES_OPENAI_MODEL", "gpt-4o-mini")
-            resp = client.chat.completions.create(
-                model=model,
-                temperature=0.1,
-                messages=[
-                    {"role": "system", "content": "Strictly answer from the provided study notes and flashcards context only."},
-                    {"role": "user", "content": prompt},
-                ],
-                timeout=20,
-            )
-            txt = (resp.choices[0].message.content or "").strip()
-            if txt:
-                return txt, "openai-rag"
-        except Exception as exc:
-            err = str(exc).lower()
-            if any(k in err for k in ("insufficient_quota", "429", "401", "invalid_api_key")):
-                _RAG_PROVIDER_COOLDOWN["openai"] = time.time() + 300
-
     gemini_key = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
-    if gemini_key and now >= _RAG_PROVIDER_COOLDOWN.get("gemini", 0):
-        try:
-            from google import genai
-            client = genai.Client(api_key=gemini_key)
-            model = os.environ.get("NOTES_GEMINI_MODEL", "gemini-2.5-flash")
-            resp = client.models.generate_content(model=model, contents=prompt)
-            txt = (getattr(resp, "text", "") or "").strip()
-            if txt:
-                return txt, "gemini-rag"
-        except Exception as exc:
-            err = str(exc).lower()
-            if any(k in err for k in ("quota", "429", "403", "api_key")):
-                _RAG_PROVIDER_COOLDOWN["gemini"] = time.time() + 300
+    pref = os.environ.get("NOTES_AI_PROVIDER", "auto").strip().lower()
+    order = ("gemini", "openai") if pref == "gemini" else ("openai", "gemini")
+
+    for prov in order:
+        if prov == "openai" and openai_key and now >= _RAG_PROVIDER_COOLDOWN.get("openai", 0):
+            try:
+                from openai import OpenAI
+                client = OpenAI(api_key=openai_key, max_retries=0, timeout=15)
+                model = os.environ.get("NOTES_OPENAI_MODEL", "gpt-4o-mini")
+                resp = client.chat.completions.create(
+                    model=model,
+                    temperature=0.1,
+                    messages=[
+                        {"role": "system", "content": "Strictly answer from the provided study notes and flashcards context only."},
+                        {"role": "user", "content": prompt},
+                    ],
+                    timeout=20,
+                )
+                txt = (resp.choices[0].message.content or "").strip()
+                if txt:
+                    return txt, "openai-rag"
+            except Exception as exc:
+                err = str(exc).lower()
+                if any(k in err for k in ("insufficient_quota", "429", "401", "invalid_api_key")):
+                    _RAG_PROVIDER_COOLDOWN["openai"] = time.time() + 300
+
+        if prov == "gemini" and gemini_key and now >= _RAG_PROVIDER_COOLDOWN.get("gemini", 0):
+            try:
+                from google import genai
+                from google.genai import types
+                client = genai.Client(api_key=gemini_key)
+                model = os.environ.get("NOTES_GEMINI_MODEL", "gemini-2.5-flash")
+                resp = client.models.generate_content(
+                    model=model,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(temperature=0.1),
+                )
+                txt = (getattr(resp, "text", "") or "").strip()
+                if txt:
+                    return txt, "gemini-rag"
+            except Exception as exc:
+                err = str(exc).lower()
+                if any(k in err for k in ("quota", "429", "403", "api_key")):
+                    _RAG_PROVIDER_COOLDOWN["gemini"] = time.time() + 300
 
     return None, None
 

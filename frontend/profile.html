@@ -498,6 +498,11 @@ details[open] .arrow {
         font-size: 20px;
     }
 }
+html[data-theme="dark"] body { background: #0B1626; color: #E6EEF8; }
+html[data-theme="dark"] .card, html[data-theme="dark"] .modal { background: #132339; border-color: #24405F; color: #E6EEF8; }
+html[data-theme="dark"] .stat-box, html[data-theme="dark"] .subscription-card, html[data-theme="dark"] .info-divider { background: #172D4A; border-color: #2A4A70; }
+html[data-theme="dark"] .page-heading p, html[data-theme="dark"] .info-label, html[data-theme="dark"] .section-description, html[data-theme="dark"] .empty-note { color: #9AAFC7; }
+html[data-theme="dark"] .form-group input { background: #0F1E33; border-color: #2A4A70; color: #E6EEF8; }
 </style>
 </head>
 
@@ -708,6 +713,7 @@ details[open] .arrow {
 
 </div>
 
+<script src="config.js"></script>
 <script>
 
 // ========================================
@@ -746,6 +752,15 @@ const examStorageKey =
 
 const profileStorageKey =
     "pixieiq_profile_" + encodeURIComponent(studentEmail);
+
+const API_BASE = (window.EXAMIQ_CONFIG && typeof window.EXAMIQ_CONFIG.API_BASE === "string")
+    ? window.EXAMIQ_CONFIG.API_BASE.replace(/\/$/, "")
+    : "http://localhost:8080";
+const authToken = localStorage.getItem("examiq_token") || "";
+document.documentElement.setAttribute(
+    "data-theme",
+    localStorage.getItem("pixieiq-theme-" + encodeURIComponent(studentEmail)) === "dark" ? "dark" : "light"
+);
 
 // ========================================
 // READ USER DATA
@@ -911,46 +926,83 @@ function getAccountResults() {
 }
 
 // ========================================
-// PERFORMANCE
+// PERFORMANCE + BACKEND PROFILE HYDRATION
 // ========================================
 
-const results = getAccountResults();
+function renderPerformanceStats(totalTests, averageScore, bestScore) {
+    document.getElementById("statTests").textContent = totalTests;
+    document.getElementById("statAvg").textContent = averageScore + "%";
+    document.getElementById("statBest").textContent = bestScore + "%";
+    document.getElementById("emptyMessage").style.display = totalTests === 0 ? "block" : "none";
+}
 
-const scores = results.map(result => {
-
-    const score = Number(result.score);
-
-    if (!Number.isFinite(score)) {
-        return 0;
+function renderSubscriptionView(planRaw, activeFlag) {
+    const planMap = { FREE: "Free Plan", MONTHLY: "Monthly Plan", YEARLY: "Yearly Plan", PREMIUM: "Premium Plan" };
+    const key = String(planRaw || "FREE").trim().toUpperCase();
+    const label = planMap[key] || planRaw || "Free Plan";
+    const statusText = (key !== "FREE" && activeFlag === false) ? "EXPIRED" : "ACTIVE";
+    document.getElementById("subscriptionPlan").textContent = label;
+    document.getElementById("subscriptionStatus").textContent = statusText;
+    if (statusText === "EXPIRED") {
+        document.getElementById("subscriptionDescription").textContent =
+            "Your subscription has expired. Explore available plans to continue enjoying PixieIQ features.";
+    } else if (key === "FREE" || label.toLowerCase() === "free plan") {
+        document.getElementById("subscriptionDescription").textContent =
+            "You are currently using the free PixieIQ plan. Explore available plans to unlock more features.";
+    } else {
+        document.getElementById("subscriptionDescription").textContent =
+            "Your " + label + " is active on your PixieIQ account.";
     }
+}
 
-    return Math.min(100, Math.max(0, score));
-
+const results = getAccountResults();
+const scores = results.map(result => {
+    const score = Number(result.score);
+    return Number.isFinite(score) ? Math.min(100, Math.max(0, score)) : 0;
 });
-
-const totalTests = results.length;
-
-const averageScore = totalTests
-    ? Math.round(
-        scores.reduce((total, score) => total + score, 0) / totalTests
-      )
+const localTotalTests = results.length;
+const localAverageScore = localTotalTests
+    ? Math.round(scores.reduce((total, score) => total + score, 0) / localTotalTests)
     : 0;
+const localBestScore = localTotalTests ? Math.max(...scores) : 0;
+renderPerformanceStats(localTotalTests, localAverageScore, localBestScore);
 
-const bestScore = totalTests
-    ? Math.max(...scores)
-    : 0;
-
-document.getElementById("statTests").textContent =
-    totalTests;
-
-document.getElementById("statAvg").textContent =
-    averageScore + "%";
-
-document.getElementById("statBest").textContent =
-    bestScore + "%";
-
-document.getElementById("emptyMessage").style.display =
-    totalTests === 0 ? "block" : "none";
+async function hydrateProfileFromBackend() {
+    if (!authToken) return;
+    try {
+        const [profRes, dashRes] = await Promise.all([
+            fetch(API_BASE + "/api/student/profile", { headers: { "X-Auth-Token": authToken } }),
+            fetch(API_BASE + "/api/student/dashboard", { headers: { "X-Auth-Token": authToken } })
+        ]);
+        if (profRes.ok) {
+            const p = await profRes.json();
+            if (p.fullName) {
+                studentName = p.fullName;
+                localStorage.setItem("studentName", studentName);
+            }
+            if (p.photo !== undefined) {
+                profilePhoto = p.photo || "";
+            }
+            try {
+                localStorage.setItem(profileStorageKey, JSON.stringify({ name: studentName, photo: profilePhoto }));
+            } catch (_) {}
+            renderProfile();
+            const examLabel = p.selectedExam
+                ? (p.selectedExam + (p.variant ? " (" + p.variant + ")" : ""))
+                : "Not Selected";
+            document.getElementById("profileExam").textContent = examLabel;
+            if (p.subscriptionPlan) {
+                renderSubscriptionView(p.subscriptionPlan, p.subscriptionActive);
+            }
+        }
+        if (dashRes.ok) {
+            const d = await dashRes.json();
+            const st = d.stats || {};
+            renderPerformanceStats(Number(st.testsTaken) || 0, Number(st.avgScore) || 0, Number(st.bestScore) || 0);
+        }
+    } catch (_) {}
+}
+hydrateProfileFromBackend();
 
 // ========================================
 // EDIT PROFILE
@@ -1090,7 +1142,7 @@ editModal.addEventListener("click", function(event) {
 // SAVE PROFILE
 // ========================================
 
-document.getElementById("editProfileForm").addEventListener("submit", function(event) {
+document.getElementById("editProfileForm").addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
@@ -1103,55 +1155,60 @@ document.getElementById("editProfileForm").addEventListener("submit", function(e
         return;
     }
 
-    const updatedProfile = {
-        name: newName,
-        photo: selectedPhoto
-    };
+    const saveBtn = this.querySelector(".save-btn");
+    if (saveBtn) saveBtn.disabled = true;
 
     try {
+        if (authToken) {
+            const res = await fetch(API_BASE + "/api/student/profile", {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Auth-Token": authToken
+                },
+                body: JSON.stringify({
+                    fullName: newName,
+                    photo: selectedPhoto || ""
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alert(data.message || "Could not update profile on server.");
+                return;
+            }
+            if (data.fullName) studentName = data.fullName;
+            profilePhoto = data.photo || "";
+        } else {
+            studentName = newName;
+            profilePhoto = selectedPhoto;
+        }
 
-        localStorage.setItem(
-            profileStorageKey,
-            JSON.stringify(updatedProfile)
-        );
-
-        localStorage.setItem("studentName", newName);
-
-        let existingUser = {};
+        const updatedProfile = {
+            name: studentName,
+            photo: profilePhoto
+        };
 
         try {
+            localStorage.setItem(profileStorageKey, JSON.stringify(updatedProfile));
+        } catch (_) {}
 
-            const parsedUser = JSON.parse(
-                localStorage.getItem("examiq_user") || "{}"
-            );
+        localStorage.setItem("studentName", studentName);
 
-            if (
-                parsedUser &&
-                typeof parsedUser === "object" &&
-                !Array.isArray(parsedUser)
-            ) {
+        let existingUser = {};
+        try {
+            const parsedUser = JSON.parse(localStorage.getItem("examiq_user") || "{}");
+            if (parsedUser && typeof parsedUser === "object" && !Array.isArray(parsedUser)) {
                 existingUser = parsedUser;
             }
-
         } catch (error) {
             existingUser = {};
         }
-
-        existingUser.name = newName;
-
-        localStorage.setItem(
-            "examiq_user",
-            JSON.stringify(existingUser)
-        );
-
-        studentName = newName;
-
-        profilePhoto = selectedPhoto;
+        existingUser.name = studentName;
+        existingUser.fullName = studentName;
+        localStorage.setItem("examiq_user", JSON.stringify(existingUser));
 
         renderProfile();
-
         editModal.classList.remove("show");
-
         alert("Profile updated successfully! 🩵");
 
     } catch (error) {
@@ -1159,9 +1216,11 @@ document.getElementById("editProfileForm").addEventListener("submit", function(e
         console.error("Profile save error:", error);
 
         alert(
-            "Unable to save your profile. Please try a smaller image or another photo."
+            "Unable to save your profile. Please try again."
         );
 
+    } finally {
+        if (saveBtn) saveBtn.disabled = false;
     }
 
 });

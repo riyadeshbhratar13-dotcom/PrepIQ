@@ -23,9 +23,23 @@ public class ExamAccess {
             "UPSC CSE", "MPSC", "SSC CGL", "SSC CHSL", "Banking Exams", "Railway Exams", "NDA", "CDS",
             "JEE Mains", "JEE Advanced", "NEET", "MHT CET", "CUET", "GATE", "CAT");
 
-    /** Exams that have a mock-test question bank, mapped to that bank's exam id in the database. */
-    private static final Map<String, Long> MOCK_BANK = Map.of(
-            "JEE Mains", 1L, "NEET", 2L, "SSC CGL", 3L, "UPSC CSE", 4L);
+    /** Exams mapped cleanly to their seeded exam IDs in the exams table. */
+    private static final Map<String, Long> MOCK_BANK = Map.ofEntries(
+            Map.entry("JEE Mains", 1L),
+            Map.entry("NEET", 2L),
+            Map.entry("SSC CGL", 3L),
+            Map.entry("UPSC CSE", 4L),
+            Map.entry("MPSC", 5L),
+            Map.entry("SSC CHSL", 6L),
+            Map.entry("Banking Exams", 7L),
+            Map.entry("Railway Exams", 8L),
+            Map.entry("NDA", 9L),
+            Map.entry("CDS", 10L),
+            Map.entry("JEE Advanced", 11L),
+            Map.entry("MHT CET", 12L),
+            Map.entry("CUET", 13L),
+            Map.entry("GATE", 14L),
+            Map.entry("CAT", 15L));
 
     private static final Map<String, String> ALIASES = Map.of(
             "JEE Main", "JEE Mains", "NEET UG", "NEET", "UPSC Prelims", "UPSC CSE");

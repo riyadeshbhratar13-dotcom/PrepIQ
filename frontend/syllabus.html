@@ -184,6 +184,44 @@ body.dark-mode .empty {
     color:var(--secondary-text);
 }
 
+body.dark-mode .gate-opt-chip {
+    background:#26394E;
+    border-color:#3B5572;
+    color:#E4EDF8;
+}
+
+body.dark-mode .gate-opt-chip.selected {
+    background:#2E5984;
+    border-color:#6BA4DF;
+}
+
+body.dark-mode .complete-subj-btn {
+    background:#17382C;
+    color:#7FD3A6;
+    border-color:#2B6B4E;
+}
+
+body.dark-mode .chapter-note-btn {
+    background:#26394E;
+    color:#C3D3E6;
+    border-color:#3B5572;
+}
+
+body.dark-mode .chapter-note-btn.has-note {
+    background:#2F4D6D;
+    color:#E4EDF8;
+}
+
+body.dark-mode .chapter-note-editor textarea {
+    background:#1B2B3C;
+    color:#E4EDF8;
+    border-color:#3B5572;
+}
+
+body.dark-mode .chapter-note-preview {
+    color:#9FB4CC;
+}
+
 body.dark-mode .empty {
     background:transparent;
 }
@@ -429,16 +467,125 @@ select:focus,input:focus {
 
 .chapter-row {
     display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(145px,190px) auto;
-    align-items:center;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:start;
     gap:10px;
     padding:11px 0;
     border-top:1px solid var(--chapter-border);
 }
 
+.chapter-main {
+    min-width:0;
+}
+
 .chapter-name {
     font-size:14px;
     overflow-wrap:anywhere;
+}
+
+.chapter-note-preview {
+    margin-top:4px;
+    font-size:12px;
+    color:var(--secondary-text);
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
+.chapter-controls {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    flex-wrap:wrap;
+}
+
+.chapter-note-btn {
+    border:1px solid var(--border);
+    background:var(--pale-silver);
+    color:var(--navy);
+    border-radius:8px;
+    padding:7px 9px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.chapter-note-btn.has-note {
+    background:var(--ice);
+    border-color:var(--blue);
+}
+
+.chapter-note-editor {
+    grid-column:1 / -1;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:4px;
+}
+
+.chapter-note-editor textarea {
+    width:100%;
+    min-height:66px;
+    padding:9px 11px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    font-family:inherit;
+    font-size:13px;
+    resize:vertical;
+}
+
+.subject-actions {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    flex-shrink:0;
+}
+
+.complete-subj-btn {
+    border:1px solid #B7DEC9;
+    background:#DDF1E7;
+    color:#276749;
+    border-radius:8px;
+    padding:7px 10px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.gate-opt-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:9px;
+    margin:12px 0;
+}
+
+.gate-opt-chip {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 11px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:#F7FAFD;
+    font-size:13px;
+    cursor:pointer;
+}
+
+.gate-opt-chip.selected {
+    background:var(--ice);
+    border-color:var(--blue);
+    font-weight:700;
+}
+
+.gate-opt-chip input {
+    width:auto;
+    margin:0;
+}
+
+.gate-opt-status {
+    font-size:12px;
+    font-weight:700;
+    margin-top:8px;
+    min-height:16px;
 }
 
 .status {
@@ -591,6 +738,18 @@ button:focus-visible {
         <strong>Your Target Exam</strong>
         <div class="active-exam-text" id="activeExamText">No exam selected</div>
         <p class="note" id="examNote"></p>
+    </section>
+
+    <section class="panel" id="gateOptionalPanel" style="display:none;">
+        <div class="progress-top">
+            <div>
+                <strong>GATE Optional Sections</strong>
+                <div class="subtitle" id="gateOptionalRule">Choose your optional subjects</div>
+            </div>
+            <button type="button" class="primary-btn" id="saveGateOptionalBtn">Save Sections</button>
+        </div>
+        <div class="gate-opt-grid" id="gateOptionalList"></div>
+        <div class="gate-opt-status" id="gateOptionalStatus" role="status" aria-live="polite"></div>
     </section>
 
     <section class="panel collapsed" id="progressPanel">
@@ -1964,7 +2123,7 @@ const examNotes = {
     "NEET UG":"Physics, Chemistry, Botany and Zoology.",
     "MHT CET":"Your group is taken from the option you chose on the Dashboard.",
     "CUET":"Select the subjects you actually intend to take; the displayed list is a starter structure.",
-    "GATE":"Your paper is taken from the option you chose on the Dashboard. For XE, XH and XL, study the compulsory section plus your chosen optional subjects and delete the rest. Check the official GATE syllabus for the current year.",
+    "GATE":"Your paper is synced from your active exam selection. For XE, XH and XL, choose your required optional sections above.",
     "CAT":"Three exam sections. Detailed preparation topics are not an official chapter-wise syllabus."
 };
 
@@ -1985,9 +2144,131 @@ const STORAGE_VERSION = "syllabus_v4";
 const GATE_STORAGE_VERSION = "syllabus_gate_v5";
 
 let currentExam = "";
+let apiExam = "";
 let currentVariant = "";
 let subjects = [];
+let allServerSubjects = [];
+let gateOptionalInfo = null;
+let serverSummary = null;
 let openSubjects = new Set();
+let expandedNoteChapterKey = "";
+
+function authToken() {
+    return localStorage.getItem("examiq_token") || "";
+}
+
+function cleanApiBase() {
+    return API_BASE.replace(/\/$/, "");
+}
+
+function mapServerSubject(s) {
+    return {
+        id: s.name,
+        name: s.name,
+        code: s.code || "",
+        optional: s.optional === true,
+        included: s.included !== false,
+        custom: s.custom === true,
+        completed: s.completed === true,
+        chapters: Array.isArray(s.chapters)
+            ? s.chapters.map(c => ({
+                id: s.name + "::" + c.name,
+                name: c.name,
+                status: ["Not Started", "In Progress", "Completed"].includes(c.status) ? c.status : "Not Started",
+                note: c.note || "",
+                custom: c.custom === true
+            }))
+            : []
+    };
+}
+
+function applyServerSyllabus(data) {
+    if (!data || !Array.isArray(data.subjects)) return;
+    apiExam = data.exam || apiExam;
+    currentExam = dashboardExamToSyllabus[apiExam] || apiExam;
+    currentVariant = data.variant || "";
+    allServerSubjects = data.subjects.map(mapServerSubject);
+    subjects = allServerSubjects.filter(s => s.included);
+    gateOptionalInfo = data.gateOptional || null;
+    serverSummary = {
+        total: Number(data.totalChapters) || 0,
+        completed: Number(data.completedChapters) || 0,
+        percent: Number(data.percent) || 0
+    };
+    updateActiveExamText();
+    updateNote();
+    renderGateOptionalPanel();
+    saveData();
+    render();
+}
+
+function renderGateOptionalPanel() {
+    const panel = document.getElementById("gateOptionalPanel");
+    const listEl = document.getElementById("gateOptionalList");
+    const ruleEl = document.getElementById("gateOptionalRule");
+    const statusEl = document.getElementById("gateOptionalStatus");
+    if (!gateOptionalInfo || !allServerSubjects.some(s => s.optional)) {
+        panel.style.display = "none";
+        listEl.innerHTML = "";
+        return;
+    }
+    panel.style.display = "block";
+    const req = Number(gateOptionalInfo.required) || 1;
+    const chosenSet = new Set(Array.isArray(gateOptionalInfo.selected) ? gateOptionalInfo.selected : []);
+    ruleEl.textContent = "GATE " + currentVariant + ": Select exactly " + req + " optional section" + (req === 1 ? "" : "s") + " (currently " + chosenSet.size + " / " + req + "). Only chosen sections count in your syllabus.";
+    listEl.innerHTML = "";
+    allServerSubjects.filter(s => s.optional).forEach(s => {
+        const label = document.createElement("label");
+        const isChecked = chosenSet.has(s.code);
+        label.className = "gate-opt-chip" + (isChecked ? " selected" : "");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.value = s.code;
+        cb.checked = isChecked;
+        cb.addEventListener("change", () => {
+            label.classList.toggle("selected", cb.checked);
+        });
+        const span = document.createElement("span");
+        span.textContent = s.name.replace(" (Optional)", "");
+        label.append(cb, span);
+        listEl.appendChild(label);
+    });
+    if (gateOptionalInfo.complete) {
+        statusEl.textContent = "✓ Optional section selection saved (" + Array.from(chosenSet).join(", ") + ")";
+        statusEl.style.color = "#276749";
+    } else {
+        statusEl.textContent = "Pick " + req + " optional section" + (req === 1 ? "" : "s") + " above and tap Save Sections.";
+        statusEl.style.color = "#B45309";
+    }
+}
+
+document.getElementById("saveGateOptionalBtn").addEventListener("click", async () => {
+    const token = authToken();
+    const statusEl = document.getElementById("gateOptionalStatus");
+    const picked = Array.from(document.querySelectorAll("#gateOptionalList input[type='checkbox']:checked")).map(el => el.value);
+    if (!token) {
+        statusEl.textContent = "Please log in to save GATE optional sections.";
+        statusEl.style.color = "#B42335";
+        return;
+    }
+    try {
+        const res = await fetch(cleanApiBase() + "/api/student/syllabus/gate-sections", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", "X-Auth-Token": token },
+            body: JSON.stringify({ paper: currentVariant, sections: picked })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            statusEl.textContent = data.message || "Could not save optional sections.";
+            statusEl.style.color = "#B42335";
+            return;
+        }
+        applyServerSyllabus(data);
+    } catch (_) {
+        statusEl.textContent = "Cannot reach backend server right now.";
+        statusEl.style.color = "#B42335";
+    }
+});
 
 function buildStorageKey(version) {
     return version + "_" +
@@ -2068,7 +2349,8 @@ function loadData() {
                             status:["Not Started","In Progress","Completed"]
                                 .includes(chapter.status)
                                 ? chapter.status
-                                : (chapter.completed ? "Completed" : "Not Started")
+                                : (chapter.completed ? "Completed" : "Not Started"),
+                            note:typeof chapter.note === "string" ? chapter.note : ""
                         }))
                         : []
                 }));
@@ -2213,31 +2495,84 @@ function updateActiveExamText() {
         (currentVariant ? " · " + currentVariant : "");
 }
 
-function loadFromDashboard(force) {
-    const selection = readDashboardSelection();
+async function loadFromDashboard(force) {
+    if (!force && expandedNoteChapterKey) return;
+    const token = authToken();
+    let selection = readDashboardSelection();
+    let backendUsed = false;
 
-    if (!force &&
-        selection.exam === currentExam &&
-        selection.variant === currentVariant) {
-        return;
+    if (token) {
+        try {
+            const exRes = await fetch(cleanApiBase() + "/api/student/exam", { headers: { "X-Auth-Token": token } });
+            if (exRes.ok) {
+                const exData = await exRes.json();
+                if (exData.selectedExam) {
+                    apiExam = exData.selectedExam;
+                    currentExam = dashboardExamToSyllabus[apiExam] || apiExam;
+                    currentVariant = exData.variant || "";
+                    localStorage.setItem("selectedExam_" + studentEmail, apiExam);
+                    localStorage.setItem("selectedExam", apiExam);
+                    if (currentVariant) localStorage.setItem(getDashboardVariantKey(apiExam), currentVariant);
+                } else {
+                    apiExam = "";
+                    currentExam = "";
+                    currentVariant = "";
+                }
+                const syUrl = apiExam
+                    ? cleanApiBase() + "/api/student/syllabus?exam=" + encodeURIComponent(apiExam) + (currentVariant ? "&variant=" + encodeURIComponent(currentVariant) : "")
+                    : null;
+                if (syUrl) {
+                    const syRes = await fetch(syUrl, { headers: { "X-Auth-Token": token } });
+                    if (syRes.ok) {
+                        const syData = await syRes.json();
+                        backendUsed = true;
+                        applyServerSyllabus(syData);
+                        return;
+                    }
+                } else {
+                    backendUsed = true;
+                    subjects = [];
+                    allServerSubjects = [];
+                    gateOptionalInfo = null;
+                    serverSummary = null;
+                    renderGateOptionalPanel();
+                    updateActiveExamText();
+                    updateNote();
+                    render();
+                    return;
+                }
+            }
+        } catch (_) {}
     }
 
-    currentExam = selection.exam;
-    currentVariant = selection.variant;
-    openSubjects.clear();
+    if (!backendUsed) {
+        if (!force &&
+            selection.exam === currentExam &&
+            selection.variant === currentVariant) {
+            return;
+        }
 
-    updateActiveExamText();
+        currentExam = selection.exam;
+        apiExam = syllabusExamToDashboard[currentExam] || currentExam;
+        currentVariant = selection.variant;
+        gateOptionalInfo = null;
+        serverSummary = null;
+        openSubjects.clear();
+        renderGateOptionalPanel();
 
-    if (!currentExam) {
-        subjects = [];
+        updateActiveExamText();
+
+        if (!currentExam) {
+            subjects = [];
+            updateNote();
+            render();
+            return;
+        }
+
+        loadData();
         updateNote();
         render();
-        return;
     }
-
-    loadData();
-    updateNote();
-    render();
 }
 
 function updateNote() {
@@ -2279,19 +2614,38 @@ function toggleSubject(subjectId) {
    SUBJECT AND CHAPTER ACTIONS
 ------------------------------------------ */
 
-function addSubject() {
+async function addSubject() {
     if (!currentExam) {
         alert("Please choose your target exam on the Dashboard first.");
         return;
     }
 
     const name = prompt("Enter subject name:");
-
     if (!name || !name.trim()) return;
+    const cleanName = name.trim();
+
+    const token = authToken();
+    if (token && apiExam) {
+        try {
+            const res = await fetch(cleanApiBase() + "/api/student/syllabus/custom", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Auth-Token": token },
+                body: JSON.stringify({ exam: apiExam, variant: currentVariant, subject: cleanName })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alert(data.message || "Could not add subject.");
+                return;
+            }
+            openSubjects.add(cleanName);
+            applyServerSyllabus(data);
+            return;
+        } catch (_) {}
+    }
 
     subjects.push({
         id:makeId(),
-        name:name.trim(),
+        name:cleanName,
         chapters:[]
     });
 
@@ -2299,12 +2653,30 @@ function addSubject() {
     render();
 }
 
-function deleteSubject(subjectId) {
+async function deleteSubject(subjectId) {
     const subject = subjects.find(s => s.id === subjectId);
     if (!subject) return;
 
     if (!confirm("Delete " + subject.name + " and all its chapters?")) {
         return;
+    }
+
+    const token = authToken();
+    if (token && apiExam) {
+        try {
+            const url = cleanApiBase() + "/api/student/syllabus/item?exam=" + encodeURIComponent(apiExam)
+                + (currentVariant ? "&variant=" + encodeURIComponent(currentVariant) : "")
+                + "&subject=" + encodeURIComponent(subject.name);
+            const res = await fetch(url, { method: "DELETE", headers: { "X-Auth-Token": token } });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alert(data.message || "Could not remove subject.");
+                return;
+            }
+            openSubjects.delete(subject.name);
+            applyServerSyllabus(data);
+            return;
+        } catch (_) {}
     }
 
     subjects = subjects.filter(s => s.id !== subjectId);
@@ -2314,42 +2686,121 @@ function deleteSubject(subjectId) {
     render();
 }
 
-function addChapter(subjectId) {
-    const name = prompt("Enter chapter or topic name:");
-
-    if (!name || !name.trim()) return;
-
-    const subject = subjects.find(s => s.id === subjectId);
-    if (!subject) return;
-
-    subject.chapters.push({
-        id:makeId(),
-        name:name.trim(),
-        status:"Not Started"
-    });
-
-    openSubjects.add(subjectId);
+async function markSubjectStatus(subjectName, targetStatus) {
+    const token = authToken();
+    if (token && apiExam) {
+        try {
+            const res = await fetch(cleanApiBase() + "/api/student/syllabus/subject", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json", "X-Auth-Token": token },
+                body: JSON.stringify({ exam: apiExam, variant: currentVariant, subject: subjectName, status: targetStatus })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alert(data.message || "Could not update subject.");
+                return;
+            }
+            if (targetStatus === "Completed") notifySyllabusStreak();
+            applyServerSyllabus(data);
+            return;
+        } catch (_) {}
+    }
+    const subj = subjects.find(s => s.name === subjectName);
+    if (!subj) return;
+    subj.chapters.forEach(c => { c.status = targetStatus; });
+    if (targetStatus === "Completed") notifySyllabusStreak();
     saveData();
     render();
 }
 
-function deleteChapter(subjectId, chapterId) {
+async function addChapter(subjectId) {
+    const name = prompt("Enter chapter or topic name:");
+    if (!name || !name.trim()) return;
+    const cleanName = name.trim();
+
     const subject = subjects.find(s => s.id === subjectId);
     if (!subject) return;
 
+    const token = authToken();
+    if (token && apiExam) {
+        try {
+            const res = await fetch(cleanApiBase() + "/api/student/syllabus/custom", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Auth-Token": token },
+                body: JSON.stringify({ exam: apiExam, variant: currentVariant, subject: subject.name, chapter: cleanName })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alert(data.message || "Could not add chapter.");
+                return;
+            }
+            openSubjects.add(subject.name);
+            applyServerSyllabus(data);
+            return;
+        } catch (_) {}
+    }
+
+    subject.chapters.push({
+        id:makeId(),
+        name:cleanName,
+        status:"Not Started",
+        note:""
+    });
+
+    openSubjects.add(subject.id);
+    saveData();
+    render();
+}
+
+async function deleteChapter(subjectId, chapterId) {
+    const subject = subjects.find(s => s.id === subjectId);
+    if (!subject) return;
+    const chapter = subject.chapters.find(c => c.id === chapterId);
+    if (!chapter) return;
+
+    const token = authToken();
+    if (token && apiExam) {
+        try {
+            const url = cleanApiBase() + "/api/student/syllabus/item?exam=" + encodeURIComponent(apiExam)
+                + (currentVariant ? "&variant=" + encodeURIComponent(currentVariant) : "")
+                + "&subject=" + encodeURIComponent(subject.name)
+                + "&chapter=" + encodeURIComponent(chapter.name);
+            const res = await fetch(url, { method: "DELETE", headers: { "X-Auth-Token": token } });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alert(data.message || "Could not remove chapter.");
+                return;
+            }
+            applyServerSyllabus(data);
+            return;
+        } catch (_) {}
+    }
+
     subject.chapters = subject.chapters.filter(
-        chapter => chapter.id !== chapterId
+        c => c.id !== chapterId
     );
 
     saveData();
     render();
 }
 
+function notifySyllabusStreak() {
+    try {
+        if (window.parent !== window && typeof window.parent.trackStudyActivity === "function") {
+            window.parent.trackStudyActivity("syllabus");
+        } else if (typeof window.trackStudyActivity === "function") {
+            window.trackStudyActivity("syllabus");
+        }
+    } catch (error) {
+        console.error("Could not update study streak:", error);
+    }
+}
+
 /* -----------------------------------------
-   UPDATE CHAPTER STATUS + STREAK
+   UPDATE CHAPTER STATUS / NOTE + STREAK
 ------------------------------------------ */
 
-function updateChapterStatus(subjectId, chapterId, status) {
+async function updateChapterStatus(subjectId, chapterId, status) {
     const subject = subjects.find(s => s.id === subjectId);
     if (!subject) return;
 
@@ -2361,65 +2812,59 @@ function updateChapterStatus(subjectId, chapterId, status) {
     }
 
     const wasAlreadyCompleted = chapter.status === "Completed";
-
     chapter.status = status;
 
-    const user = JSON.parse(localStorage.getItem("examiq_user") || "null");
-
-    if (user && user.id) {
-        let globalIdx = 0;
-
-        for (const s of subjects) {
-            for (const c of s.chapters) {
-                globalIdx++;
-
-                if (s.id === subjectId && c.id === chapterId) {
-                    const name = (currentExam || "").toLowerCase();
-
-                    const examId = name.includes("jee") ? 1 :
-                        name.includes("neet") ? 2 :
-                        (name.includes("ssc") ||
-                         name.includes("banking") ||
-                         name.includes("railway")) ? 3 : 4;
-
-                    fetch(API_BASE + "/api/progress/update", {
-                        method:"POST",
-                        headers:{
-                            "Content-Type":"application/json"
-                        },
-                        body:JSON.stringify({
-                            userId:user.id,
-                            examId,
-                            chapterId:globalIdx,
-                            completed:status === "Completed"
-                        })
-                    }).catch(() => {});
-
-                    break;
-                }
+    const token = authToken();
+    if (token && apiExam) {
+        try {
+            const res = await fetch(cleanApiBase() + "/api/student/syllabus/chapter", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json", "X-Auth-Token": token },
+                body: JSON.stringify({ exam: apiExam, variant: currentVariant, subject: subject.name, chapter: chapter.name, status })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+                if (status === "Completed" && !wasAlreadyCompleted) notifySyllabusStreak();
+                applyServerSyllabus(data);
+                return;
             }
-        }
+        } catch (_) {}
     }
 
     saveData();
+    if (status === "Completed" && !wasAlreadyCompleted) notifySyllabusStreak();
+    render();
+}
 
-    if (status === "Completed" && !wasAlreadyCompleted) {
+async function saveChapterNote(subjectId, chapterId, noteText) {
+    const subject = subjects.find(s => s.id === subjectId);
+    if (!subject) return;
+    const chapter = subject.chapters.find(c => c.id === chapterId);
+    if (!chapter) return;
+
+    const cleanNote = String(noteText || "").trim();
+    const token = authToken();
+    if (token && apiExam) {
         try {
-            if (
-                window.parent !== window &&
-                typeof window.parent.trackStudyActivity === "function"
-            ) {
-                window.parent.trackStudyActivity("syllabus");
-            } else if (
-                typeof window.trackStudyActivity === "function"
-            ) {
-                window.trackStudyActivity("syllabus");
+            const res = await fetch(cleanApiBase() + "/api/student/syllabus/chapter", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json", "X-Auth-Token": token },
+                body: JSON.stringify({ exam: apiExam, variant: currentVariant, subject: subject.name, chapter: chapter.name, note: cleanNote })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alert(data.message || "Could not save note.");
+                return;
             }
-        } catch(error) {
-            console.error("Could not update study streak:", error);
-        }
+            expandedNoteChapterKey = "";
+            applyServerSyllabus(data);
+            return;
+        } catch (_) {}
     }
 
+    chapter.note = cleanNote;
+    expandedNoteChapterKey = "";
+    saveData();
     render();
 }
 
@@ -2561,14 +3006,27 @@ function render() {
             toggleSubject(subject.id);
         });
 
+        const actionsWrap = createElement("div", "subject-actions");
+        if (subject.chapters.length) {
+            const allDone = subject.chapters.every(c => c.status === "Completed");
+            const completeAllBtn = createElement("button", "complete-subj-btn", allDone ? "✓ Completed" : "Mark All Done");
+            completeAllBtn.type = "button";
+            completeAllBtn.title = allDone ? "Reset subject chapters to Not Started" : "Mark every chapter in this subject Completed";
+            completeAllBtn.addEventListener("click", () => {
+                markSubjectStatus(subject.name, allDone ? "Not Started" : "Completed");
+            });
+            actionsWrap.appendChild(completeAllBtn);
+        }
+
         const remove = createElement("button","delete-btn","Delete");
         remove.type = "button";
         remove.addEventListener("click",() => {
             deleteSubject(subject.id);
         });
+        actionsWrap.appendChild(remove);
 
         head.appendChild(expand);
-        head.appendChild(remove);
+        head.appendChild(actionsWrap);
 
         const content = createElement("div","subject-content");
 
@@ -2581,12 +3039,19 @@ function render() {
         subject.chapters.forEach(chapter => {
             const row = createElement("div","chapter-row");
 
+            const chMain = createElement("div", "chapter-main");
             const chapterName = createElement(
                 "div",
                 "chapter-name",
                 chapter.name
             );
+            chMain.appendChild(chapterName);
+            if (chapter.note && expandedNoteChapterKey !== chapter.id) {
+                const prev = createElement("div", "chapter-note-preview", "📝 " + chapter.note);
+                chMain.appendChild(prev);
+            }
 
+            const controls = createElement("div", "chapter-controls");
             const status = createElement("select","status");
 
             [
@@ -2610,6 +3075,17 @@ function render() {
                 );
             });
 
+            const noteBtn = createElement(
+                "button",
+                "chapter-note-btn" + (chapter.note ? " has-note" : ""),
+                chapter.note ? "📝 Edit Note" : "📝 Note"
+            );
+            noteBtn.type = "button";
+            noteBtn.addEventListener("click", () => {
+                expandedNoteChapterKey = expandedNoteChapterKey === chapter.id ? "" : chapter.id;
+                render();
+            });
+
             const deleteBtn = createElement(
                 "button",
                 "chapter-delete",
@@ -2625,9 +3101,35 @@ function render() {
                 }
             });
 
-            row.appendChild(chapterName);
-            row.appendChild(status);
-            row.appendChild(deleteBtn);
+            controls.appendChild(status);
+            controls.appendChild(noteBtn);
+            controls.appendChild(deleteBtn);
+
+            row.appendChild(chMain);
+            row.appendChild(controls);
+
+            if (expandedNoteChapterKey === chapter.id) {
+                const editor = createElement("div", "chapter-note-editor");
+                const textarea = document.createElement("textarea");
+                textarea.maxLength = 2000;
+                textarea.placeholder = "Write study notes or key formulas for this chapter (saved to your account)...";
+                textarea.value = chapter.note || "";
+                const btnRow = createElement("div", "chapter-controls");
+                const saveNoteBtn = createElement("button", "primary-btn", "Save Note");
+                saveNoteBtn.type = "button";
+                saveNoteBtn.addEventListener("click", () => {
+                    saveChapterNote(subject.id, chapter.id, textarea.value);
+                });
+                const cancelNoteBtn = createElement("button", "secondary-btn", "Cancel");
+                cancelNoteBtn.type = "button";
+                cancelNoteBtn.addEventListener("click", () => {
+                    expandedNoteChapterKey = "";
+                    render();
+                });
+                btnRow.append(saveNoteBtn, cancelNoteBtn);
+                editor.append(textarea, btnRow);
+                row.appendChild(editor);
+            }
 
             content.appendChild(row);
         });

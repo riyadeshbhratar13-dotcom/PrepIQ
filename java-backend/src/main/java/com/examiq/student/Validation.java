@@ -8,9 +8,29 @@ public final class Validation {
     private Validation() {}
 
     private static final Pattern TIME = Pattern.compile("^([01]\\d|2[0-3]):[0-5]\\d$");
-    public static final int MAX_PHOTO_CHARS = 700_000;   // roughly a 500 KB image
+    private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$");
+    public static final int MAX_PHOTO_CHARS = 2_900_000;   // fits a 2 MB uploaded image data URL
     public static final int MAX_NOTE_CHARS = 2000;
     public static final int MAX_NAME_CHARS = 120;
+
+    public static String email(Object raw) {
+        String e = raw == null ? "" : raw.toString().trim().toLowerCase();
+        if (e.isEmpty() || e.length() > 150 || !EMAIL.matcher(e).matches()) {
+            throw new BadInput("Please enter a valid email address");
+        }
+        return e;
+    }
+
+    public static String password(Object raw) {
+        String p = raw == null ? "" : raw.toString();
+        if (p.length() < 6 || p.length() > 128) {
+            throw new BadInput("Password must be 6 to 128 characters");
+        }
+        if (p.trim().isEmpty()) {
+            throw new BadInput("Password cannot be only spaces");
+        }
+        return p;
+    }
 
     public static String personName(Object raw) {
         String name = raw == null ? "" : raw.toString().trim().replaceAll("\\s+", " ");

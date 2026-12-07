@@ -127,6 +127,15 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .activity-row small{display:block;font-size:10px;color:var(--muted);margin-top:4px;line-height:1.4}
 .score-badge{padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700;background:var(--green);color:var(--green-text);white-space:nowrap}
 .score-badge.low{background:#FDECEF;color:#A63446}
+.activity-view-link{display:inline-block;margin-left:8px;font-size:10px;font-weight:700;color:var(--ocean);text-decoration:none}
+.activity-view-link:hover{text-decoration:underline}
+
+/* COMPACT LIVE STATS STRIP */
+.stats-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:var(--white);border:1px solid var(--silver);border-radius:17px;padding:12px;box-shadow:0 4px 15px rgba(20,43,74,.04)}
+.stat-tile{background:#F0F6FC;border:1px solid #D9E6F3;border-radius:12px;padding:10px 6px;text-align:center;min-width:0}
+.stat-tile span{display:block;font-size:9.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-tile strong{display:block;font-size:16px;color:var(--navy);margin-top:4px;font-weight:800}
+@media(max-width:380px){.stats-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* COMPACT ACHIEVEMENTS */
 .achievements-card{background:#fff;border:1px solid var(--silver);border-radius:17px;padding:13px 14px 12px;box-shadow:0 4px 15px rgba(20,43,74,.04)}
@@ -156,6 +165,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .achievement-status.unlocked{background:#DDF1E7;color:#276749}
 .achievement-status.progress{background:#EAF2FA;color:#315C85}
 .achievement-status.locked{background:#EEF1F5;color:#78889A}
+.achievement-status.tracking_soon{background:#E8EFF8;color:#3E658F}
 .achievement-empty{padding:15px;text-align:center;background:#F7FAFD;border-radius:12px;color:var(--muted);font-size:11px;line-height:1.6}
 
 /* ACHIEVEMENTS EXPLORER */
@@ -356,6 +366,10 @@ html[data-theme="dark"] #activityList p{color:#9AAFC7!important}
 html[data-theme="dark"] .achievement-status.unlocked{background:#17382C;color:#7FD3A6}
 html[data-theme="dark"] .achievement-status.progress{background:#1B3250;color:#8DB6E8}
 html[data-theme="dark"] .achievement-status.locked{background:#1B2A3D;color:#8EA3BC}
+html[data-theme="dark"] .achievement-status.tracking_soon{background:#1A2D45;color:#8DB6E8}
+html[data-theme="dark"] .stats-strip{background:#132339;box-shadow:0 4px 15px rgba(0,0,0,.3)}
+html[data-theme="dark"] .stat-tile{background:#172D4A;border-color:#2A4A70}
+html[data-theme="dark"] .activity-view-link{color:#8DB6E8}
 html[data-theme="dark"] .achievement-empty{background:#0F1E33}
 html[data-theme="dark"] .achievement-explorer{background:#0B1626}
 html[data-theme="dark"] .explorer-back{background:#132339;border-color:#2A4A70}
@@ -424,6 +438,7 @@ html[data-theme="dark"] body.flashcard-fullscreen #pageFrame{background:#0B1626!
    <div class="more-menu" id="moreMenu">
     <a href="profile.html">👤 Profile</a>
     <a href="settings.html">⚙️ Settings</a>
+    <a href="switch-exam.html">🔄 Switch Exam</a>
     <a href="test-result.html">📊 Test Results</a>
     <div class="menu-divider"></div>
     <button type="button" class="logout-menu-btn" onclick="logout()">🚪 Logout</button>
@@ -475,6 +490,13 @@ html[data-theme="dark"] body.flashcard-fullscreen #pageFrame{background:#0B1626!
  </div>
  <p class="exam-notice" id="examNotice">Select your target exam to personalize your preparation dashboard.</p>
  <p class="exam-status" id="examStatus" role="status" aria-live="polite"></p>
+</section>
+
+<section class="stats-strip" id="studentStatsBar" aria-label="Study Statistics Summary">
+ <div class="stat-tile"><span>Tests Taken</span><strong id="statTestsTaken">0</strong></div>
+ <div class="stat-tile"><span>Avg Score</span><strong id="statAvgScore">0%</strong></div>
+ <div class="stat-tile"><span>Syllabus</span><strong id="statSyllabusPct">0%</strong></div>
+ <div class="stat-tile"><span>Daily Goal</span><strong id="statDailyGoal">2h</strong></div>
 </section>
 
 <section>
@@ -576,15 +598,15 @@ html[data-theme="dark"] body.flashcard-fullscreen #pageFrame{background:#0B1626!
   </section>
   <section>
    <h3 class="achievement-category-heading">📚 Flashcard Achievements</h3>
-   <div class="tracking-soon"><strong>Flashcard Starter · Card Collector</strong><p>These achievements will become active when real flashcard review activity is connected. Your progress will not be guessed or fabricated.</p></div>
+   <div class="tracking-soon"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong>First Flashcards · Flashcard Pro</strong><span class="achievement-status tracking_soon">Tracking Soon</span></div><p>These achievements will become active when real flashcard review activity is connected. Your progress will not be guessed or fabricated.</p></div>
   </section>
   <section>
    <h3 class="achievement-category-heading">📖 Notes & Study Materials</h3>
-   <div class="tracking-soon"><strong>Note Explorer · Study Star</strong><p>These achievements will become active when real notes and study-material activity is connected.</p></div>
+   <div class="tracking-soon"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong>Note Explorer · Study Star</strong><span class="achievement-status tracking_soon">Tracking Soon</span></div><p>These achievements will become active when real notes and study-material activity is connected.</p></div>
   </section>
   <section>
    <h3 class="achievement-category-heading">🧠 Mnemonics</h3>
-   <div class="tracking-soon"><strong>Memory Starter · Memory Master</strong><p>These achievements will become active when real mnemonic activity is connected.</p></div>
+   <div class="tracking-soon"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong>Memory Starter · Memory Master</strong><span class="achievement-status tracking_soon">Tracking Soon</span></div><p>These achievements will become active when real mnemonic activity is connected.</p></div>
   </section>
  </div>
 </div>
@@ -703,12 +725,31 @@ try{
  if("BroadcastChannel" in window){
   const themeChannel = new BroadcastChannel("pixieiq-theme");
   themeChannel.onmessage = event=>handleThemeMessage(event.data);
+  const prefChannel = new BroadcastChannel("pixieiq-preferences");
+  prefChannel.onmessage = event=>{
+   const d = event.data;
+   if(d && d.type === "PIXIEIQ_PREFERENCES_CHANGE" && String(d.email||"").trim().toLowerCase() === studentEmail && d.preferences){
+    const goal = Number(d.preferences.dailyStudyGoal);
+    if(Number.isFinite(goal) && goal > 0){
+     const el = document.getElementById("statDailyGoal");
+     if(el) el.textContent = goal + "h";
+    }
+   }
+  };
  }
 }catch(_){}
 
 window.addEventListener("message",event=>{
  if(event.origin !== window.location.origin) return;
  handleThemeMessage(event.data);
+ const d = event.data;
+ if(d && d.type === "PIXIEIQ_PREFERENCES_CHANGE" && String(d.email||"").trim().toLowerCase() === studentEmail && d.preferences){
+  const goal = Number(d.preferences.dailyStudyGoal);
+  if(Number.isFinite(goal) && goal > 0){
+   const el = document.getElementById("statDailyGoal");
+   if(el) el.textContent = goal + "h";
+  }
+ }
 });
 
 /* Re-read this account's theme whenever the page is shown or focused again. */
@@ -827,7 +868,12 @@ let isCommittingExam = false;
 let resumeAfterUnlock = false;
 
 function mapExamToId(examName){
- const banks = {"JEE Mains":1,"NEET":2,"SSC CGL":3,"UPSC CSE":4};
+ const banks = {
+  "JEE Mains":1,"NEET":2,"SSC CGL":3,"UPSC CSE":4,
+  "MPSC":5,"SSC CHSL":6,"Banking Exams":7,"Railway Exams":8,
+  "NDA":9,"CDS":10,"JEE Advanced":11,"MHT CET":12,
+  "CUET":13,"GATE":14,"CAT":15
+ };
  return banks[examName] ?? null;
 }
 
@@ -976,13 +1022,15 @@ function examGuardState(){
  return window.ExamGuard && ExamGuard.state ? ExamGuard.state : null;
 }
 
-async function syncExamWithServer(examName){
+async function syncExamWithServer(examName,variant){
  const token = localStorage.getItem("examiq_token") || "";
  if(!token) throw new Error("Your login session is missing. Please log in again.");
+ const payload = {examName};
+ if(variant) payload.variant = variant;
  const response = await fetch(API_BASE + "/api/me/exam",{
   method:"PUT",
   headers:{"Content-Type":"application/json","X-Auth-Token":token},
-  body:JSON.stringify({examName})
+  body:JSON.stringify(payload)
  });
  if(response.status === 403) throw new Error("This exam is locked for your account.");
  if(!response.ok) throw new Error("The server could not confirm this exam selection. Please try again.");
@@ -1033,9 +1081,9 @@ async function applyPendingExam(){
    }
   }
   setExamStatus("Saving your exam selection...");
-  await syncExamWithServer(examName);
+  const serverExam = await syncExamWithServer(examName,variant);
   activeExam = examName;
-  activeVariant = variant;
+  activeVariant = serverExam.variant || variant;
   saveExamLocally(activeExam,activeVariant);
   pendingExam = "";
   examActionRow.classList.add("hidden");
@@ -1075,8 +1123,34 @@ async function initializeExam(){
  if(!sessionIsValid) return;
  if(window.ExamGuard && ExamGuard.ready) await ExamGuard.ready;
  if(!enforceAccountIdentity()) return;
+ const token = localStorage.getItem("examiq_token") || "";
+ let serverExamData = null;
+ if(token){
+  try{
+   const [examRes,settingsRes] = await Promise.all([
+    fetch(API_BASE + "/api/student/exam",{headers:{"X-Auth-Token":token}}),
+    fetch(API_BASE + "/api/student/settings",{headers:{"X-Auth-Token":token}})
+   ]);
+   if(examRes.ok) serverExamData = await examRes.json();
+   if(settingsRes.ok){
+    const s = await settingsRes.json();
+    if(s.theme) applyTheme(s.theme,true);
+    const prefKey = "pixieiq-preferences-" + encodeURIComponent(studentEmail);
+    try{
+     localStorage.setItem(prefKey,JSON.stringify({
+      studyReminders:s.reminderEnabled === true,
+      streakUpdates:s.streakUpdates === true,
+      reminderTime:s.reminderTime || "19:00",
+      dailyStudyGoal:Number(s.dailyStudyGoal) || 2
+     }));
+    }catch(_){}
+    const goalEl = document.getElementById("statDailyGoal");
+    if(goalEl && s.dailyStudyGoal) goalEl.textContent = s.dailyStudyGoal + "h";
+   }
+  }catch(_){}
+ }
  const guard = examGuardState();
- const savedExam = localStorage.getItem(examStorageKey) || "";
+ const savedExam = (serverExamData && serverExamData.selectedExam) || localStorage.getItem(examStorageKey) || "";
  if(guard && guard.loaded && guard.lockEnabled){
   if(guard.enrolled === null){
    activeExam = "";
@@ -1092,7 +1166,11 @@ async function initializeExam(){
  }else{
   activeExam = savedExam;
  }
- activeVariant = activeExam ? readSavedVariant(activeExam) : "";
+ activeVariant = activeExam
+  ? ((serverExamData && serverExamData.selectedExam === activeExam && serverExamData.variant)
+      ? serverExamData.variant
+      : readSavedVariant(activeExam))
+  : "";
  if(activeExam) saveExamLocally(activeExam,activeVariant);
  else clearSharedExamContext();
  showActiveExam();
@@ -1212,34 +1290,51 @@ function saveSeenAchievements(ids){
  localStorage.setItem(achievementSeenKey,JSON.stringify([...new Set(ids)]));
 }
 
+let remoteAchievements = null;
+
+function mergeAchievementDefs(results){
+ if(Array.isArray(remoteAchievements) && remoteAchievements.length){
+  return achievementDefinitions.map(def=>{
+   const rem = remoteAchievements.find(a=>a.id === def.id);
+   if(!rem) return {...def,state:getAchievementState(def,results),progress:getAchievementProgress(def,results)};
+   return {...def,state:rem.status || "locked",progress:rem.progress ?? 0,target:rem.target ?? def.target};
+  });
+ }
+ return achievementDefinitions.map(def=>({
+  ...def,
+  state:getAchievementState(def,results),
+  progress:getAchievementProgress(def,results)
+ }));
+}
+
 function renderAchievementPreview(results){
  const list = document.getElementById("achievementPreviewList");
  list.innerHTML = "";
- achievementDefinitions.forEach(item=>{
-  const state = getAchievementState(item,results);
+ mergeAchievementDefs(results).forEach(item=>{
   const wrap = document.createElement("div");
   wrap.className = "ach-item";
   wrap.title = item.name + " · " + item.requirement;
   const label = document.createElement("small");
   label.textContent = item.name;
-  wrap.append(makeShield(item,state,false),label);
+  wrap.append(makeShield(item,item.state,false),label);
   list.appendChild(wrap);
  });
 }
 
 function renderAchievementExplorer(){
  const results = readResults();
- const unlockedIds = getUnlockedAchievementIds(results);
+ const merged = mergeAchievementDefs(results);
+ const unlockedIds = merged.filter(item=>item.state === "unlocked").map(item=>item.id);
  document.getElementById("explorerUnlockedTotal").textContent = unlockedIds.length;
 
  const container = document.getElementById("mockAchievementDetails");
  container.innerHTML = "";
 
- achievementDefinitions.forEach(item=>{
-  const state = getAchievementState(item,results);
+ merged.forEach(item=>{
+  const state = item.state;
   if(achievementFilter !== "all" && achievementFilter !== state) return;
 
-  const progress = getAchievementProgress(item,results);
+  const progress = item.progress;
   const percent = item.target ? Math.min(100,(progress/item.target)*100) : 0;
 
   const card = document.createElement("article");
@@ -1392,7 +1487,8 @@ document.getElementById("achievementExploreAction").addEventListener("click",()=
 
 function checkNewAchievements(results){
  if(!sessionIsValid) return;
- const unlockedIds = getUnlockedAchievementIds(results);
+ const merged = mergeAchievementDefs(results);
+ const unlockedIds = merged.filter(item=>item.state === "unlocked").map(item=>item.id);
 
  /* On the first visit of THIS account, its existing achievements are marked as already seen.
     This prevents old historical test results from triggering surprise popups.
@@ -1420,6 +1516,9 @@ function checkNewAchievements(results){
 function refreshAchievements(results){
  renderAchievementPreview(results);
  checkNewAchievements(results);
+ if(document.getElementById("achievementExplorer").classList.contains("open")){
+  renderAchievementExplorer();
+ }
 }
 
 /* ---------------- STREAK SYSTEM ---------------- */
@@ -1554,34 +1653,42 @@ function handleStreakUnfreeze(){
 
 /* ---------------- RECENT ACTIVITY ---------------- */
 
-function renderRecentActivity(remoteActivity,localResults){
+function renderRecentActivity(remoteActivity,localResults,usedServer){
  const container = document.getElementById("activityList");
+ const viewAllLink = document.getElementById("viewAllResults");
+ if(viewAllLink){
+  viewAllLink.href = activeExam ? ("test-result.html?exam=" + encodeURIComponent(activeExam)) : "test-result.html";
+ }
  if(!activeExam){
   container.innerHTML = '<p style="color:#6F8299;font-size:13px;">Choose your target exam to view your recent activity.</p>';
   return;
  }
- const matchingResults = (localResults || []).filter(result=>{
-  if(!result || result.exam !== activeExam) return false;
-  if(activeVariant){
-   const resultVariant = result.variant || result.examVariant || result.paperCode || "";
-   if(resultVariant && resultVariant !== activeVariant) return false;
-  }
-  return true;
- });
- let items = matchingResults.slice().reverse().slice(0,5).map(result=>({
-  title:result.exam + (result.variant ? " · " + getVariantDisplayName(result.exam,result.variant) : "") + " Mock Test",
-  detail:`${result.correct ?? 0} correct · ${result.wrong ?? 0} wrong · ${result.unattempted ?? 0} skipped`,
-  score:Number(result.score)||0,
-  date:result.date
- }));
- if(!items.length){
-  const activeExamId = mapExamToId(activeExam);
-  const matchingRemote = activeExamId === null ? [] : (remoteActivity || []).filter(test=>Number(test.examId) === activeExamId);
-  items = matchingRemote.slice(0,5).map(test=>({
-   title:activeExam + " Mock Test",
-   detail:`${test.correctAnswers ?? 0} correct · ${test.wrongAnswers ?? 0} wrong`,
+ let items = [];
+ if(usedServer){
+  items = (remoteActivity || []).slice(0,5).map(test=>({
+   id:test.id,
+   exam:test.exam || activeExam,
+   title:(test.exam || activeExam) + (test.variant ? " · " + getVariantDisplayName(test.exam || activeExam,test.variant) : "") + " Mock Test",
+   detail:`${test.correct ?? test.correctAnswers ?? 0} correct · ${test.wrong ?? test.wrongAnswers ?? 0} wrong · ${test.unattempted ?? 0} skipped`,
    score:Number(test.score)||0,
    date:test.takenAt
+  }));
+ }else{
+  const matchingResults = (localResults || []).filter(result=>{
+   if(!result || result.exam !== activeExam) return false;
+   if(activeVariant){
+    const resultVariant = result.variant || result.examVariant || result.paperCode || "";
+    if(resultVariant && resultVariant !== activeVariant) return false;
+   }
+   return true;
+  });
+  items = matchingResults.slice().reverse().slice(0,5).map(result=>({
+   id:result.id || null,
+   exam:result.exam,
+   title:result.exam + (result.variant ? " · " + getVariantDisplayName(result.exam,result.variant) : "") + " Mock Test",
+   detail:`${result.correct ?? 0} correct · ${result.wrong ?? 0} wrong · ${result.unattempted ?? 0} skipped`,
+   score:Number(result.score)||0,
+   date:result.date
   }));
  }
  if(!items.length){
@@ -1597,6 +1704,13 @@ function renderRecentActivity(remoteActivity,localResults){
   strong.textContent = item.title;
   const sub = document.createElement("small");
   sub.textContent = `${item.detail} · ${item.date ? new Date(item.date).toLocaleDateString() : "Recent"}`;
+  if(item.id){
+   const link = document.createElement("a");
+   link.className = "activity-view-link";
+   link.href = "test-result.html?id=" + encodeURIComponent(item.id) + "&exam=" + encodeURIComponent(item.exam || activeExam);
+   link.textContent = "View Result →";
+   sub.appendChild(link);
+  }
   left.append(strong,sub);
   const badge = document.createElement("span");
   badge.className = "score-badge" + (item.score < 60 ? " low" : "");
@@ -1609,22 +1723,46 @@ function renderRecentActivity(remoteActivity,localResults){
 async function loadDashboard(){
  if(!enforceAccountIdentity()) return;
  const localResults = readResults();
- refreshAchievements(localResults);
+ const token = localStorage.getItem("examiq_token") || "";
  let remoteActivity = [];
- try{
-  const user = JSON.parse(localStorage.getItem("examiq_user") || "null");
-  const query = user && user.id ? `?userId=${encodeURIComponent(user.id)}` : "";
-  const token = localStorage.getItem("examiq_token") || "";
-  const res = await fetch(API_BASE + "/api/dashboard/stats" + query,{
-   headers:token ? {"X-Auth-Token":token} : {}
-  });
-  if(res.ok){
-   const data = await res.json();
-   remoteActivity = Array.isArray(data.recentActivity) ? data.recentActivity : [];
-  }
- }catch(_){}
+ let usedServer = false;
+ if(token){
+  try{
+   const [dashRes,achRes] = await Promise.all([
+    fetch(API_BASE + "/api/student/dashboard",{headers:{"X-Auth-Token":token}}),
+    fetch(API_BASE + "/api/student/achievements",{headers:{"X-Auth-Token":token}})
+   ]);
+   if(dashRes.ok){
+    usedServer = true;
+    const data = await dashRes.json();
+    remoteActivity = Array.isArray(data.recentActivity) ? data.recentActivity : [];
+    const st = data.stats || {};
+    document.getElementById("statTestsTaken").textContent = st.testsTaken ?? 0;
+    document.getElementById("statAvgScore").textContent = (st.avgScore ?? 0) + "%";
+    document.getElementById("statSyllabusPct").textContent = (data.syllabusPercent ?? st.progress ?? 0) + "%";
+    if(data.dailyStudyGoal) document.getElementById("statDailyGoal").textContent = data.dailyStudyGoal + "h";
+    if(data.activeExam && data.activeExam !== activeExam){
+     activeExam = data.activeExam;
+     activeVariant = data.variant || "";
+     saveExamLocally(activeExam,activeVariant);
+     showActiveExam();
+    }
+   }
+   if(achRes.ok){
+    const achData = await achRes.json();
+    if(Array.isArray(achData.achievements)) remoteAchievements = achData.achievements;
+   }
+  }catch(_){}
+ }
+ if(!usedServer){
+  const examLocal = (localResults || []).filter(r=>r && r.exam === activeExam);
+  const avg = examLocal.length ? Math.round(examLocal.reduce((a,r)=>a+(Number(r.score)||0),0)/examLocal.length) : 0;
+  document.getElementById("statTestsTaken").textContent = examLocal.length;
+  document.getElementById("statAvgScore").textContent = avg + "%";
+ }
  if(!enforceAccountIdentity()) return;
- renderRecentActivity(remoteActivity,localResults);
+ refreshAchievements(localResults);
+ renderRecentActivity(remoteActivity,localResults,usedServer);
  renderStreak();
 }
 

@@ -4,7 +4,30 @@ Flask API for mock test generation, question analysis, and performance analysis.
 """
 
 import os
+from pathlib import Path
 import threading
+
+
+def _load_dotenv_file(env_path: Path):
+    if not env_path.is_file():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if not k:
+            continue
+        # Only populate unset or empty variables so explicit shell/Docker env vars win
+        if not os.environ.get(k):
+            os.environ[k] = v
+
+
+_ROOT_DIR = Path(__file__).resolve().parent
+_load_dotenv_file(_ROOT_DIR.parent / ".env")
+_load_dotenv_file(_ROOT_DIR / ".env")
 
 import requests
 from flask import Flask, request, jsonify
@@ -90,8 +113,10 @@ def ai_generate_mock_test():
     except (TypeError, ValueError):
         question_count = 20
     student_level = data.get('studentLevel', 'medium')
+    exam_name = data.get('examName')
+    variant = data.get('variant')
 
-    questions = generate_mock_test(exam_id, question_count, student_level)
+    questions = generate_mock_test(exam_id, question_count, student_level, exam_name=exam_name, variant=variant)
     return jsonify({"questions": questions, "count": len(questions)})
 
 

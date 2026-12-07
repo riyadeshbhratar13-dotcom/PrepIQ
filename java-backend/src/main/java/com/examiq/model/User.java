@@ -1,5 +1,6 @@
 package com.examiq.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -47,9 +48,21 @@ public class User {
 
     private java.time.LocalDateTime lastLoginAt;
 
+    @JsonIgnore
+    private Integer tokenVersion = 0;
+
     @PrePersist
     void onCreate() {
         if (createdAt == null) createdAt = java.time.LocalDateTime.now();
+        if (tokenVersion == null) tokenVersion = 0;
+    }
+
+    public int currentTokenVersion() {
+        return tokenVersion == null ? 0 : tokenVersion;
+    }
+
+    public void bumpTokenVersion() {
+        this.tokenVersion = currentTokenVersion() + 1;
     }
 
     public String currentStatus() {

@@ -17,6 +17,13 @@ CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(150) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'STUDENT',
+    status VARCHAR(30) DEFAULT 'ACTIVE',
+    selected_exam VARCHAR(100),
+    enrolled_exam VARCHAR(100),
+    subscription_plan VARCHAR(30),
+    subscription_active_until DATETIME,
+    token_version INT DEFAULT 0,
+    last_login_at DATETIME,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -58,6 +65,8 @@ CREATE TABLE IF NOT EXISTS mock_tests (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
     exam_id BIGINT NOT NULL,
+    exam_name VARCHAR(100),
+    variant VARCHAR(40),
     score INT NOT NULL,
     correct_answers INT,
     wrong_answers INT,

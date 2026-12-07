@@ -4,8 +4,10 @@ import com.examiq.admin.Db;
 import com.examiq.model.User;
 import com.examiq.service.AuthTokenService;
 import com.examiq.service.ExamAccess;
+import com.examiq.service.PasswordResetService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -25,6 +27,8 @@ public class StudentController {
     private StudentService svc;
     @Autowired
     private Db db;
+    @Autowired
+    private PasswordResetService passwordResetService;
 
     private User me(String token) {
         return auth.authenticateToken(null, token)
@@ -41,10 +45,18 @@ public class StudentController {
     public Map<String, Object> dashboard(@RequestHeader(value = "X-Auth-Token", required = false) String token) {
         User u = me(token);
         String exam = svc.activeExam(u);
+        StudentSettings prefs = svc.settings(u.getId());
         Map<String, Object> out = map();
         out.put("activeExam", exam);
+        out.put("dailyStudyGoal", prefs.dailyStudyGoal);
+        out.put("theme", prefs.theme);
         if (exam == null) {
+            out.put("variant", "");
+            out.put("hasVariants", false);
+            out.put("variantOptions", List.of());
+            out.put("mockTestAvailable", false);
             out.put("stats", stats(StatsLogic.summarize(List.of()), 0, 0));
+            out.put("syllabusPercent", 0);
             out.put("recentActivity", List.of());
             return out;
         }
@@ -136,10 +148,18 @@ public class StudentController {
     }
 
     private Map<String, Object> profileView(User u) {
+        String exam = svc.activeExam(u);
+        String variant = exam == null ? "" : svc.savedVariant(u.getId(), exam);
         Map<String, Object> m = map();
         m.put("fullName", u.getFullName());
         m.put("email", u.getEmail());
+        m.put("role", u.getRole());
         m.put("photo", svc.profile(u.getId()).photo);
+        m.put("selectedExam", exam);
+        m.put("variant", variant);
+        m.put("subscriptionPlan", u.currentSubscriptionPlan());
+        m.put("subscriptionActive", u.hasActiveSubscription());
+        m.put("subscriptionActiveUntil", u.getSubscriptionActiveUntil());
         m.put("memberSince", u.getCreatedAt());
         return m;
     }
@@ -156,6 +176,7 @@ public class StudentController {
         User u = me(token);
         StudentSettings s = svc.settings(u.getId());
         if (body.containsKey("reminderEnabled")) s.reminderEnabled = Validation.bool(body, "reminderEnabled");
+        if (body.containsKey("streakUpdates")) s.streakUpdates = Validation.bool(body, "streakUpdates");
         if (body.containsKey("reminderTime")) s.reminderTime = Validation.time(body.get("reminderTime"));
         if (body.containsKey("notifyStudyReminder")) s.notifyStudyReminder = Validation.bool(body, "notifyStudyReminder");
         if (body.containsKey("notifyTestResults")) s.notifyTestResults = Validation.bool(body, "notifyTestResults");
@@ -165,9 +186,22 @@ public class StudentController {
         return settingsView(svc.saveSettings(s));
     }
 
+    @PostMapping("/change-password")
+    public Map<String, Object> changePassword(@RequestHeader(value = "X-Auth-Token", required = false) String token,
+                                              @RequestBody Map<String, Object> body) {
+        User u = me(token);
+        Object cur = body != null ? body.get("currentPassword") : null;
+        Object next = body != null ? body.get("newPassword") : null;
+        return passwordResetService.changePassword(
+                u,
+                cur == null ? null : cur.toString(),
+                next == null ? null : next.toString());
+    }
+
     private static Map<String, Object> settingsView(StudentSettings s) {
         Map<String, Object> m = map();
         m.put("reminderEnabled", s.reminderEnabled);
+        m.put("streakUpdates", s.streakUpdates);
         m.put("reminderTime", s.reminderTime);
         m.put("notifyStudyReminder", s.notifyStudyReminder);
         m.put("notifyTestResults", s.notifyTestResults);
@@ -300,6 +334,7 @@ public class StudentController {
 
     /** Mark every chapter of a subject with one status (e.g. Completed). Body: exam?, variant?, subject, status */
     @PutMapping("/syllabus/subject")
+    @Transactional
     public Map<String, Object> updateSubject(@RequestHeader(value = "X-Auth-Token", required = false) String token,
                                              @RequestBody Map<String, Object> body) {
         User u = me(token);

@@ -36,6 +36,7 @@ services:
       DB_NAME: ${DB_NAME:-examiq_db}
       BACKEND_URL: http://java-backend:8080
       AI_EVENT_KEY: ${AI_EVENT_KEY:-}
+      NOTES_AI_PROVIDER: ${NOTES_AI_PROVIDER:-auto}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       NOTES_OPENAI_MODEL: ${NOTES_OPENAI_MODEL:-gpt-4o-mini}
@@ -67,6 +68,12 @@ services:
       AI_EVENT_KEY: ${AI_EVENT_KEY:-}
       EXAM_LOCK_ENABLED: ${EXAM_LOCK_ENABLED:-false}
       NOTES_QUOTA_ENABLED: ${NOTES_QUOTA_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-noreply@prepiq.local}
+      MAIL_DEV_PREVIEW: ${MAIL_DEV_PREVIEW:-true}
     ports:
       - "${JAVA_BACKEND_PORT:-8080}:8080"
     volumes:

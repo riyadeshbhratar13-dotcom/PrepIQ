@@ -2,10 +2,13 @@ package com.examiq.controller;
 
 import com.examiq.model.User;
 import com.examiq.service.AuthTokenService;
+import com.examiq.service.PasswordResetService;
 import com.examiq.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 import java.util.Optional;
@@ -20,6 +23,9 @@ public class UserController {
 
     @Autowired
     private AuthTokenService authTokenService;
+
+    @Autowired
+    private PasswordResetService passwordResetService;
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Map<String, String> request) {
@@ -76,5 +82,45 @@ public class UserController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, Object> request) {
+        Object email = request != null ? request.get("email") : null;
+        return ResponseEntity.ok(passwordResetService.requestReset(email == null ? null : email.toString()));
+    }
+
+    @PostMapping("/verify-reset-code")
+    public ResponseEntity<?> verifyResetCode(@RequestBody Map<String, Object> request) {
+        Object email = request != null ? request.get("email") : null;
+        Object code = request != null ? request.get("code") : null;
+        return ResponseEntity.ok(passwordResetService.verifyCode(
+                email == null ? null : email.toString(),
+                code == null ? null : code.toString()));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@RequestBody Map<String, Object> request) {
+        Object email = request != null ? request.get("email") : null;
+        Object code = request != null ? request.get("code") : null;
+        Object newPassword = request != null ? request.get("newPassword") : null;
+        return ResponseEntity.ok(passwordResetService.resetPassword(
+                email == null ? null : email.toString(),
+                code == null ? null : code.toString(),
+                newPassword == null ? null : newPassword.toString()));
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<?> changePassword(@RequestHeader(value = "X-Auth-Token", required = false) String token,
+                                            @RequestHeader(value = "Authorization", required = false) String authHeader,
+                                            @RequestBody Map<String, Object> request) {
+        User user = authTokenService.authenticateToken(authHeader, token)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please log in again"));
+        Object currentPassword = request != null ? request.get("currentPassword") : null;
+        Object newPassword = request != null ? request.get("newPassword") : null;
+        return ResponseEntity.ok(passwordResetService.changePassword(
+                user,
+                currentPassword == null ? null : currentPassword.toString(),
+                newPassword == null ? null : newPassword.toString()));
     }
 }

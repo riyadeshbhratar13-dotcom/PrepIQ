@@ -8,14 +8,22 @@
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
 body { background: linear-gradient(160deg, #EAF2FA 0%, #F2EEFF 100%); color: #142B4A; min-height: 100vh; padding: 28px 18px; }
 .container { max-width: 900px; margin: auto; }
-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
 .logo { font-size: 24px; font-weight: 800; color: #315C85; text-decoration: none; }
 .back { text-decoration: none; color: #315C85; font-weight: 700; font-size: 14px; }
+.filter-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.filter-bar select { padding: 9px 12px; border-radius: 10px; border: 1px solid #DCE5EF; background: #fff; color: #142B4A; font-weight: 600; font-size: 13px; }
 .card { background: white; border: 1px solid #DCE5EF; border-radius: 18px; padding: 24px; margin-bottom: 16px; box-shadow: 0 6px 20px rgba(20,43,74,0.04); }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
 .box { background: #EAF2FA; padding: 14px; border-radius: 12px; text-align: center; }
 .box strong { display: block; font-size: 22px; color: #315C85; margin-top: 4px; }
-.btn { padding: 11px 20px; border-radius: 10px; background: #315C85; color: white; text-decoration: none; font-weight: 600; display: inline-block; margin-top: 14px; }
+.btn { padding: 11px 20px; border-radius: 10px; background: #315C85; color: white; text-decoration: none; font-weight: 600; display: inline-block; margin-top: 14px; border: none; cursor: pointer; }
+html[data-theme="dark"] body { background: #0B1626; color: #E6EEF8; }
+html[data-theme="dark"] .logo, html[data-theme="dark"] .back { color: #8DB6E8; }
+html[data-theme="dark"] .card { background: #132339; border-color: #24405F; color: #E6EEF8; }
+html[data-theme="dark"] .box { background: #1B3250; }
+html[data-theme="dark"] .box strong { color: #A9C7E8; }
+html[data-theme="dark"] .filter-bar select { background: #132339; border-color: #24405F; color: #E6EEF8; }
 @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
@@ -26,67 +34,167 @@ header { display: flex; justify-content: space-between; align-items: center; mar
         <a href="dashboard.html" class="back">← Back to Dashboard</a>
     </header>
 
-    <h1 style="margin-bottom:18px;">Test Results &amp; History 📊</h1>
+    <div class="filter-bar">
+        <h1 style="margin:0;">Test Results &amp; History 📊</h1>
+        <select id="examFilter" aria-label="Filter results by exam"></select>
+    </div>
     <div id="resultContent"></div>
 </div>
 
+<script src="config.js"></script>
 <script>
 if (localStorage.getItem("isLoggedIn") !== "true") {
     window.location.href = "auth.html";
 }
 
+const API_BASE = (window.EXAMIQ_CONFIG && typeof window.EXAMIQ_CONFIG.API_BASE === "string")
+    ? window.EXAMIQ_CONFIG.API_BASE.replace(/\/$/, "")
+    : "http://localhost:8080";
 const studentEmail = (localStorage.getItem("studentEmail") || "guest").trim().toLowerCase();
+const themeKey = "pixieiq-theme-" + encodeURIComponent(studentEmail);
+document.documentElement.setAttribute("data-theme", localStorage.getItem(themeKey) === "dark" ? "dark" : "light");
+
 const resultsStorageKey = "examiq_results_" + encodeURIComponent(studentEmail);
 const container = document.getElementById("resultContent");
+const examFilter = document.getElementById("examFilter");
+const token = localStorage.getItem("examiq_token") || "";
+const params = new URLSearchParams(window.location.search);
+const singleId = params.get("id");
+const requestedExam = params.get("exam") || localStorage.getItem("selectedExam_" + studentEmail) || localStorage.getItem("selectedExam") || "";
 
-let results = [];
-
-try {
-    const saved = JSON.parse(localStorage.getItem(resultsStorageKey) || "[]");
-    results = Array.isArray(saved) ? saved : [];
-} catch (error) {
-    console.warn("Could not read this account's mock-test results:", error);
+function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 }
 
-if (!results.length) {
-    container.innerHTML = `
-        <div class="card" style="text-align:center;">
-            <p style="color:#6F8299;">No test attempts recorded yet.</p>
-            <a href="mock-test.html" class="btn">Take Your First AI Mock Test</a>
-        </div>
-    `;
-} else {
-    const latest = results[results.length - 1];
+function readLocalResults(examName) {
+    try {
+        const saved = JSON.parse(localStorage.getItem(resultsStorageKey) || "[]");
+        const list = Array.isArray(saved) ? saved : [];
+        if (!examName) return list;
+        return list.filter(r => r && r.exam === examName);
+    } catch (_) {
+        return [];
+    }
+}
+
+function renderResults(results, examLabel) {
+    container.innerHTML = "";
+    if (!results.length) {
+        container.innerHTML = `
+            <div class="card" style="text-align:center;">
+                <p style="color:#6F8299;">No test attempts recorded${examLabel ? " for " + escapeHtml(examLabel) : ""} yet.</p>
+                <a href="mock-test.html" class="btn">Take a Mock Test</a>
+            </div>
+        `;
+        return;
+    }
+
+    const latest = results[0];
+    const latestTitle = (latest.exam || examLabel || "Mock Test") + (latest.variant ? " · " + latest.variant : "");
     const latestCard = document.createElement("div");
     latestCard.className = "card";
     latestCard.innerHTML = `
-        <h2>Latest Attempt: ${latest.exam}</h2>
+        <h2>${singleId ? "Result Details" : "Latest Attempt"}: ${escapeHtml(latestTitle)}</h2>
         <div class="stats">
-            <div class="box"><span>Score</span><strong>${latest.score}%</strong></div>
-            <div class="box"><span>Correct</span><strong>${latest.correct}</strong></div>
-            <div class="box"><span>Wrong</span><strong>${latest.wrong}</strong></div>
-            <div class="box"><span>Unattempted</span><strong>${latest.unattempted}</strong></div>
+            <div class="box"><span>Score</span><strong>${Number(latest.score) || 0}%</strong></div>
+            <div class="box"><span>Correct</span><strong>${Number(latest.correct) || 0}</strong></div>
+            <div class="box"><span>Wrong</span><strong>${Number(latest.wrong) || 0}</strong></div>
+            <div class="box"><span>Unattempted</span><strong>${Number(latest.unattempted) || 0}</strong></div>
         </div>
+        ${singleId ? '<button type="button" class="btn" id="showAllExamResults">View All Results for This Exam</button>' : ""}
     `;
     container.appendChild(latestCard);
+    if (singleId) {
+        document.getElementById("showAllExamResults").addEventListener("click", () => {
+            window.location.href = "test-result.html?exam=" + encodeURIComponent(latest.exam || examFilter.value || "");
+        });
+    }
 
-    results.slice().reverse().forEach((r, idx) => {
-        const card = document.createElement("div");
-        card.className = "card";
-        const weak = (r.weakTopics && r.weakTopics.length) ? r.weakTopics.join(", ") : "None";
-
-        card.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <strong>Attempt #${results.length - idx} · ${r.exam}</strong>
-                <span style="font-weight:800; color:${r.score >= 60 ? '#276749' : '#A63446'};">${r.score}%</span>
-            </div>
-            <p style="color:#6F8299; font-size:13px; margin-top:6px;">Correct: ${r.correct} | Wrong: ${r.wrong} | Unattempted: ${r.unattempted} | ${new Date(r.date).toLocaleString()}</p>
-            <p style="color:#5E4B9E; font-size:13px; margin-top:6px;">Weak Topics: ${weak}</p>
-        `;
-
-        container.appendChild(card);
-    });
+    if (results.length > 1 || !singleId) {
+        results.forEach((r, idx) => {
+            const card = document.createElement("div");
+            card.className = "card";
+            const label = (r.exam || examLabel || "Exam") + (r.variant ? " · " + r.variant : "");
+            const dt = r.takenAt || r.date;
+            const weak = (r.weakTopics && r.weakTopics.length) ? r.weakTopics.join(", ") : null;
+            card.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <strong>Attempt #${results.length - idx} · ${escapeHtml(label)}</strong>
+                    <span style="font-weight:800; color:${Number(r.score) >= 60 ? '#276749' : '#A63446'};">${Number(r.score) || 0}%</span>
+                </div>
+                <p style="color:#6F8299; font-size:13px; margin-top:6px;">Correct: ${Number(r.correct) || 0} | Wrong: ${Number(r.wrong) || 0} | Unattempted: ${Number(r.unattempted) || 0}${r.totalQuestions ? " / " + Number(r.totalQuestions) : ""} | ${dt ? escapeHtml(new Date(dt).toLocaleString()) : "Saved"}</p>
+                ${weak ? '<p style="color:#5E4B9E; font-size:13px; margin-top:6px;">Weak Topics: ' + escapeHtml(weak) + "</p>" : ""}
+            `;
+            container.appendChild(card);
+        });
+    }
 }
+
+async function loadResultsForExam(examName) {
+    if (token) {
+        try {
+            if (singleId) {
+                const oneRes = await fetch(API_BASE + "/api/student/results/" + encodeURIComponent(singleId), {
+                    headers: { "X-Auth-Token": token }
+                });
+                if (oneRes.ok) {
+                    const row = await oneRes.json();
+                    renderResults([row], row.exam || examName);
+                    return;
+                }
+            }
+            const q = examName ? ("?exam=" + encodeURIComponent(examName)) : "";
+            const res = await fetch(API_BASE + "/api/student/results" + q, {
+                headers: { "X-Auth-Token": token }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                renderResults(Array.isArray(data.results) ? data.results : [], data.exam || examName);
+                return;
+            }
+        } catch (_) {}
+    }
+    const local = readLocalResults(examName).slice().reverse();
+    renderResults(local, examName);
+}
+
+async function init() {
+    let activeExam = requestedExam;
+    let examsList = ["UPSC CSE", "MPSC", "SSC CGL", "SSC CHSL", "Banking Exams", "Railway Exams", "NDA", "CDS", "JEE Mains", "JEE Advanced", "NEET", "MHT CET", "CUET", "GATE", "CAT"];
+    if (token) {
+        try {
+            const r = await fetch(API_BASE + "/api/student/exam", { headers: { "X-Auth-Token": token } });
+            if (r.ok) {
+                const d = await r.json();
+                if (Array.isArray(d.exams) && d.exams.length) examsList = d.exams;
+                if (!params.get("exam") && d.selectedExam) activeExam = d.selectedExam;
+            }
+        } catch (_) {}
+    }
+    examFilter.innerHTML = "";
+    examsList.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        examFilter.appendChild(opt);
+    });
+    if (activeExam && examsList.includes(activeExam)) {
+        examFilter.value = activeExam;
+    } else if (examsList.length) {
+        activeExam = examsList[0];
+        examFilter.value = activeExam;
+    }
+    examFilter.addEventListener("change", () => {
+        if (singleId) {
+            window.location.href = "test-result.html?exam=" + encodeURIComponent(examFilter.value);
+            return;
+        }
+        loadResultsForExam(examFilter.value);
+    });
+    await loadResultsForExam(activeExam);
+}
+
+init();
 </script>
 </body>
 </html>

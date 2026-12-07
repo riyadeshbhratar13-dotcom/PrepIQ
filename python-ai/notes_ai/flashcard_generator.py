@@ -169,10 +169,19 @@ def _try_openai_chunk(client: Any, model: str, chunk: ContentChunk, doc_title: s
 
 
 def _try_gemini_chunk(client: Any, model: str, chunk: ContentChunk, doc_title: str) -> List[GeneratedCard]:
-    resp = client.models.generate_content(
-        model=model,
-        contents=_prompt_for_chunk(chunk, doc_title),
-    )
+    prompt = _prompt_for_chunk(chunk, doc_title)
+    try:
+        from google.genai import types
+        resp = client.models.generate_content(
+            model=model,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                temperature=0.2,
+                response_mime_type="application/json",
+            ),
+        )
+    except Exception:
+        resp = client.models.generate_content(model=model, contents=prompt)
     return _extract_json_cards(getattr(resp, "text", "") or "", chunk.heading)
 
 
@@ -595,34 +604,38 @@ def generate_flashcards_from_chunks(
     providers_used: set[str] = set()
     openai_broken = openai_client is None
     gemini_broken = gemini_client is None
+    pref = os.environ.get("NOTES_AI_PROVIDER", "auto").strip().lower()
+    order = ("gemini", "openai") if pref == "gemini" else ("openai", "gemini")
 
     for chunk in chunks:
         chunk_cards: List[GeneratedCard] = []
 
-        if not openai_broken:
-            try:
-                chunk_cards = _try_openai_chunk(openai_client, openai_model, chunk, doc_title)
-                if chunk_cards:
-                    providers_used.add("openai")
-            except Exception as exc:
-                # Circuit-break immediately and cool down on quota/auth errors so uploads stay fast
-                openai_broken = True
-                err_str = str(exc).lower()
-                if "insufficient_quota" in err_str or "429" in err_str or "401" in err_str or "invalid_api_key" in err_str:
-                    _PROVIDER_COOLDOWN_UNTIL["openai"] = time.time() + 300
-                chunk_cards = []
-
-        if not chunk_cards and not gemini_broken:
-            try:
-                chunk_cards = _try_gemini_chunk(gemini_client, gemini_model, chunk, doc_title)
-                if chunk_cards:
-                    providers_used.add("gemini")
-            except Exception as exc:
-                gemini_broken = True
-                err_str = str(exc).lower()
-                if "quota" in err_str or "429" in err_str or "403" in err_str or "api_key" in err_str:
-                    _PROVIDER_COOLDOWN_UNTIL["gemini"] = time.time() + 300
-                chunk_cards = []
+        for prov in order:
+            if chunk_cards:
+                break
+            if prov == "openai" and not openai_broken:
+                try:
+                    chunk_cards = _try_openai_chunk(openai_client, openai_model, chunk, doc_title)
+                    if chunk_cards:
+                        providers_used.add("openai")
+                except Exception as exc:
+                    # Circuit-break immediately and cool down on quota/auth errors so uploads stay fast
+                    openai_broken = True
+                    err_str = str(exc).lower()
+                    if "insufficient_quota" in err_str or "429" in err_str or "401" in err_str or "invalid_api_key" in err_str:
+                        _PROVIDER_COOLDOWN_UNTIL["openai"] = time.time() + 300
+                    chunk_cards = []
+            elif prov == "gemini" and not gemini_broken:
+                try:
+                    chunk_cards = _try_gemini_chunk(gemini_client, gemini_model, chunk, doc_title)
+                    if chunk_cards:
+                        providers_used.add("gemini")
+                except Exception as exc:
+                    gemini_broken = True
+                    err_str = str(exc).lower()
+                    if "quota" in err_str or "429" in err_str or "403" in err_str or "api_key" in err_str:
+                        _PROVIDER_COOLDOWN_UNTIL["gemini"] = time.time() + 300
+                    chunk_cards = []
 
         if not chunk_cards:
             chunk_cards = _analyze_chunk_locally(chunk)

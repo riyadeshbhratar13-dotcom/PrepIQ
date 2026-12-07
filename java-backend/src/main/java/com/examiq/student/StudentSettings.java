@@ -12,6 +12,7 @@ public class StudentSettings {
     public Long id;
     public Long userId;
     public boolean reminderEnabled = false;
+    public boolean streakUpdates = false;
     public String reminderTime = "19:00";
     public boolean notifyStudyReminder = true;
     public boolean notifyTestResults = true;

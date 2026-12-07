@@ -11,7 +11,18 @@ INSERT IGNORE INTO exams (id, name, description, category, chapter_count) VALUES
 (1, 'JEE Main', 'Joint Entrance Examination for engineering admissions', 'engineering', 25),
 (2, 'NEET', 'National Eligibility cum Entrance Test for medical admissions', 'medical', 22),
 (3, 'SSC CGL', 'Staff Selection Commission Combined Graduate Level', 'government', 18),
-(4, 'UPSC Prelims', 'Union Public Service Commission Civil Services', 'government', 30);
+(4, 'UPSC Prelims', 'Union Public Service Commission Civil Services', 'government', 30),
+(5, 'MPSC', 'Maharashtra Public Service Commission', 'government', 24),
+(6, 'SSC CHSL', 'Staff Selection Commission Combined Higher Secondary', 'government', 18),
+(7, 'Banking Exams', 'IBPS PO/Clerk and SBI Banking Examinations', 'government', 20),
+(8, 'Railway Exams', 'RRB NTPC and Group D Examinations', 'government', 20),
+(9, 'NDA', 'National Defence Academy Written Examination', 'government', 22),
+(10, 'CDS', 'Combined Defence Services Examination', 'government', 20),
+(11, 'JEE Advanced', 'Joint Entrance Examination (Advanced)', 'engineering', 28),
+(12, 'MHT CET', 'Maharashtra Common Entrance Test (PCM / PCB)', 'engineering', 24),
+(13, 'CUET', 'Common University Entrance Test', 'general', 20),
+(14, 'GATE', 'Graduate Aptitude Test in Engineering', 'engineering', 25),
+(15, 'CAT', 'Common Admission Test (MBA)', 'management', 18);
 
 -- -----------------------------------------------------
 -- Sample Questions for JEE Main (exam_id = 1)

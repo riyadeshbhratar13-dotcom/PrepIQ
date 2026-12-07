@@ -30,13 +30,17 @@ public class MockTestService {
     private final RestTemplate restTemplate = new RestTemplate();
 
     public List<Map<String, Object>> generateMockTest(Long examId, Integer questionCount) {
+        return generateMockTest(examId, questionCount, null, null);
+    }
+
+    public List<Map<String, Object>> generateMockTest(Long examId, Integer questionCount, String examName, String variant) {
         int targetCount = (questionCount != null && questionCount > 0) ? questionCount : 20;
         List<Question> allQuestions = questionRepository.findByExamId(examId).stream()
                 .filter(Question::isLive).toList();
 
-        // If no questions in DB, delegate to Python AI service
+        // If no questions in DB (or variant-specific test without DB bank), delegate to Python AI service
         if (allQuestions == null || allQuestions.isEmpty()) {
-            return fetchFromPythonAi(examId, targetCount);
+            return fetchFromPythonAi(examId, targetCount, examName, variant);
         }
 
         // Select questions with mixed difficulty: 40% easy, 40% medium, 20% hard
@@ -92,12 +96,18 @@ public class MockTestService {
 
     @SuppressWarnings("unchecked")
     public List<Map<String, Object>> fetchFromPythonAi(Long examId, int questionCount) {
+        return fetchFromPythonAi(examId, questionCount, null, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> fetchFromPythonAi(Long examId, int questionCount, String examName, String variant) {
         try {
-            Map<String, Object> payload = Map.of(
-                "examId", examId,
-                "questionCount", questionCount,
-                "studentLevel", "medium"
-            );
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("examId", examId);
+            payload.put("questionCount", questionCount);
+            payload.put("studentLevel", "medium");
+            if (examName != null && !examName.isBlank()) payload.put("examName", examName);
+            if (variant != null && !variant.isBlank()) payload.put("variant", variant);
             ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
                 pythonAiUrl + "/api/ai/generate-mock-test",
                 HttpMethod.POST,

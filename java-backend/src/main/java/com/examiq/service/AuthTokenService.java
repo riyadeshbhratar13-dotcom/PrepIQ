@@ -30,7 +30,7 @@ public class AuthTokenService {
      */
     public String generateToken(User user) {
         long expiresAt = Instant.now().toEpochMilli() + TOKEN_TTL_MS;
-        String payload = user.getId() + ":" + user.getRole() + ":" + expiresAt;
+        String payload = user.getId() + ":" + user.getRole() + ":" + expiresAt + ":" + user.currentTokenVersion();
         String encodedPayload = Base64.getUrlEncoder().withoutPadding()
                 .encodeToString(payload.getBytes(StandardCharsets.UTF_8));
         String signature = sign(encodedPayload);
@@ -67,16 +67,18 @@ public class AuthTokenService {
         try {
             String decoded = new String(Base64.getUrlDecoder().decode(encodedPayload), StandardCharsets.UTF_8);
             String[] fields = decoded.split(":");
-            if (fields.length != 3) {
+            if (fields.length != 3 && fields.length != 4) {
                 return Optional.empty();
             }
             long userId = Long.parseLong(fields[0]);
             long expiresAt = Long.parseLong(fields[2]);
+            int tokenVer = fields.length == 4 ? Integer.parseInt(fields[3]) : 0;
             if (Instant.now().toEpochMilli() > expiresAt) {
                 return Optional.empty();
             }
             return userRepository.findById(userId)
-                    .filter(u -> "ACTIVE".equals(u.currentStatus()));
+                    .filter(u -> "ACTIVE".equals(u.currentStatus()))
+                    .filter(u -> u.currentTokenVersion() == tokenVer);
         } catch (Exception e) {
             return Optional.empty();
         }
