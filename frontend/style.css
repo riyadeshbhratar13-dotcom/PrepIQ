@@ -14,14 +14,22 @@
 html {
     scroll-behavior: smooth;
     scroll-padding-top: 80px;
+    overflow-x: hidden;
+    max-width: 100%;
 }
 
 body {
-    font-family: Arial, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
     background: #F8FAFF;
-    color: #263653;
+    color: #1e293b;
     overflow-x: hidden;
+    max-width: 100%;
     -webkit-tap-highlight-color: transparent;
+}
+
+main {
+    width: 100%;
+    overflow-x: hidden;
 }
 
 button,
@@ -32,12 +40,13 @@ a {
 /* 2. NAVIGATION */
 .navbar {
     width: 100%;
+    max-width: 100%;
     min-height: 62px;
-    padding: 12px 5%;
+    padding: 14px 4%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     background: rgba(255, 255, 255, 0.97);
     box-shadow: 0 2px 12px rgba(38, 54, 83, 0.06);
     position: sticky;
@@ -47,328 +56,268 @@ a {
 
 .logo {
     flex-shrink: 0;
-    font-size: 23px;
-    font-weight: bold;
-    color: #397EDB;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #2563eb;
     text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .logo span {
-    margin-left: 4px;
+    margin-left: 2px;
 }
 
-.navbar nav {
+.navbar nav,
+.nav-links {
+    min-width: 0;
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 10px;
     overflow-x: auto;
     white-space: nowrap;
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
 
-.navbar nav::-webkit-scrollbar {
+.navbar nav::-webkit-scrollbar,
+.nav-links::-webkit-scrollbar {
     display: none;
 }
 
-.navbar nav a {
-    color: #526078;
+.navbar nav a,
+.nav-links a {
+    color: #475569;
     text-decoration: none;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 0.74rem;
+    font-weight: 500;
     transition: color 0.2s;
 }
 
-.navbar nav a:hover {
-    color: #397EDB;
+.navbar nav a:hover,
+.nav-links a:hover {
+    color: #2563eb;
 }
 
-/* 3. HERO SECTION */
-.hero {
-    min-height: auto;
-    padding: 38px 5% 30px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 28px;
-    background: linear-gradient(115deg, #DCEBFF, #EAE3FF);
-}
-
-.hero-content {
+/* 3. ANTIGRAVITY HERO SECTION */
+.hero-section {
+    position: relative;
     width: 100%;
-    max-width: 700px;
-    text-align: center;
+    min-height: 82vh;
+    background: linear-gradient(135deg, #eef4ff 0%, #ebe7ff 55%, #e5e0ff 100%);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 40px 8%;
+}
+
+#antigravity-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.hero-container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 40px;
+}
+
+.hero-left,
+.hero-right {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Left Side Text */
+.tagline {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: #4f46e5;
+    margin-bottom: 14px;
+    text-transform: uppercase;
 }
 
 .tag {
     display: inline-block;
-    color: #397EDB;
-    font-size: 10px;
-    font-weight: bold;
+    color: #4f46e5;
+    font-size: 0.78rem;
+    font-weight: 700;
     letter-spacing: 1.5px;
     line-height: 1.5;
     margin-bottom: 13px;
 }
 
-.hero-content h1 {
-    font-size: clamp(29px, 8vw, 42px);
-    line-height: 1.2;
-    color: #263653;
-    margin-bottom: 15px;
+.hero-left h1 {
+    font-size: 3.35rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: #1e293b;
+    margin-bottom: 20px;
 }
 
-.hero-content p {
-    color: #58677E;
-    font-size: 14px;
+.subtitle {
+    font-size: 1.05rem;
     line-height: 1.65;
-    margin-bottom: 21px;
+    color: #475569;
+    max-width: 520px;
+    margin-bottom: 30px;
 }
 
-.primary-button {
-    background: #397EDB;
-    color: white;
-    border: none;
-    padding: 14px 23px;
-    min-height: 46px;
-    border-radius: 13px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
+.cta-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.2s, transform 0.2s;
+    background: #2563eb;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.98rem;
+    padding: 14px 28px;
+    min-height: 46px;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+    transition: transform 0.2s ease, background 0.2s ease;
 }
 
-.primary-button:hover {
-    background: #2868C4;
+.cta-btn:hover {
+    background: #1d4ed8;
     transform: translateY(-2px);
 }
 
-.primary-button:active {
-    transform: scale(0.97);
+.cta-btn:active {
+    transform: scale(0.98);
 }
 
-.hero-note {
-    margin-top: 15px;
-    color: #64748B;
-    font-size: 12px;
+.micro-copy {
+    margin-top: 16px;
+    font-size: 0.85rem;
+    color: #64748b;
 }
 
-/* 4. PIXIE HERO CARD */
-.hero-art {
-    width: 100%;
-    max-width: 310px;
-    position: relative;
+/* Right Side: Free-Floating Pixie (No Square Box) */
+.hero-right {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 8px;
 }
 
-.study-card {
-    width: 100%;
-    min-height: 0;
-    background: white;
-    border-radius: 23px;
-    padding: 20px 17px;
-    text-align: center;
-    box-shadow: 0 12px 32px rgba(64, 75, 120, 0.11);
+.pixie-stage {
     position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
-/* 5. PIXIE CONTAINER */
-.pixie-container {
-    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    position: relative;
-    margin-bottom: 10px;
+    transition: transform 0.15s ease-out;
+    transform-style: preserve-3d;
+    will-change: transform;
+    cursor: pointer;
 }
 
-.pixie-container::before {
-    content: "";
-    position: absolute;
-    width: 125px;
-    height: 125px;
-    background: #C9E5FF;
-    border-radius: 50%;
-    filter: blur(30px);
-    opacity: 0.65;
-    z-index: 0;
-    animation: pixieGlow 2.5s ease-in-out infinite;
-}
-
-.pixie-avatar {
-    width: 125px;
-    height: 125px;
-    object-fit: contain;
-    display: block;
-    position: relative;
-    z-index: 2;
-    transform-origin: center bottom;
-    animation:
-        pixieGreeting 1.8s ease-in-out 1,
-        pixieIdle 3s ease-in-out 1.8s infinite;
-}
-
-/* 6. PIXIE ANIMATIONS */
-@keyframes pixieGreeting {
-    0% {
-        opacity: 0;
-        transform: scale(0.5) translateY(30px);
-    }
-    25% {
-        opacity: 1;
-        transform: scale(1.12) translateY(-12px) rotate(8deg);
-    }
-    45% {
-        transform: scale(1) translateY(0) rotate(-10deg);
-    }
-    60% {
-        transform: translateY(-5px) rotate(8deg);
-    }
-    75% {
-        transform: translateY(0) rotate(-5deg);
-    }
-    90% {
-        transform: translateY(-3px) rotate(3deg);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1) translateY(0) rotate(0deg);
-    }
-}
-
-@keyframes pixieIdle {
+/* Zero-Gravity Floating Animation */
+@keyframes antigravityFloat {
     0%, 100% {
-        transform: translateY(0) rotate(0deg);
-    }
-    25% {
-        transform: translateY(-6px) rotate(3deg);
+        transform: translateY(0px) rotate(0deg);
     }
     50% {
-        transform: translateY(0) rotate(0deg);
-    }
-    75% {
-        transform: translateY(-4px) rotate(-3deg);
+        transform: translateY(-18px) rotate(2.5deg);
     }
 }
 
-@keyframes pixieGlow {
-    0%, 100% {
-        opacity: 0.35;
-        transform: scale(0.9);
-    }
-    50% {
-        opacity: 0.75;
-        transform: scale(1.15);
-    }
+.pixie-mascot {
+    width: 370px;
+    max-width: 100%;
+    height: auto;
+    animation: antigravityFloat 3.6s ease-in-out infinite;
+    filter: drop-shadow(0 25px 25px rgba(99, 102, 241, 0.25));
+    user-select: none;
 }
 
-/* 7. PIXIE SPEECH */
-.pixie-speech {
-    background: #EAE3FF;
-    color: #263653;
-    padding: 10px 14px;
-    border-radius: 15px;
-    text-align: center;
-    font-size: 13px;
-    font-weight: bold;
-    position: relative;
-    z-index: 3;
-    margin-top: 4px;
-    animation: pixieSpeech 0.8s ease-out 1s both;
+.pixie-curved-name {
+    width: 300px;
+    max-width: 100%;
+    height: auto;
+    margin-top: -26px;
+    animation: antigravityFloat 3.6s ease-in-out infinite;
+    animation-delay: 0.2s;
+    filter: drop-shadow(0 6px 12px rgba(124, 58, 237, 0.18));
+    user-select: none;
 }
 
-.pixie-speech span {
-    display: block;
-    font-size: 11px;
-    font-weight: normal;
-    margin-top: 4px;
-    color: #64748B;
-}
-
-@keyframes pixieSpeech {
-    from {
-        opacity: 0;
-        transform: translateY(15px) scale(0.8);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-/* 8. PIXIE CARD TEXT */
-.study-card h2 {
-    font-size: 21px;
-    margin-top: 6px;
-    margin-bottom: 8px;
-    color: #263653;
-}
-
-.study-card p {
-    font-size: 13px;
-    color: #64748B;
-    line-height: 1.5;
-    margin-bottom: 12px;
-}
-
-.small-pill {
-    background: #EAE3FF;
-    color: #7565A5;
-    padding: 9px 15px;
-    border-radius: 25px;
-    font-size: 12px;
-    width: 100%;
-}
-
-/* 9. FLOATING DECORATIONS */
-.floating-star {
-    position: absolute;
-    top: 15px;
-    right: -1px;
-    color: #397EDB;
-    font-size: 30px;
-    animation: starTwinkle 2s ease-in-out infinite;
-    z-index: 3;
-}
-
+/* Floating Hearts around Pixie */
 .floating-heart {
     position: absolute;
-    bottom: 15px;
-    left: -1px;
-    color: #B58BCF;
-    font-size: 28px;
-    animation: heartBeat 2s ease-in-out infinite;
+    color: #a855f7;
+    font-weight: bold;
+    opacity: 0.65;
+    pointer-events: none;
     z-index: 3;
 }
 
-@keyframes starTwinkle {
-    0%, 100% {
-        transform: scale(1);
-        opacity: 0.6;
-    }
-    50% {
-        transform: scale(1.3);
-        opacity: 1;
-    }
+.heart-1 {
+    top: 34px;
+    left: 4px;
+    font-size: 2rem;
+    animation: antigravityFloat 3s ease-in-out infinite reverse;
 }
 
-@keyframes heartBeat {
-    0%, 100% {
-        transform: scale(1);
+.heart-2 {
+    bottom: 120px;
+    left: -6px;
+    font-size: 1.5rem;
+    animation: antigravityFloat 4.2s ease-in-out infinite 0.5s;
+}
+
+@media (max-width: 900px) {
+    .hero-section {
+        min-height: auto;
+        padding: 48px 5% 40px;
     }
-    50% {
-        transform: scale(1.2);
+
+    .hero-container {
+        grid-template-columns: minmax(0, 1fr);
+        text-align: center;
+        gap: 32px;
+    }
+
+    .subtitle {
+        margin: 0 auto 28px;
+    }
+
+    .hero-left h1 {
+        font-size: clamp(1.7rem, 6.2vw, 2.5rem);
+        overflow-wrap: break-word;
+    }
+
+    .pixie-mascot {
+        width: 295px;
+    }
+
+    .pixie-curved-name {
+        width: 245px;
+        height: auto;
+        margin-top: -20px;
+    }
+
+    .heart-1 {
+        left: 0;
+    }
+
+    .heart-2 {
+        left: -6px;
     }
 }
 
@@ -483,38 +432,14 @@ footer {
         font-size: 25px;
     }
 
-    .navbar nav {
+    .navbar nav,
+    .nav-links {
         gap: 22px;
     }
 
-    .navbar nav a {
-        font-size: 14px;
-    }
-
-    .hero {
-        padding: 55px 6%;
-        gap: 35px;
-    }
-
-    .hero-content h1 {
-        font-size: 43px;
-    }
-
-    .hero-content p {
-        font-size: 16px;
-    }
-
-    .hero-art {
-        max-width: 340px;
-    }
-
-    .study-card {
-        padding: 25px 20px;
-    }
-
-    .pixie-avatar {
-        width: 150px;
-        height: 150px;
+    .navbar nav a,
+    .nav-links a {
+        font-size: 0.9rem;
     }
 
     .features {
@@ -568,121 +493,17 @@ footer {
     }
 
     .logo {
-        font-size: 27px;
+        font-size: 1.45rem;
     }
 
-    .navbar nav {
-        gap: 35px;
+    .navbar nav,
+    .nav-links {
+        gap: 28px;
     }
 
-    .navbar nav a {
-        font-size: 16px;
-    }
-
-    .hero {
-        min-height: 570px;
-        padding: 70px 8%;
-        flex-direction: row;
-        justify-content: space-between;
-        text-align: left;
-        gap: 50px;
-    }
-
-    .hero-content {
-        flex: 1;
-        max-width: 700px;
-        text-align: left;
-    }
-
-    .hero-content .tag {
-        font-size: 14px;
-        letter-spacing: 2.5px;
-        margin-bottom: 22px;
-    }
-
-    .hero-content h1 {
-        font-size: clamp(42px, 5vw, 62px);
-        margin-bottom: 25px;
-    }
-
-    .hero-content p {
-        font-size: 18px;
-        line-height: 1.8;
-        margin-bottom: 30px;
-    }
-
-    .primary-button {
-        padding: 17px 29px;
-        font-size: 17px;
-    }
-
-    .hero-note {
-        font-size: 15px;
-        margin-top: 22px;
-    }
-
-    .hero-art {
-        flex: 0 0 350px;
-        max-width: 350px;
-        padding: 20px;
-    }
-
-    .study-card {
-        min-height: 390px;
-        padding: 30px 22px;
-        border-radius: 30px;
-    }
-
-    .pixie-container {
-        margin-bottom: 15px;
-    }
-
-    .pixie-container::before {
-        width: 155px;
-        height: 155px;
-    }
-
-    .pixie-avatar {
-        width: 175px;
-        height: 175px;
-    }
-
-    .pixie-speech {
-        padding: 12px 18px;
-        font-size: 15px;
-        border-radius: 18px;
-    }
-
-    .pixie-speech span {
-        font-size: 12px;
-    }
-
-    .study-card h2 {
-        font-size: 27px;
-        margin-top: 8px;
-        margin-bottom: 15px;
-    }
-
-    .study-card p {
-        font-size: 17px;
-        margin-bottom: 20px;
-    }
-
-    .small-pill {
-        padding: 13px 25px;
-        font-size: 15px;
-    }
-
-    .floating-star {
-        top: 40px;
-        right: -5px;
-        font-size: 45px;
-    }
-
-    .floating-heart {
-        bottom: 35px;
-        left: -5px;
-        font-size: 40px;
+    .navbar nav a,
+    .nav-links a {
+        font-size: 0.94rem;
     }
 
     .features {
@@ -767,24 +588,30 @@ footer {
         font-size: 20px;
     }
 
-    .navbar nav {
+    .navbar nav,
+    .nav-links {
         gap: 10px;
     }
 
-    .navbar nav a {
+    .navbar nav a,
+    .nav-links a {
         font-size: 11px;
     }
 
-    .hero {
-        padding: 30px 4% 25px;
+    .hero-section {
+        padding: 34px 4% 28px;
     }
 
-    .hero-content h1 {
+    .hero-left h1 {
         font-size: 28px;
     }
 
-    .hero-content p {
+    .subtitle {
         font-size: 13px;
+    }
+
+    .pixie-mascot {
+        width: 245px;
     }
 
     .feature-grid {
@@ -806,12 +633,14 @@ footer {
 
 /* 14. ACCESSIBILITY */
 @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    html {
         scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
+    }
+
+    .feature-card,
+    .cta-btn,
+    .navbar nav a,
+    .nav-links a {
         transition-duration: 0.01ms !important;
     }
 }

@@ -9,8 +9,8 @@ ExamIQ is a full-stack exam preparation platform built with **Java Spring Boot**
 ```
 PrepIQ-main/
 ├── frontend/                 # HTML/CSS/JS website & Nginx container
-│   ├── index.html, dashboard.html, syllabus.html, mock-test.html, ...
-│   └── config.js, exam-guard.js, notes-api.js, streak.js, style.css
+│   ├── index.html, auth.html, dashboard.html, syllabus.html, mock-test.html, ...
+│   └── config.js, exam-guard.js, notes-api.js, streak.js, style.css, script.js, auth.css, auth.js
 ├── java-backend/             # Spring Boot REST API
 │   ├── pom.xml
 │   ├── src/main/java/com/examiq/

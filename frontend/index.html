@@ -9,17 +9,21 @@
 
     <title>PixieIQ | Your Personal AI Study Companion</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="images/pixie-streak-celebration.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261207d">
 </head>
 
 <body>
 
     <header class="navbar">
         <a class="logo" href="#">
-            PixieIQ<span>🩵</span>
+            PixieIQ<span>💙</span>
         </a>
 
-        <nav aria-label="Main navigation">
+        <nav class="nav-links" aria-label="Main navigation">
             <a href="#features">Features</a>
             <a href="#about">About</a>
             <a href="auth.html">Student Portal</a>
@@ -28,56 +32,62 @@
     </header>
 
     <main>
-        <section class="hero">
-            <div class="hero-content">
-                <span class="tag">YOUR PERSONAL AI STUDY COMPANION</span>
+        <!-- Hero Section with Antigravity Canvas -->
+        <section class="hero-section" id="hero">
+            <!-- Interactive Antigravity Particle Wave Background -->
+            <canvas id="antigravity-canvas" aria-hidden="true"></canvas>
 
-                <h1>
-                    Your dreams deserve<br>
-                    smarter preparation.
-                </h1>
+            <div class="hero-container">
+                <!-- Left Content -->
+                <div class="hero-left">
+                    <span class="tagline">YOUR PERSONAL AI STUDY COMPANION</span>
 
-                <p>
-                    Prepare for government exams, JEE, NEET and more
-                    with personalized learning, AI-powered practice
-                    and intelligent guidance.
-                </p>
+                    <h1>Your dreams deserve<br>smarter preparation.</h1>
 
-                <button
-                    class="primary-button"
-                    onclick="window.location.href='auth.html'">
-                    Start Your Journey →
-                </button>
+                    <p class="subtitle">
+                        Prepare for government exams, JEE, NEET and more
+                        with personalized learning, AI powered practice
+                        and intelligent guidance.
+                    </p>
 
-                <div class="hero-note">
-                    ✨ Learn at your pace. Grow every day.
+                    <a href="auth.html" class="cta-btn">Start Your Journey →</a>
+
+                    <p class="micro-copy">🎉 Learn at your pace. Grow every day.</p>
                 </div>
-            </div>
 
-            <div class="hero-art">
-                <div class="study-card">
-                    <div class="pixie-container">
+                <!-- Right Content: Free-Floating Pixie (No Square Box) -->
+                <div class="hero-right">
+                    <div class="pixie-stage" id="pixie-stage">
+                        <!-- Floating Hearts -->
+                        <span class="floating-heart heart-1" aria-hidden="true">♡</span>
+                        <span class="floating-heart heart-2" aria-hidden="true">♡</span>
+
+                        <!-- Pixie Mascot -->
                         <img
-                            src="images/pixie.webp"
-                            alt="Pixie AI Assistant"
-                            class="pixie-avatar">
+                            src="images/pixie-streak-celebration.png"
+                            onerror="this.onerror=null;this.src='images/pixie.webp';"
+                            alt="Pixie AI Companion"
+                            class="pixie-mascot">
 
-                        <div class="pixie-speech">
-                            Hiii! I'm Pixie! 💙
-                            <span>Ready to make today amazing?</span>
-                        </div>
-                    </div>
-
-                    <h2>Meet Pixie!</h2>
-                    <p>Your friendly AI study companion.</p>
-
-                    <div class="small-pill">
-                        Always here to help
+                        <!-- Curved "Pixie" Name Below -->
+                        <svg class="pixie-curved-name" viewBox="0 0 300 90" width="260" height="80" role="img" aria-label="Pixie">
+                            <defs>
+                                <linearGradient id="pixieGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#7C3AED" />
+                                    <stop offset="50%" stop-color="#6366F1" />
+                                    <stop offset="100%" stop-color="#4F46E5" />
+                                </linearGradient>
+                                <!-- Gentle smile curve path -->
+                                <path id="textCurve" d="M 35,35 Q 150,75 265,35" fill="transparent" />
+                            </defs>
+                            <text width="300" fill="url(#pixieGrad)" font-size="52" font-weight="800" letter-spacing="2">
+                                <textPath href="#textCurve" startOffset="50%" text-anchor="middle">
+                                    Pixie
+                                </textPath>
+                            </text>
+                        </svg>
                     </div>
                 </div>
-
-                <div class="floating-star">✦</div>
-                <div class="floating-heart">♡</div>
             </div>
         </section>
 
@@ -142,6 +152,6 @@
         © 2026 PixieIQ. Made for ambitious learners. 🩵
     </footer>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=20261207c"></script>
 </body>
 </html>

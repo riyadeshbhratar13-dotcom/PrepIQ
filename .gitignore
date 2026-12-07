@@ -27,11 +27,13 @@ examiq_h2_db*
 *.patch
 *.bundle
 
-# IDE / OS
+# IDE / OS / Shortcuts & Duplicate Folders
 .idea/
 .vscode/
 *.iml
+*.lnk
 .claude/
+ExamIQ/
 .github/modernize/
 .DS_Store
 Thumbs.db
