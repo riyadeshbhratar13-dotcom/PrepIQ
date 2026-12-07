@@ -41,6 +41,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- PostgreSQL / Supabase Connector -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- H2 Embedded Database (optional local profile without MySQL) -->
         <dependency>
             <groupId>com.h2database</groupId>

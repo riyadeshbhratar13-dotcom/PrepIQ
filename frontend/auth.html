@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="auth.css?v=20261207b">
+    <link rel="stylesheet" href="auth.css?v=20261207c">
 </head>
 <body>
 
@@ -203,65 +203,97 @@
                             </div>
 
                             <form id="signupForm">
-                                <div class="field-group">
-                                    <label for="signupName">Full Name</label>
-                                    <div class="input-wrapper">
-                                        <input
-                                            type="text"
-                                            id="signupName"
-                                            placeholder="Enter your full name"
-                                            autocomplete="name"
-                                            onfocus="updateBubble('Excited to study with you! 🎉')"
-                                            required>
+                                <div id="signupStep1">
+                                    <div class="field-group">
+                                        <label for="signupName">Full Name</label>
+                                        <div class="input-wrapper">
+                                            <input
+                                                type="text"
+                                                id="signupName"
+                                                placeholder="Enter your full name"
+                                                autocomplete="name"
+                                                onfocus="updateBubble('Excited to study with you! 🎉')"
+                                                required>
+                                        </div>
                                     </div>
+
+                                    <div class="field-group">
+                                        <label for="signupEmail">Email Address</label>
+                                        <div class="input-wrapper">
+                                            <input
+                                                type="email"
+                                                id="signupEmail"
+                                                placeholder="Enter your email"
+                                                autocomplete="email"
+                                                required>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-group">
+                                        <label for="signupPassword">Password</label>
+                                        <div class="input-wrapper has-toggle">
+                                            <input
+                                                type="password"
+                                                id="signupPassword"
+                                                placeholder="Create a password"
+                                                minlength="6"
+                                                autocomplete="new-password"
+                                                onfocus="setSecretState(true)"
+                                                onblur="setSecretState(false)"
+                                                required>
+                                            <button type="button" class="show-toggle" onclick="togglePassword('signupPassword', this)">Show</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-group">
+                                        <label for="confirmPassword">Confirm Password</label>
+                                        <div class="input-wrapper has-toggle">
+                                            <input
+                                                type="password"
+                                                id="confirmPassword"
+                                                placeholder="Confirm your password"
+                                                autocomplete="new-password"
+                                                onfocus="setSecretState(true)"
+                                                onblur="setSecretState(false)"
+                                                required>
+                                            <button type="button" class="show-toggle" onclick="togglePassword('confirmPassword', this)">Show</button>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="portal-btn" id="signupButton" style="margin-top: 6px;">
+                                        Send Verification OTP →
+                                    </button>
                                 </div>
 
-                                <div class="field-group">
-                                    <label for="signupEmail">Email Address</label>
-                                    <div class="input-wrapper">
-                                        <input
-                                            type="email"
-                                            id="signupEmail"
-                                            placeholder="Enter your email"
-                                            autocomplete="email"
-                                            required>
+                                <div id="signupStep2" class="hidden">
+                                    <div id="signupOtpInfo" class="dev-otp-banner"></div>
+                                    <div id="signupDevNote" class="dev-otp-banner hidden"></div>
+
+                                    <div class="field-group">
+                                        <label for="signupCode">Enter 6-Digit Email OTP</label>
+                                        <div class="input-wrapper">
+                                            <input
+                                                type="text"
+                                                id="signupCode"
+                                                inputmode="numeric"
+                                                maxlength="6"
+                                                placeholder="Enter 6-digit OTP from email">
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="portal-btn" id="signupVerifyButton">
+                                        Verify OTP &amp; Open Portal →
+                                    </button>
+
+                                    <div class="dual-btn-row">
+                                        <button type="button" class="secondary-glass-btn" id="resendSignupOtpButton" onclick="resendSignupOtp()">
+                                            Resend OTP
+                                        </button>
+                                        <button type="button" class="secondary-glass-btn" onclick="editSignupDetails()">
+                                            ← Edit Details
+                                        </button>
                                     </div>
                                 </div>
-
-                                <div class="field-group">
-                                    <label for="signupPassword">Password</label>
-                                    <div class="input-wrapper has-toggle">
-                                        <input
-                                            type="password"
-                                            id="signupPassword"
-                                            placeholder="Create a password"
-                                            minlength="6"
-                                            autocomplete="new-password"
-                                            onfocus="setSecretState(true)"
-                                            onblur="setSecretState(false)"
-                                            required>
-                                        <button type="button" class="show-toggle" onclick="togglePassword('signupPassword', this)">Show</button>
-                                    </div>
-                                </div>
-
-                                <div class="field-group">
-                                    <label for="confirmPassword">Confirm Password</label>
-                                    <div class="input-wrapper has-toggle">
-                                        <input
-                                            type="password"
-                                            id="confirmPassword"
-                                            placeholder="Confirm your password"
-                                            autocomplete="new-password"
-                                            onfocus="setSecretState(true)"
-                                            onblur="setSecretState(false)"
-                                            required>
-                                        <button type="button" class="show-toggle" onclick="togglePassword('confirmPassword', this)">Show</button>
-                                    </div>
-                                </div>
-
-                                <button type="submit" class="portal-btn" id="signupButton" style="margin-top: 6px;">
-                                    Create Account →
-                                </button>
                             </form>
 
                             <p id="signupMessage" class="auth-status" role="status" aria-live="polite"></p>
@@ -279,6 +311,6 @@
     </main>
 
     <script src="config.js"></script>
-    <script src="auth.js?v=20261207"></script>
+    <script src="auth.js?v=20261207b"></script>
 </body>
 </html>

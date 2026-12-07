@@ -4,6 +4,8 @@ import com.examiq.model.User;
 import com.examiq.service.AuthTokenService;
 import com.examiq.service.PasswordResetService;
 import com.examiq.service.UserService;
+import com.examiq.student.BadInput;
+import com.examiq.student.Validation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +28,32 @@ public class UserController {
 
     @Autowired
     private PasswordResetService passwordResetService;
+
+    @PostMapping("/signup-otp")
+    public ResponseEntity<?> signupOtp(@RequestBody Map<String, Object> request) {
+        Object fullName = request != null ? request.get("fullName") : null;
+        Object email = request != null ? request.get("email") : null;
+        return ResponseEntity.ok(passwordResetService.requestSignupOtp(
+                fullName == null ? null : fullName.toString(),
+                email == null ? null : email.toString()));
+    }
+
+    @PostMapping("/register-verified")
+    public ResponseEntity<?> registerVerified(@RequestBody Map<String, Object> request) {
+        String fullName = Validation.personName(request != null ? request.get("fullName") : null);
+        String email = Validation.email(request != null ? request.get("email") : null);
+        String password = Validation.password(request != null ? request.get("password") : null);
+        Object code = request != null ? request.get("code") : null;
+
+        passwordResetService.consumeSignupOtp(email, code == null ? null : code.toString());
+        try {
+            User user = userService.register(fullName, email, password);
+            String token = authTokenService.generateToken(user);
+            return ResponseEntity.ok(Map.of("message", "Email verified & account created!", "user", user, "token", token));
+        } catch (RuntimeException e) {
+            throw new BadInput(e.getMessage());
+        }
+    }
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Map<String, String> request) {

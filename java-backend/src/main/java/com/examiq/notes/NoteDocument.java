@@ -1,6 +1,8 @@
 package com.examiq.notes;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
 
 /** Permanent metadata for each study document uploaded under Notes & Flashcards. */
@@ -56,7 +58,7 @@ public class NoteDocument {
 
     public int wordCount = 0;
 
-    @Lob
+    @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
     public String extractedPreview;
 
     @Column(nullable = false, updatable = false)

@@ -7,6 +7,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -65,6 +66,18 @@ public class ExamIQApplication {
                             row[0], row[1], row[2], row[3], row[4]);
                 }
             }
+
+            syncPostgresExamSequence(jdbc);
         };
+    }
+
+    private void syncPostgresExamSequence(JdbcTemplate jdbc) {
+        String dbProduct = jdbc.execute((ConnectionCallback<String>) conn ->
+                conn.getMetaData().getDatabaseProductName());
+        if (dbProduct != null && dbProduct.toLowerCase().contains("postgresql")) {
+            jdbc.queryForObject(
+                    "SELECT setval(pg_get_serial_sequence('exams', 'id'), COALESCE((SELECT MAX(id) FROM exams), 1), true)",
+                    Long.class);
+        }
     }
 }

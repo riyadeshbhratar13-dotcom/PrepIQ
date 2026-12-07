@@ -74,55 +74,30 @@ public class PasswordResetService {
 
     public Map<String, Object> requestReset(String rawEmail) {
         String email = Validation.email(rawEmail);
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new BadInput("No account registered with this email address"));
+        User user = activeUser(email);
+        return issueOtp(
+                email,
+                email,
+                user.getFullName(),
+                "PixieIQ Password Reset Verification Code",
+                "Your PixieIQ password reset verification code is: ");
+    }
 
-        if (!"ACTIVE".equals(user.currentStatus())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This account is suspended or deactivated");
+    public Map<String, Object> requestSignupOtp(String rawFullName, String rawEmail) {
+        String fullName = Validation.personName(rawFullName);
+        String email = Validation.email(rawEmail);
+        if (email.length() > 140) {
+            throw new BadInput("Please enter an email address under 140 characters");
         }
-
-        LocalDateTime now = LocalDateTime.now();
-        List<PasswordResetCode> existing = db.list(PasswordResetCode.class,
-                "select c from PasswordResetCode c where c.email = :e and c.used = false order by c.createdAt desc",
-                "e", email);
-
-        if (!existing.isEmpty()) {
-            PasswordResetCode latest = existing.get(0);
-            if (latest.createdAt != null && latest.createdAt.plusSeconds(RESEND_COOLDOWN_SECONDS).isAfter(now)) {
-                throw new BadInput("Please wait 30 seconds before requesting another verification code");
-            }
-            for (PasswordResetCode c : existing) {
-                c.used = true;
-                db.save(c);
-            }
+        if (userRepository.existsByEmail(email)) {
+            throw new BadInput("This email is already registered. Please log in or use Forgot Password.");
         }
-
-        String code = String.format("%06d", RNG.nextInt(1_000_000));
-        PasswordResetCode entry = new PasswordResetCode();
-        entry.email = email;
-        entry.codeHash = hashCode(email, code);
-        entry.expiresAt = now.plusMinutes(CODE_TTL_MINUTES);
-        entry.createdAt = now;
-        db.save(entry);
-
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("expiresInMinutes", CODE_TTL_MINUTES);
-
-        if (isSmtpConfigured()) {
-            sendOtpEmail(email, user.getFullName(), code);
-            out.put("delivery", "email");
-            out.put("message", "Verification code sent to " + email + ". Check your inbox.");
-        } else {
-            log.info("PixieIQ dev password reset code for {} (valid {} min): {}", email, CODE_TTL_MINUTES, code);
-            if (!devPreview) {
-                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                        "Email delivery is not configured on this server.");
-            }
-            out.put("delivery", "dev_preview");
-            out.put("devCode", code);
-            out.put("message", "SMTP email is not configured on this local server — use the verification code shown below.");
-        }
-        return out;
+        return issueOtp(
+                "signup:" + email,
+                email,
+                fullName,
+                "PixieIQ Email Verification Code",
+                "Your PixieIQ signup verification code is: ");
     }
 
     public Map<String, Object> verifyCode(String rawEmail, String rawCode) {
@@ -146,6 +121,61 @@ public class PasswordResetService {
         userRepository.save(user);
 
         return Map.of("message", "Password reset successfully. You can now log in with your new password.");
+    }
+
+    public void consumeSignupOtp(String rawEmail, String rawCode) {
+        String email = Validation.email(rawEmail);
+        String code = cleanCode(rawCode);
+        checkLatestCode("signup:" + email, code, true);
+    }
+
+    private Map<String, Object> issueOtp(String storageKey,
+                                         String recipientEmail,
+                                         String recipientName,
+                                         String emailSubject,
+                                         String emailLinePrefix) {
+        LocalDateTime now = LocalDateTime.now();
+        List<PasswordResetCode> existing = db.list(PasswordResetCode.class,
+                "select c from PasswordResetCode c where c.email = :e and c.used = false order by c.createdAt desc",
+                "e", storageKey);
+
+        if (!existing.isEmpty()) {
+            PasswordResetCode latest = existing.get(0);
+            if (latest.createdAt != null && latest.createdAt.plusSeconds(RESEND_COOLDOWN_SECONDS).isAfter(now)) {
+                throw new BadInput("Please wait 30 seconds before requesting another verification code");
+            }
+            for (PasswordResetCode c : existing) {
+                c.used = true;
+                db.save(c);
+            }
+        }
+
+        String code = String.format("%06d", RNG.nextInt(1_000_000));
+        PasswordResetCode entry = new PasswordResetCode();
+        entry.email = storageKey;
+        entry.codeHash = hashCode(storageKey, code);
+        entry.expiresAt = now.plusMinutes(CODE_TTL_MINUTES);
+        entry.createdAt = now;
+        db.save(entry);
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("expiresInMinutes", CODE_TTL_MINUTES);
+
+        if (isSmtpConfigured()) {
+            sendOtpEmail(recipientEmail, recipientName, code, emailSubject, emailLinePrefix);
+            out.put("delivery", "email");
+            out.put("message", "Verification code sent to " + recipientEmail + ". Check your inbox (or Spam).");
+        } else {
+            log.info("PixieIQ dev verification code for {} (valid {} min): {}", recipientEmail, CODE_TTL_MINUTES, code);
+            if (!devPreview) {
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                        "Email delivery is not configured on this server.");
+            }
+            out.put("delivery", "dev_preview");
+            out.put("devCode", code);
+            out.put("message", "SMTP email is not configured on this local server — use the verification code shown below.");
+        }
+        return out;
     }
 
     public Map<String, Object> changePassword(User user, String currentPassword, String rawNewPassword) {
@@ -235,23 +265,23 @@ public class PasswordResetService {
         }
     }
 
-    private void sendOtpEmail(String to, String fullName, String code) {
+    private void sendOtpEmail(String to, String fullName, String code, String subject, String linePrefix) {
         try {
             SimpleMailMessage msg = new SimpleMailMessage();
             msg.setFrom(mailFrom);
             msg.setTo(to);
-            msg.setSubject("PixieIQ Password Reset Verification Code");
+            msg.setSubject(subject);
             String name = (fullName == null || fullName.isBlank()) ? "Student" : fullName.trim();
             msg.setText("Hi " + name + ",\n\n"
-                    + "Your PixieIQ password reset verification code is: " + code + "\n\n"
+                    + linePrefix + code + "\n\n"
                     + "This code is valid for " + CODE_TTL_MINUTES + " minutes.\n"
-                    + "If you did not request a password reset, you can safely ignore this email.\n\n"
+                    + "If you did not request this code, you can safely ignore this email.\n\n"
                     + "- PixieIQ Team");
             mailSender.send(msg);
         } catch (Exception e) {
-            log.error("Failed to send password reset email to {}", to, e);
+            log.error("Failed to send verification email to {}", to, e);
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
-                    "Unable to send verification email right now. Check mail server settings.");
+                    "Unable to send verification email right now. Check Gmail App Password / SMTP settings.");
         }
     }
 }

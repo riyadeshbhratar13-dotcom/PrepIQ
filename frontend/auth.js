@@ -93,7 +93,10 @@ function setSecretState(isSecret) {
     } else {
         pixieImg.classList.remove('secret');
         const isFlipped = flipper && flipper.classList.contains('flipped');
-        if (isFlipped) {
+        const signupStep2 = document.getElementById('signupStep2');
+        if (isFlipped && signupStep2 && !signupStep2.classList.contains('hidden')) {
+            updateBubble('Check your email! Enter<br>the 6-digit OTP code ✉️');
+        } else if (isFlipped) {
             updateBubble('Yay! Let’s create<br>your study account 🎉');
         } else if (forgotForm && !forgotForm.classList.contains('hidden')) {
             updateBubble('No worries! Enter the code<br>we send to your email 🔐');
@@ -124,7 +127,12 @@ function showSignup() {
     }
     if (loginTab) loginTab.classList.remove('active');
     if (signupTab) signupTab.classList.add('active');
-    updateBubble('Yay! Let’s create<br>your study account 🎉');
+    const step2 = document.getElementById('signupStep2');
+    if (step2 && !step2.classList.contains('hidden')) {
+        updateBubble('Check your email! Enter<br>the 6-digit OTP code ✉️');
+    } else {
+        updateBubble('Yay! Let’s create<br>your study account 🎉');
+    }
     if (messageEl) messageEl.textContent = '';
     if (signupMessageEl) signupMessageEl.textContent = '';
 }
@@ -307,12 +315,118 @@ function createSession(name, email, userData = {}) {
     );
 }
 
-// SIGNUP
+function completeAuthenticatedRedirect(data, fallbackEmail) {
+    const user = (data && data.user) || {};
+    const userName = user.fullName || user.name || 'Student';
+    const role = (user.role || 'STUDENT').toUpperCase();
+
+    if (['ADMIN', 'CONTENT_MANAGER', 'SUPPORT'].includes(role)) {
+        localStorage.setItem('examiq_admin_token', data.token || '');
+        localStorage.setItem('examiq_admin_user', JSON.stringify({ ...user, role: role }));
+        localStorage.setItem('examiq_admin_role', role);
+        window.location.href = 'admin-portal.html';
+        return;
+    }
+
+    createSession(userName, user.email || fallbackEmail, { ...user, role: role });
+    localStorage.setItem('userRole', role);
+    localStorage.setItem('examiq_token', data.token || '');
+    if (user.id) {
+        localStorage.setItem('studentId', String(user.id));
+    }
+    window.location.replace('dashboard.html');
+}
+
+function editSignupDetails() {
+    const step1 = document.getElementById('signupStep1');
+    const step2 = document.getElementById('signupStep2');
+    const devNote = document.getElementById('signupDevNote');
+    const codeInput = document.getElementById('signupCode');
+    if (step2) step2.classList.add('hidden');
+    if (step1) step1.classList.remove('hidden');
+    if (devNote) devNote.classList.add('hidden');
+    if (codeInput) {
+        codeInput.value = '';
+        codeInput.required = false;
+    }
+    updateBubble('Yay! Let’s create<br>your study account 🎉');
+    showMessage('', '');
+}
+
+async function requestSignupOtpFlow(name, email, isResend) {
+    const sendBtn = document.getElementById('signupButton');
+    const resendBtn = document.getElementById('resendSignupOtpButton');
+    const step1 = document.getElementById('signupStep1');
+    const step2 = document.getElementById('signupStep2');
+    const infoEl = document.getElementById('signupOtpInfo');
+    const devNote = document.getElementById('signupDevNote');
+    const codeInput = document.getElementById('signupCode');
+
+    if (sendBtn) sendBtn.disabled = true;
+    if (resendBtn) resendBtn.disabled = true;
+    showMessage('Sending 6-digit verification OTP to your email...', '#263653');
+
+    try {
+        const response = await fetch(API_URL + '/signup-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fullName: name, email: email }),
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            showMessage(data.message || 'Could not send verification OTP.', 'red');
+            return { ok: false, offline: false };
+        }
+
+        if (step1) step1.classList.add('hidden');
+        if (step2) step2.classList.remove('hidden');
+        if (infoEl) {
+            infoEl.textContent = 'Enter the 6-digit OTP sent to ' + email + '.';
+        }
+        if (data.delivery === 'dev_preview' && data.devCode && devNote) {
+            devNote.textContent =
+                'Dev Mode (SMTP not configured): Your signup OTP is ' +
+                data.devCode +
+                ' (valid for ' +
+                (data.expiresInMinutes || 10) +
+                ' mins).';
+            devNote.classList.remove('hidden');
+        } else if (devNote) {
+            devNote.classList.add('hidden');
+        }
+        if (codeInput) {
+            codeInput.required = true;
+            codeInput.focus();
+        }
+        updateBubble('Check your email! Enter<br>the 6-digit OTP code ✉️');
+        showMessage(
+            data.message || (isResend ? 'New OTP sent to your email.' : 'OTP sent! Enter the 6-digit code below.'),
+            'green'
+        );
+        return { ok: true, offline: false };
+    } catch (networkError) {
+        return { ok: false, offline: true };
+    } finally {
+        if (sendBtn) sendBtn.disabled = false;
+        if (resendBtn) resendBtn.disabled = false;
+    }
+}
+
+async function resendSignupOtp() {
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+    await requestSignupOtpFlow(name, email, true);
+}
+
+// SIGNUP (Step 1: Send Email OTP -> Step 2: Verify OTP, Create Account & Open Portal)
 if (signupForm) {
     signupForm.addEventListener('submit', async function (event) {
         event.preventDefault();
-        const button = document.getElementById('signupButton');
-        button.disabled = true;
+        const step2 = document.getElementById('signupStep2');
+        const isOtpStep = step2 && !step2.classList.contains('hidden');
+        const button = document.getElementById(isOtpStep ? 'signupVerifyButton' : 'signupButton');
+        if (button) button.disabled = true;
 
         try {
             const name = document.getElementById('signupName').value.trim();
@@ -320,8 +434,8 @@ if (signupForm) {
             const password = document.getElementById('signupPassword').value;
             const confirmPassword = document.getElementById('confirmPassword').value;
 
-            if (!name) {
-                showMessage('Please enter your name!', 'red');
+            if (!name || name.length < 2) {
+                showMessage('Please enter your full name (at least 2 characters).', 'red');
                 return;
             }
             if (password.length < 6) {
@@ -333,53 +447,62 @@ if (signupForm) {
                 return;
             }
 
-            const users = getUsers();
-            const passwordHash = await hashPassword(password);
-            let backendAvailable = false;
-
-            try {
-                const response = await fetch(API_URL + '/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        fullName: name,
-                        email: email,
-                        password: password,
-                    }),
-                });
-
-                const data = await response.json().catch(() => ({}));
-                if (!response.ok) {
-                    showMessage(data.message || 'Registration failed. Please check your details.', 'red');
+            if (!isOtpStep) {
+                const otpResult = await requestSignupOtpFlow(name, email, false);
+                if (otpResult.ok || !otpResult.offline) {
                     return;
                 }
-                backendAvailable = true;
-            } catch (error) {
-                console.log('Backend unavailable. Checking local registration.');
+
+                // Offline-only fallback when Java backend is unreachable
+                const users = getUsers();
                 if (users[email]) {
                     showMessage('This email is already registered! Please login.', 'red');
                     return;
                 }
+                const passwordHash = await hashPassword(password);
+                users[email] = { name: name, passwordHash: passwordHash };
+                saveUsers(users);
+                createSession(name, email, { role: 'STUDENT' });
+                localStorage.setItem('userRole', 'STUDENT');
+                window.location.replace('dashboard.html');
+                return;
             }
 
+            const code = document.getElementById('signupCode').value.trim();
+            if (!/^\d{6}$/.test(code)) {
+                showMessage('Please enter the 6-digit OTP sent to your email.', 'red');
+                return;
+            }
+
+            showMessage('Verifying OTP and creating your account...', '#263653');
+            const passwordHash = await hashPassword(password);
+            const response = await fetch(API_URL + '/register-verified', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fullName: name,
+                    email: email,
+                    password: password,
+                    code: code,
+                }),
+            });
+
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || !data.user) {
+                showMessage(data.message || 'Invalid or expired OTP. Please try again.', 'red');
+                return;
+            }
+
+            const users = getUsers();
             users[email] = { name: name, passwordHash: passwordHash };
             saveUsers(users);
 
-            signupForm.reset();
-            showLogin();
-            document.getElementById('loginEmail').value = email;
-
-            showMessage(
-                backendAvailable
-                    ? 'Account created successfully! Please login.'
-                    : 'Account created successfully! Please login. (Local mode)',
-                'green'
-            );
+            completeAuthenticatedRedirect(data, email);
         } catch (error) {
             console.error('Signup error:', error);
             showMessage(error.message || 'Something went wrong. Please try again.', 'red');
         } finally {
-            button.disabled = false;
+            if (button) button.disabled = false;
         }
     });
 }
@@ -394,7 +517,6 @@ if (loginForm) {
         try {
             const email = document.getElementById('loginEmail').value.trim().toLowerCase();
             const password = document.getElementById('loginPassword').value;
-            const backendAuthError = '';
 
             try {
                 const response = await fetch(API_URL + '/login', {
@@ -406,25 +528,7 @@ if (loginForm) {
                 const data = await response.json().catch(() => ({}));
 
                 if (response.ok && data.user) {
-                    const userName = data.user.fullName || data.user.name || 'Student';
-                    const role = (data.user.role || 'STUDENT').toUpperCase();
-
-                    if (['ADMIN', 'CONTENT_MANAGER', 'SUPPORT'].includes(role)) {
-                        localStorage.setItem('examiq_admin_token', data.token || '');
-                        localStorage.setItem('examiq_admin_user', JSON.stringify({ ...data.user, role: role }));
-                        localStorage.setItem('examiq_admin_role', role);
-                        window.location.href = 'admin-portal.html';
-                        return;
-                    }
-
-                    createSession(userName, data.user.email || email, { ...data.user, role: role });
-                    localStorage.setItem('userRole', role);
-                    localStorage.setItem('examiq_token', data.token || '');
-                    if (data.user.id) {
-                        localStorage.setItem('studentId', String(data.user.id));
-                    }
-
-                    window.location.replace('dashboard.html');
+                    completeAuthenticatedRedirect(data, email);
                     return;
                 }
 
@@ -438,7 +542,7 @@ if (loginForm) {
             const user = users[email];
 
             if (!user) {
-                showMessage(backendAuthError || 'Account not found! Please sign up first.', 'red');
+                showMessage('Account not found! Please sign up first.', 'red');
                 return;
             }
 

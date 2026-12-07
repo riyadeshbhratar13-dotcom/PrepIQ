@@ -1,6 +1,8 @@
 package com.examiq.student;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
 
 /** Profile photo per student. The name itself stays on the users table. */
@@ -11,7 +13,7 @@ public class StudentProfile {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
     public Long userId;
-    @Column(columnDefinition = "LONGTEXT")
+    @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
     public String photo;            // base64 data URL, null when none
     public LocalDateTime updatedAt = LocalDateTime.now();
 }

@@ -31,9 +31,11 @@ PrepIQ-main/
 │   ├── performance/          # result_analyzer.py, weak_topic_detector.py
 │   ├── planner/              # study_planner.py
 │   └── utils/                # database.py
-├── database/                 # MySQL schema and sample data
+├── database/                 # MySQL & Supabase PostgreSQL schemas + seed data
 │   ├── examiq.sql
-│   └── sample_data.sql
+│   ├── sample_data.sql
+│   ├── examiq_supabase.sql
+│   └── sample_data_supabase.sql
 ├── docs/                     # Admin portal notes & project report
 ├── scripts/                  # Smoke tests (smoke_student_api.py)
 ├── docker-compose.yml
@@ -113,6 +115,17 @@ The AI service runs on **http://localhost:5000**.
 ### Step 4 – Frontend
 
 Open `frontend/index.html` in Chrome, or serve `frontend/` with any static HTTP server (e.g., VS Code Live Server or `python -m http.server 5505`).
+
+### Option C: Supabase PostgreSQL (Database Only, Keeping Spring Boot Auth)
+
+1. Run `database/examiq_supabase.sql` and `database/sample_data_supabase.sql` in your Supabase SQL Editor (already applied to `PixieIQ`).
+2. Copy the **Session pooler** values (`SUPABASE_DB_HOST`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD`) into `.env` and set `DB_ENGINE=postgres`.
+3. Start Java Backend with the Supabase profile:
+   ```bash
+   cd java-backend
+   mvn spring-boot:run "-Dspring-boot.run.profiles=supabase"
+   ```
+   And run `python-ai/app.py` (which automatically detects `DB_ENGINE=postgres` / `SUPABASE_DB_PASSWORD` from `.env`).
 
 ## 📋 Development Milestones
 
