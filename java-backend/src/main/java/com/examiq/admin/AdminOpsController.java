@@ -153,4 +153,15 @@ public class AdminOpsController {
         return db.list(AuditLog.class, "select l from AuditLog l order by l.id desc")
                 .stream().limit(300).toList();
     }
+
+    @GetMapping("/login-logs")
+    public List<com.examiq.model.LoginLog> loginLogs(@RequestParam(required = false) String portal) {
+        List<com.examiq.model.LoginLog> rows = (portal != null && !portal.isBlank())
+                ? db.list(com.examiq.model.LoginLog.class,
+                        "select l from LoginLog l where l.portal = :p order by l.loggedInAt desc",
+                        "p", portal.trim().toUpperCase())
+                : db.list(com.examiq.model.LoginLog.class,
+                        "select l from LoginLog l order by l.loggedInAt desc");
+        return rows.stream().limit(200).toList();
+    }
 }

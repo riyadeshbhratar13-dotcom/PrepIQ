@@ -94,3 +94,26 @@ CREATE TABLE IF NOT EXISTS chapter_progress (
     FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE,
     UNIQUE KEY unique_user_exam_chapter (user_id, exam_id, chapter_id)
 ) ENGINE=InnoDB;
+
+-- -----------------------------------------------------
+-- Table: login_logs
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS login_logs (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NULL,
+    full_name VARCHAR(255),
+    email VARCHAR(255) NOT NULL,
+    role VARCHAR(40) NOT NULL DEFAULT 'UNKNOWN',
+    portal VARCHAR(40) NOT NULL,
+    action VARCHAR(40) NOT NULL,
+    success BOOLEAN NOT NULL DEFAULT TRUE,
+    ip_address VARCHAR(64),
+    user_agent VARCHAR(512),
+    detail VARCHAR(255),
+    logged_in_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_login_logs_logged_at (logged_in_at),
+    INDEX idx_login_logs_user (user_id),
+    INDEX idx_login_logs_portal (portal),
+    INDEX idx_login_logs_email (email),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
