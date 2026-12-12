@@ -138,27 +138,68 @@ button:disabled{opacity:.6;cursor:not-allowed}
 @media(max-width:380px){.stats-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* COMPACT ACHIEVEMENTS */
-.achievements-card{background:#fff;border:1px solid var(--silver);border-radius:17px;padding:13px 14px 12px;box-shadow:0 4px 15px rgba(20,43,74,.04)}
-.ach-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.achievements-card{position:relative;background:#fff;border:1px solid var(--silver);border-radius:17px;padding:13px 14px 12px;box-shadow:0 4px 15px rgba(20,43,74,.04)}
+.ach-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.ach-head-left{display:flex;align-items:center;gap:7px;min-width:0}
 .ach-head h2{font-size:15px}
+.ach-count-pill{font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;background:#EAF2FA;color:var(--ocean);white-space:nowrap}
+.ach-count-pill.all-done{background:#DDF1E7;color:#276749}
 .ach-viewall{border:0;background:none;color:var(--ocean);font-size:11px;font-weight:800;cursor:pointer}
 .ach-viewall:active{transform:scale(.96)}
-.ach-row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}
+.ach-row{display:flex;justify-content:space-between;gap:10px;overflow-x:auto;padding:10px 4px 8px;scrollbar-width:none}
 .ach-row::-webkit-scrollbar{display:none}
-.ach-item{display:flex;flex-direction:column;align-items:center;gap:6px;width:62px;flex-shrink:0}
-.ach-item small{font-size:9px;font-weight:700;color:var(--muted);text-align:center;line-height:1.2}
+.ach-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;flex-shrink:0;cursor:pointer;user-select:none;outline:none;-webkit-tap-highlight-color:transparent;opacity:0;transform:translateY(14px) scale(.82);animation:achPop .55s cubic-bezier(.34,1.56,.64,1) forwards;animation-delay:calc(var(--i,0) * .09s)}
+.ach-item:focus-visible .shield{outline:2px solid var(--ocean);outline-offset:3px;border-radius:10px}
+@keyframes achPop{to{opacity:1;transform:none}}
+.ach-item small{font-size:9px;font-weight:700;color:var(--muted);text-align:center;line-height:1.2;transition:color .2s}
+.ach-item:hover small{color:var(--navy)}
+.ach-shield-wrap{position:relative;display:flex;align-items:center;justify-content:center;transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+.ach-item:hover .ach-shield-wrap{transform:translateY(-4px) scale(1.1) rotate(-3deg)}
+.ach-item:active .ach-shield-wrap{transform:scale(.95)}
+.ach-shield-wrap.is-locked-float{animation:achFloat 3.1s ease-in-out infinite;animation-delay:calc(var(--i,0) * .28s)}
+.ach-item:hover .ach-shield-wrap.is-locked-float{animation-play-state:paused}
+@keyframes achFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.ach-shield-wrap.shake{animation:achShake .42s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes achShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-4deg)}45%{transform:translateX(5px) rotate(4deg)}70%{transform:translateX(-3px) rotate(-2deg)}88%{transform:translateX(3px) rotate(2deg)}}
+.ach-shield-wrap.unlocking{animation:achUnlock .78s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes achUnlock{0%{transform:scale(1)}32%{transform:scale(1.28) rotate(-8deg)}62%{transform:scale(.94) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+
+.ach-bar{width:50px;height:4px;background:#E5ECF4;border-radius:4px;overflow:hidden}
+.ach-bar i{display:block;height:100%;width:0%;border-radius:4px;background:linear-gradient(90deg,#5B8CC0,#315C85);transition:width .85s cubic-bezier(.22,1,.36,1)}
+.ach-item.is-unlocked .ach-bar i{background:linear-gradient(90deg,#F5B841,#38B47E)}
+
+.ach-floating-tip{position:absolute;top:0;left:50%;transform:translate(-50%,6px) scale(.95);background:#142B4A;color:#fff;font-size:10.5px;font-weight:700;padding:7px 10px;border-radius:10px;white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 24px rgba(10,25,45,.24);opacity:0;pointer-events:none;z-index:20;transition:opacity .22s ease,transform .22s cubic-bezier(.34,1.56,.64,1)}
+.ach-floating-tip::after{content:"";position:absolute;bottom:-5px;left:var(--tip-arrow-x,50%);transform:translateX(-50%) rotate(45deg);width:9px;height:9px;background:inherit}
+.ach-floating-tip.show{opacity:1;transform:translate(-50%,0) scale(1)}
+
+.ach-motivation-line{margin-top:8px;padding:7px 10px;border-radius:10px;background:#F4F8FD;color:#3A5A7C;font-size:10.5px;font-weight:700;line-height:1.4;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:background .25s,color .25s}
+.ach-motivation-line.is-celebrating{background:#E8F7EF;color:#276749}
+
+.ach-mini-confetti{position:absolute;left:50%;top:45%;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:10;animation:achConfettiFly .85s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes achConfettiFly{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(var(--cx,0px),var(--cy,-30px)) scale(.25) rotate(160deg);opacity:0}}
 
 /* 3D SHIELD BADGE */
-.shield{--clip:polygon(50% 0,100% 12%,100% 55%,88% 76%,50% 100%,12% 76%,0 55%,0 12%);position:relative;font-size:12px;width:4.8em;height:5.5em;flex-shrink:0;filter:drop-shadow(0 .35em .4em rgba(20,43,74,.28))}
+.shield{--clip:polygon(50% 0,100% 12%,100% 55%,88% 76%,50% 100%,12% 76%,0 55%,0 12%);position:relative;font-size:12px;width:4.8em;height:5.5em;flex-shrink:0;filter:drop-shadow(0 .35em .4em rgba(20,43,74,.28));transition:filter .35s ease,opacity .35s ease}
 .shield.big{font-size:17px}
 .shield::before{content:"";position:absolute;inset:0;clip-path:var(--clip);background:linear-gradient(135deg,#fff 0%,#B9C4D0 28%,#F4F7FA 50%,#8E9BAA 76%,#DDE4EB 100%)}
+.shield.unlocked::before{background:linear-gradient(135deg,#FFF6D1 0%,#F4C24D 32%,#FFFDF2 52%,#C99022 78%,#FFE08A 100%)}
 .shield-face{position:absolute;inset:.22em;clip-path:var(--clip);background:radial-gradient(circle at 30% 20%,#A9C7E8,#5B8CC0 45%,#233F63 100%);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .shield-face::before{content:"";position:absolute;top:0;left:0;right:0;height:48%;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0))}
-.shield.unlocked .shield-face::after{content:"";position:absolute;top:-50%;left:-70%;width:35%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:rotate(25deg);animation:shieldShine 3.5s ease-in-out infinite}
-@keyframes shieldShine{0%,60%{left:-70%}100%{left:130%}}
+.shield-face::after{content:"";position:absolute;top:-50%;left:-85%;width:38%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.68),transparent);transform:rotate(25deg);pointer-events:none}
+.ach-item:hover .shield-face::after,
+.achievement-detail-card:hover .shield-face::after{left:135%;transition:left .65s ease}
+.shield.unlocked .shield-face::after{animation:shieldShine 3.2s ease-in-out infinite}
+@keyframes shieldShine{0%,58%{left:-85%}100%{left:135%}}
+.shield.unlocked{animation:achGlow 2.4s ease-in-out infinite}
+@keyframes achGlow{0%,100%{filter:drop-shadow(0 .35em .45em rgba(49,92,133,.32)) drop-shadow(0 0 2px rgba(244,194,77,.25))}50%{filter:drop-shadow(0 .4em .55em rgba(49,92,133,.42)) drop-shadow(0 0 12px rgba(244,194,77,.78))}}
 .shield-icon{position:relative;z-index:1;font-size:2em;margin-top:-.1em;text-shadow:0 2px 3px rgba(0,0,0,.3)}
-.shield.progress{filter:saturate(.45) drop-shadow(0 .35em .4em rgba(20,43,74,.2));opacity:.85}
-.shield.locked{filter:grayscale(1) drop-shadow(0 .3em .3em rgba(20,43,74,.15));opacity:.5}
+.shield.progress{filter:saturate(.72) drop-shadow(0 .35em .4em rgba(20,43,74,.22));opacity:.92}
+.shield.locked{filter:grayscale(.95) drop-shadow(0 .28em .3em rgba(20,43,74,.14));opacity:.68}
+.ach-item:hover .shield.locked{filter:grayscale(.45) drop-shadow(0 .38em .45em rgba(49,92,133,.25));opacity:.9}
+
+@media (prefers-reduced-motion:reduce){
+ .ach-item,.ach-shield-wrap,.shield,.shield-face::after,.achievement-detail-card{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+}
 
 /* ACHIEVEMENT STATUS PILLS */
 .achievement-status{font-size:9px;font-weight:800;padding:5px 7px;border-radius:20px;white-space:nowrap}
@@ -187,8 +228,9 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .achievement-filter.active{background:var(--navy);color:white;border-color:var(--navy)}
 .achievement-category-heading{font-size:14px;font-weight:800;margin:14px 0 9px}
 .achievement-detail-list{display:flex;flex-direction:column;gap:9px}
-.achievement-detail-card{background:white;border:1px solid #DCE5EF;border-radius:14px;padding:13px;display:flex;gap:11px;align-items:flex-start}
-.achievement-detail-card.is-locked{opacity:.78}
+.achievement-detail-card{background:white;border:1px solid #DCE5EF;border-radius:14px;padding:13px;display:flex;gap:11px;align-items:flex-start;transition:transform .22s ease,box-shadow .22s ease;opacity:0;transform:translateY(10px);animation:achPop .45s cubic-bezier(.34,1.56,.64,1) forwards;animation-delay:calc(var(--i,0) * .07s)}
+.achievement-detail-card:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(20,43,74,.08)}
+.achievement-detail-card.is-locked{opacity:.82}
 .achievement-detail-icon{width:46px;height:54px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .achievement-detail-icon .shield{font-size:8.5px}
 .achievement-detail-main{min-width:0;flex:1}
@@ -197,7 +239,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .achievement-detail-main p{font-size:10px;color:var(--muted);line-height:1.5;margin-top:5px}
 .achievement-requirement{font-size:10px;color:#315C85;font-weight:700;margin-top:7px}
 .achievement-progress-track{height:7px;background:#E9EFF6;border-radius:10px;overflow:hidden;margin-top:9px}
-.achievement-progress-fill{height:100%;background:linear-gradient(90deg,#5B8CC0,#315C85);border-radius:10px;transition:width .3s ease}
+.achievement-progress-fill{height:100%;background:linear-gradient(90deg,#5B8CC0,#315C85);border-radius:10px;transition:width .75s cubic-bezier(.22,1,.36,1)}
 .achievement-progress-label{font-size:9px;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between;gap:5px}
 .tracking-soon{background:#F4F7FA;border:1px dashed #C9D8E8;border-radius:13px;padding:13px;margin-top:9px}
 .tracking-soon strong{font-size:11px}
@@ -363,6 +405,13 @@ html[data-theme="dark"] .score-badge.low{background:#3A1F2A;color:#FF9AAB}
 html[data-theme="dark"] #activityList p{color:#9AAFC7!important}
 
 /* achievements: pills, empty state, explorer */
+html[data-theme="dark"] .ach-count-pill{background:#1B3250;color:#8DB6E8}
+html[data-theme="dark"] .ach-count-pill.all-done{background:#17382C;color:#7FD3A6}
+html[data-theme="dark"] .ach-item:hover small{color:#EAF2FA}
+html[data-theme="dark"] .ach-bar{background:#223A58}
+html[data-theme="dark"] .ach-floating-tip{background:#1D3B63;color:#F3F8FF;border:1px solid #3C6392}
+html[data-theme="dark"] .ach-motivation-line{background:#172D4A;color:#A5C6EA}
+html[data-theme="dark"] .ach-motivation-line.is-celebrating{background:#17382C;color:#7FD3A6}
 html[data-theme="dark"] .achievement-status.unlocked{background:#17382C;color:#7FD3A6}
 html[data-theme="dark"] .achievement-status.progress{background:#1B3250;color:#8DB6E8}
 html[data-theme="dark"] .achievement-status.locked{background:#1B2A3D;color:#8EA3BC}
@@ -524,10 +573,15 @@ html[data-theme="dark"] body.flashcard-fullscreen #pageFrame{background:#0B1626!
 <!-- COMPACT ACHIEVEMENTS -->
 <section class="achievements-card" id="achievementsCard">
  <div class="ach-head">
-  <h2>🏆 Achievements</h2>
+  <div class="ach-head-left">
+   <h2>🏆 Achievements</h2>
+   <span class="ach-count-pill" id="achCountPill">0 / 5</span>
+  </div>
   <button type="button" class="ach-viewall" id="achievementMoreBtn">View All →</button>
  </div>
+ <div class="ach-floating-tip" id="achFloatingTip" role="status" aria-live="polite"></div>
  <div class="ach-row" id="achievementPreviewList"></div>
+ <div class="ach-motivation-line" id="achMotivationLine">Tap any badge to preview how to unlock it 🚀</div>
 </section>
 
 <section class="activity-card collapsed" id="activityCard">
@@ -1234,6 +1288,7 @@ let achievementPopupOpen = false;
 let achievementFilter = "all";
 let achievementLastResultSignature = "";
 let achievementBaselineReady = false;
+let achievementTipTimer = null;
 
 function makeShield(item,state,big){
  const s = document.createElement("div");
@@ -1241,6 +1296,129 @@ function makeShield(item,state,big){
  s.innerHTML = '<div class="shield-face"><span class="shield-icon"></span></div>';
  s.querySelector(".shield-icon").textContent = item.icon;
  return s;
+}
+
+function getBadgeHint(item){
+ if(item.state === "unlocked") return "🎉 " + item.name + " unlocked! " + item.message;
+ const target = Number(item.target || 0);
+ const prog = Number(item.progress || 0);
+ if(item.type === "tests"){
+  const left = Math.max(1, target - prog);
+  if(prog > 0) return prog + "/" + target + " done — " + left + " more test" + (left === 1 ? "" : "s") + " to unlock! " + item.icon;
+  return item.requirement + " to unlock! " + item.icon;
+ }
+ if(item.type === "score"){
+  if(prog > 0) return "Best " + prog + "% — reach " + target + "% to unlock! " + item.icon;
+  return item.requirement + " to unlock! " + item.icon;
+ }
+ return item.requirement;
+}
+
+function showAchievementTip(anchorEl, text){
+ const card = document.getElementById("achievementsCard");
+ const tip = document.getElementById("achFloatingTip");
+ if(!card || !tip || !anchorEl) return;
+ tip.textContent = text;
+ tip.classList.add("show");
+ requestAnimationFrame(()=>{
+  const cardRect = card.getBoundingClientRect();
+  const itemRect = anchorEl.getBoundingClientRect();
+  const itemCenter = itemRect.left - cardRect.left + itemRect.width / 2;
+  const tipWidth = tip.offsetWidth || 180;
+  const tipHeight = tip.offsetHeight || 28;
+  const topPos = itemRect.top - cardRect.top - tipHeight - 7;
+  const minCenter = tipWidth / 2 + 10;
+  const maxCenter = Math.max(minCenter, cardRect.width - tipWidth / 2 - 10);
+  const clampedCenter = Math.min(maxCenter, Math.max(minCenter, itemCenter));
+  tip.style.top = topPos + "px";
+  tip.style.left = clampedCenter + "px";
+  const arrowLeft = Math.min(tipWidth - 16, Math.max(16, tipWidth / 2 + (itemCenter - clampedCenter)));
+  tip.style.setProperty("--tip-arrow-x", arrowLeft + "px");
+ });
+ clearTimeout(achievementTipTimer);
+ achievementTipTimer = setTimeout(()=>tip.classList.remove("show"), 2400);
+}
+
+function burstBadgeConfetti(shieldWrap, count){
+ if(!shieldWrap) return;
+ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+ const colors = ["#FFC107","#4F8CFF","#2ECC71","#FF6B6B","#A66CFF"];
+ const total = count || 16;
+ shieldWrap.querySelectorAll(".ach-mini-confetti").forEach(n=>n.remove());
+ for(let i=0;i<total;i++){
+  const dot = document.createElement("span");
+  dot.className = "ach-mini-confetti";
+  const angle = (Math.PI * 2 * i) / total + (Math.random() - .5) * .25;
+  const dist = 24 + Math.random() * 26;
+  dot.style.setProperty("--cx", Math.round(Math.cos(angle) * dist) + "px");
+  dot.style.setProperty("--cy", Math.round(Math.sin(angle) * dist) + "px");
+  dot.style.background = colors[i % colors.length];
+  shieldWrap.appendChild(dot);
+  setTimeout(()=>dot.remove(), 900);
+ }
+}
+
+function playBadgeChime(unlocked){
+ try{
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if(!AudioCtx) return;
+  const ctx = new AudioCtx();
+  const now = ctx.currentTime;
+  const freqs = unlocked ? [523.25, 659.25, 783.99] : [220, 185];
+  freqs.forEach((freq, idx)=>{
+   const osc = ctx.createOscillator();
+   const gain = ctx.createGain();
+   osc.type = unlocked ? "triangle" : "sine";
+   osc.frequency.setValueAtTime(freq, now + idx * .06);
+   gain.gain.setValueAtTime(.001, now + idx * .06);
+   gain.gain.exponentialRampToValueAtTime(unlocked ? .045 : .025, now + idx * .06 + .015);
+   gain.gain.exponentialRampToValueAtTime(.0001, now + idx * .06 + (unlocked ? .19 : .09));
+   osc.connect(gain);
+   gain.connect(ctx.destination);
+   osc.start(now + idx * .06);
+   osc.stop(now + idx * .06 + (unlocked ? .22 : .11));
+  });
+  setTimeout(()=>{ if(ctx.state !== "closed") ctx.close().catch(()=>{}); }, 500);
+ }catch(_){}
+}
+
+function triggerCompactBadgeInteraction(wrap, shieldWrap, item){
+ if(!wrap || !shieldWrap || !item) return;
+ if(item.state === "unlocked"){
+  shieldWrap.classList.remove("unlocking","shake");
+  void shieldWrap.offsetWidth;
+  shieldWrap.classList.add("unlocking");
+  burstBadgeConfetti(shieldWrap, 16);
+  playBadgeChime(true);
+  setTimeout(()=>shieldWrap.classList.remove("unlocking"), 850);
+ }else{
+  shieldWrap.classList.remove("shake","unlocking");
+  void shieldWrap.offsetWidth;
+  shieldWrap.classList.add("shake");
+  playBadgeChime(false);
+  setTimeout(()=>shieldWrap.classList.remove("shake"), 460);
+ }
+ showAchievementTip(wrap, getBadgeHint(item));
+}
+
+function updateAchievementSummaryUi(merged){
+ const unlockedCount = merged.filter(item=>item.state === "unlocked").length;
+ const pill = document.getElementById("achCountPill");
+ if(pill){
+  pill.textContent = unlockedCount + " / " + merged.length + " Unlocked";
+  pill.classList.toggle("all-done", unlockedCount === merged.length);
+ }
+ const line = document.getElementById("achMotivationLine");
+ if(!line) return;
+ line.classList.toggle("is-celebrating", unlockedCount === merged.length);
+ if(unlockedCount === merged.length){
+  line.textContent = "🏆 Amazing! You unlocked all " + merged.length + " Mock Test trophies!";
+  return;
+ }
+ const nextCandidate = merged.find(item=>item.state === "progress") || merged.find(item=>item.state === "locked");
+ if(nextCandidate){
+  line.textContent = "Next goal: " + nextCandidate.name + " · " + getBadgeHint(nextCandidate);
+ }
 }
 
 function getAchievementStats(results){
@@ -1309,15 +1487,57 @@ function mergeAchievementDefs(results){
 
 function renderAchievementPreview(results){
  const list = document.getElementById("achievementPreviewList");
+ const tip = document.getElementById("achFloatingTip");
+ if(tip) tip.classList.remove("show");
  list.innerHTML = "";
- mergeAchievementDefs(results).forEach(item=>{
+ const merged = mergeAchievementDefs(results);
+ updateAchievementSummaryUi(merged);
+
+ const barsToAnimate = [];
+ merged.forEach((item, idx)=>{
+  const percent = item.state === "unlocked"
+   ? 100
+   : (item.target ? Math.min(100, Math.round((Number(item.progress || 0) / item.target) * 100)) : 0);
+
   const wrap = document.createElement("div");
-  wrap.className = "ach-item";
+  wrap.className = "ach-item is-" + item.state;
+  wrap.dataset.achId = item.id;
+  wrap.style.setProperty("--i", String(idx));
+  wrap.setAttribute("role", "button");
+  wrap.setAttribute("tabindex", "0");
+  wrap.setAttribute("aria-label", item.name + " (" + item.state + ") — " + item.requirement);
   wrap.title = item.name + " · " + item.requirement;
+
+  const shieldWrap = document.createElement("div");
+  shieldWrap.className = "ach-shield-wrap" + (item.state !== "unlocked" ? " is-locked-float" : "");
+  shieldWrap.appendChild(makeShield(item,item.state,false));
+
   const label = document.createElement("small");
   label.textContent = item.name;
-  wrap.append(makeShield(item,item.state,false),label);
+
+  const bar = document.createElement("div");
+  bar.className = "ach-bar";
+  const fill = document.createElement("i");
+  bar.appendChild(fill);
+  barsToAnimate.push({fill, percent});
+
+  wrap.append(shieldWrap, label, bar);
+  wrap.addEventListener("click", ()=>triggerCompactBadgeInteraction(wrap, shieldWrap, item));
+  wrap.addEventListener("keydown", e=>{
+   if(e.key === "Enter" || e.key === " "){
+    e.preventDefault();
+    triggerCompactBadgeInteraction(wrap, shieldWrap, item);
+   }
+  });
   list.appendChild(wrap);
+ });
+
+ requestAnimationFrame(()=>{
+  requestAnimationFrame(()=>{
+   barsToAnimate.forEach(({fill, percent})=>{
+    fill.style.width = percent + "%";
+   });
+  });
  });
 }
 
@@ -1329,6 +1549,8 @@ function renderAchievementExplorer(){
 
  const container = document.getElementById("mockAchievementDetails");
  container.innerHTML = "";
+ const fillsToAnimate = [];
+ let cardIndex = 0;
 
  merged.forEach(item=>{
   const state = item.state;
@@ -1339,9 +1561,10 @@ function renderAchievementExplorer(){
 
   const card = document.createElement("article");
   card.className = "achievement-detail-card" + (state === "locked" ? " is-locked" : "");
+  card.style.setProperty("--i", String(cardIndex++));
 
   const icon = document.createElement("div");
-  icon.className = "achievement-detail-icon";
+  icon.className = "achievement-detail-icon ach-shield-wrap";
   icon.appendChild(makeShield(item,state,false));
 
   const main = document.createElement("div");
@@ -1371,7 +1594,8 @@ function renderAchievementExplorer(){
 
   const fill = document.createElement("div");
   fill.className = "achievement-progress-fill";
-  fill.style.width = percent + "%";
+  fill.style.width = "0%";
+  fillsToAnimate.push({fill, percent});
   track.appendChild(fill);
 
   const progressLabel = document.createElement("div");
@@ -1388,7 +1612,29 @@ function renderAchievementExplorer(){
   progressLabel.append(left,right);
   main.append(top,description,requirement,track,progressLabel);
   card.append(icon,main);
+  card.addEventListener("click", ()=>{
+   icon.classList.remove("shake","unlocking");
+   void icon.offsetWidth;
+   if(state === "unlocked"){
+    icon.classList.add("unlocking");
+    burstBadgeConfetti(icon, 14);
+    playBadgeChime(true);
+    setTimeout(()=>icon.classList.remove("unlocking"), 850);
+   }else{
+    icon.classList.add("shake");
+    playBadgeChime(false);
+    setTimeout(()=>icon.classList.remove("shake"), 460);
+   }
+  });
   container.appendChild(card);
+ });
+
+ requestAnimationFrame(()=>{
+  requestAnimationFrame(()=>{
+   fillsToAnimate.forEach(({fill, percent})=>{
+    fill.style.width = percent + "%";
+   });
+  });
  });
 
  if(!container.children.length){
@@ -1508,7 +1754,15 @@ function checkNewAchievements(results){
  if(newlyUnlocked.length){
   const updatedSeen = seen.concat(newlyUnlocked.map(item=>item.id));
   saveSeenAchievements(updatedSeen);
-  newlyUnlocked.forEach(item=>achievementQueue.push(item));
+  newlyUnlocked.forEach(item=>{
+   const cardBadge = document.querySelector('#achievementPreviewList .ach-item[data-ach-id="' + item.id + '"] .ach-shield-wrap');
+   if(cardBadge){
+    cardBadge.classList.add("unlocking");
+    burstBadgeConfetti(cardBadge, 18);
+    setTimeout(()=>cardBadge.classList.remove("unlocking"), 900);
+   }
+   achievementQueue.push(item);
+  });
   showNextAchievement();
  }
 }
