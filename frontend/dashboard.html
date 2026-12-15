@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>PixieIQ | Mobile Dashboard</title>
 <link rel="icon" type="image/png" href="images/pixie-streak-celebration.png">
 
@@ -332,6 +332,12 @@ button:disabled{opacity:.6;cursor:not-allowed}
  .quick-card{padding:11px 10px}.quick-card h3{font-size:12px}.quick-card p{font-size:10px}
  .streak-modal{padding:20px 14px}.mobile-nav a{font-size:9px}.mobile-nav .nav-icon{font-size:18px}
 }
+
+/* =====================================================================
+   TRUE FULLSCREEN MODE (Flashcards study mode + Study Planner Timetable/To-Do)
+   Header, streak, name, More, bottom nav, wrapper, padding: sab hidden.
+   Embedded page poore viewport mein, bilkul alag mobile app jaisa.
+   ===================================================================== */
 body.flashcard-fullscreen .navbar,body.flashcard-fullscreen .mobile-nav,body.flashcard-fullscreen .streak-overlay,body.flashcard-fullscreen .study-hub-back-wrap{display:none!important}
 body.flashcard-fullscreen #dashboardHome{display:none!important}
 @media(min-width:481px){
@@ -465,7 +471,7 @@ html[data-theme="dark"] .mobile-nav{background:rgba(12,25,43,.97);box-shadow:0 -
 html[data-theme="dark"] .mobile-nav a{color:#8EA3BC}
 html[data-theme="dark"] .mobile-nav a.active{color:#6FA8F0}
 
-/* embedded flashcard full-screen backgrounds */
+/* embedded flashcard / planner full-screen backgrounds */
 html[data-theme="dark"].flashcard-fullscreen,
 html[data-theme="dark"] body.flashcard-fullscreen,
 html[data-theme="dark"] body.flashcard-fullscreen .app-shell,
@@ -831,6 +837,46 @@ const examNotice = document.getElementById("examNotice");
 
 const examStorageKey = "selectedExam_" + studentEmail;
 
+/* ---------- PER-ACCOUNT EXAM LIST (max 2 exams) ---------- */
+const MAX_EXAMS = 2;
+const examListKey = "pixieiq_exam_list_" + accountKey;
+const allExamOptionsHTML = document.getElementById("examSelect").innerHTML;
+
+function readExamList(){
+ try{
+  const raw = JSON.parse(localStorage.getItem(examListKey) || "[]");
+  if(!Array.isArray(raw)) return [];
+  return [...new Set(raw)].filter(n=>typeof n === "string" && examFeatureRules[n]).slice(0,MAX_EXAMS);
+ }catch(_){return [];}
+}
+
+function addExamToList(examName){
+ if(!examName || !sessionIsValid) return;
+ const list = readExamList();
+ if(list.includes(examName) || list.length >= MAX_EXAMS) return;
+ list.push(examName);
+ try{localStorage.setItem(examListKey,JSON.stringify(list));}catch(_){}
+}
+
+function populateExamSelect(){
+ const list = readExamList();
+ if(list.length >= MAX_EXAMS){
+  examSelect.innerHTML = '<option value="">Switch between your exams</option>';
+  list.forEach(name=>{
+   const o = document.createElement("option");
+   o.value = name;
+   o.textContent = name + (name === activeExam ? " (current)" : "");
+   examSelect.appendChild(o);
+  });
+ }else{
+  examSelect.innerHTML = allExamOptionsHTML;
+  list.forEach(name=>{
+   examSelect.querySelectorAll("option").forEach(o=>{ if(o.value === name) o.remove(); });
+  });
+ }
+ examSelect.value = "";
+}
+
 function getVariantStorageKey(examName){
  return "selectedExamVariant_" + studentEmail + "_" + examName.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_");
 }
@@ -1008,6 +1054,7 @@ function saveExamLocally(examName,variant){
  if(!examName || !sessionIsValid) return;
  localStorage.setItem(examStorageKey,examName);
  if(variant && examVariants[examName]) localStorage.setItem(getVariantStorageKey(examName),variant);
+ addExamToList(examName);
  hydrateSharedExamContext(examName,variant);
 }
 
@@ -1015,7 +1062,7 @@ function showActiveExam(){
  if(!activeExam){
   activeExamPanel.classList.add("hidden");
   examSelectionArea.classList.remove("hidden");
-  examSelect.value = "";
+  populateExamSelect();
   examNotice.textContent = "Select your target exam to personalize your preparation dashboard.";
   updateExamFeatures("");
   renderStreak();
@@ -1024,6 +1071,7 @@ function showActiveExam(){
  activeExamPanel.classList.remove("hidden");
  examSelectionArea.classList.add("hidden");
  activeExamName.textContent = activeExam;
+ updateSwitchButtonLabel();
  const variantLabel = getVariantDisplayName(activeExam,activeVariant);
  activeExamVariant.textContent = activeVariant ? getVariantStatusLabel(activeExam,activeVariant) : "Your active preparation exam";
  examNotice.textContent = "Your dashboard is configured for " + activeExam + (variantLabel ? " (" + variantLabel + ")" : "") + ".";
@@ -1035,13 +1083,20 @@ function showExamPicker(){
  previousExam = activeExam;
  previousVariant = activeVariant;
  pendingExam = "";
- examSelect.value = "";
+ populateExamSelect();
  renderExamVariant("");
  examActionRow.classList.add("hidden");
  cancelExamBtn.classList.toggle("hidden",!activeExam);
  examSelectionArea.classList.remove("hidden");
  activeExamPanel.classList.add("hidden");
- examNotice.textContent = activeExam ? "Choose another exam. Your existing progress will be saved." : "Select your target exam to personalize your preparation dashboard.";
+ const list = readExamList();
+ if(list.length >= MAX_EXAMS){
+  examNotice.textContent = "Current exam: " + activeExam + ". You can switch between your 2 exams.";
+ }else if(activeExam){
+  examNotice.textContent = "Current exam: " + activeExam + ". Choose your second exam to add it.";
+ }else{
+  examNotice.textContent = "Select your target exam to personalize your preparation dashboard.";
+ }
  setExamStatus("");
 }
 
@@ -1182,8 +1237,8 @@ async function initializeExam(){
  if(token){
   try{
    const [examRes,settingsRes] = await Promise.all([
-    fetch(API_BASE + "/api/student/exam",{headers:{"X-Auth-Token":token}}),
-    fetch(API_BASE + "/api/student/settings",{headers:{"X-Auth-Token":token}})
+    fetch(API_BASE + "/api/student/exam",{headers:{"X-Auth-Token":token},cache:"no-store"}),
+    fetch(API_BASE + "/api/student/settings",{headers:{"X-Auth-Token":token},cache:"no-store"})
    ]);
    if(examRes.ok) serverExamData = await examRes.json();
    if(settingsRes.ok){
@@ -1237,13 +1292,57 @@ examVariantSelect.addEventListener("change",()=>{
 });
 applyExamBtn.addEventListener("click",applyPendingExam);
 cancelExamBtn.addEventListener("click",cancelExamSelection);
-document.getElementById("switchExamBtn").addEventListener("click",showExamPicker);
+
+function updateSwitchButtonLabel(){
+ const btn = document.getElementById("switchExamBtn");
+ const list = readExamList();
+ const other = list.length >= MAX_EXAMS ? list.find(n=>n !== activeExam) : "";
+ btn.textContent = other ? "🔄 Switch to " + other : "🔄 Switch Exam";
+}
+
+function handleSwitchExamClick(){
+ const list = readExamList();
+ if(list.length >= MAX_EXAMS){
+  const other = list.find(n=>n !== activeExam);
+  if(other){
+   /* 2 exams already added: switch directly, no picker and no extra tap */
+   pendingExam = other;
+   renderExamVariant(other);
+   applyPendingExam();
+   return;
+  }
+ }
+ /* fewer than 2 exams: show picker to add the second exam */
+ showExamPicker();
+}
+
+document.getElementById("switchExamBtn").addEventListener("click",handleSwitchExamClick);
 examSelect.addEventListener("change",()=>{
  if(!resumeAfterUnlock) return;
  resumeAfterUnlock = false;
  pendingExam = examSelect.value;
  applyPendingExam();
 });
+
+/* Switch Exam page se wapas aane par active exam re-sync (back button / focus / other tab) */
+function syncExamFromStorage(){
+ if(!sessionIsValid || isCommittingExam) return;
+ if(!examSelectionArea.classList.contains("hidden") && activeExam) return; /* picker khula hai */
+ const savedExam = localStorage.getItem(examStorageKey) || "";
+ if(!savedExam || !examFeatureRules[savedExam]) return;
+ const guard = examGuardState();
+ if(guard && guard.loaded && guard.lockEnabled && guard.enrolled !== null && !ExamGuard.isAllowed(savedExam)) return;
+ const savedVariant = readSavedVariant(savedExam);
+ if(savedExam === activeExam && savedVariant === activeVariant) return;
+ activeExam = savedExam;
+ activeVariant = savedVariant;
+ saveExamLocally(activeExam,activeVariant);
+ showActiveExam();
+ loadDashboard();
+}
+window.addEventListener("pageshow",syncExamFromStorage);
+window.addEventListener("focus",syncExamFromStorage);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) syncExamFromStorage(); });
 
 /* RECENT ACTIVITY COLLAPSE / EXPAND */
 const activityCard = document.getElementById("activityCard");
@@ -1983,7 +2082,7 @@ async function loadDashboard(){
  if(token){
   try{
    const [dashRes,achRes] = await Promise.all([
-    fetch(API_BASE + "/api/student/dashboard",{headers:{"X-Auth-Token":token}}),
+    fetch(API_BASE + "/api/student/dashboard",{headers:{"X-Auth-Token":token},cache:"no-store"}),
     fetch(API_BASE + "/api/student/achievements",{headers:{"X-Auth-Token":token}})
    ]);
    if(dashRes.ok){
@@ -2023,6 +2122,7 @@ async function loadDashboard(){
 /* Refresh when this account's results change (e.g. another tab), apply this account's
    theme changes from Settings, and reload if the logged-in account itself changed. */
 window.addEventListener("storage",event=>{
+ if(event.key === examStorageKey){ syncExamFromStorage(); return; }
  if(event.key === themeStorageKey){
   applyTheme(event.newValue,false);
   return;
@@ -2085,10 +2185,14 @@ function clearFlashcardFullscreen(){
  }
 }
 
+/* Fullscreen mode ON hota hai jab embedded page mein:
+   - Flashcards study mode (.study-mode), ya
+   - Study Planner ka Timetable / To-Do khula ho (body.app-open) */
 function isFlashcardStudyMode(frameDocument){
  if(!frameDocument || !frameDocument.body) return false;
  return frameDocument.documentElement.classList.contains("study-mode") ||
   frameDocument.body.classList.contains("study-mode") ||
+  frameDocument.body.classList.contains("app-open") ||
   !!frameDocument.querySelector(".study-mode");
 }
 
@@ -2099,6 +2203,7 @@ function updateFlashcardFullscreen(){
   const studying = isFlashcardStudyMode(frameDocument);
   document.documentElement.classList.toggle("flashcard-fullscreen",studying);
   document.body.classList.toggle("flashcard-fullscreen",studying);
+  if(studying) pageFrame.style.height = "";
  }catch(error){
   console.log("Flashcard fullscreen detection unavailable.");
  }
@@ -2112,9 +2217,16 @@ function watchFlashcardMode(){
  try{
   const frameDocument = pageFrame.contentDocument;
   if(!frameDocument || !frameDocument.body) return;
-  flashcardModeObserver = new MutationObserver(updateFlashcardFullscreen);
+  flashcardModeObserver = new MutationObserver(()=>{
+   updateFlashcardFullscreen();
+   scheduleFrameHeight();
+  });
+  /* documentElement + body, dono ki class change dekhte hain (study-mode / app-open) */
   flashcardModeObserver.observe(frameDocument.documentElement,{
    attributes:true,attributeFilter:["class"],childList:true,subtree:true
+  });
+  flashcardModeObserver.observe(frameDocument.body,{
+   attributes:true,attributeFilter:["class"]
   });
   updateFlashcardFullscreen();
  }catch(error){
@@ -2242,6 +2354,10 @@ pageFrame.addEventListener("load",()=>{
    .container{max-width:100%!important;margin:0!important;padding:0!important}
    body.study-mode,body.study-mode .notes-page{width:100%!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;background:var(--pixieiq-study-bg,#F2F5FA)!important}
    body.study-mode #studySection{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;z-index:999999!important}
+   html,body.app-open{width:100%!important;height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important}
+   body.app-open{background:var(--paper-bg,#F1F7FC)!important}
+   body.app-open .page{width:100%!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important}
+   body.app-open #timetableScreen,body.app-open #todoScreen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow-x:hidden!important;overflow-y:auto!important;z-index:999999!important}
   `;
   doc.head.appendChild(style);
   syncEmbeddedFrameTheme();

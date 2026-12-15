@@ -2,213 +2,1167 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PrepIQ | Study Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PixieIQ | Study Planner</title>
+
+<script>
+(function(){
+ const email=(localStorage.getItem("studentEmail")||"").trim().toLowerCase();
+ document.documentElement.dataset.theme=
+ localStorage.getItem("pixieiq-theme-"+encodeURIComponent(email))==="dark"?"dark":"light";
+})();
+</script>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: "Segoe UI", Arial, sans-serif;
+:root{
+ --navy:#244B7A;--deep:#193B65;--blue:#315C85;--muted:#657080;
+ --black:#20252D;--card:#fff;--soft:#F5F8FC;--line:#DCE5EF;
+ --shadow:0 5px 17px rgba(36,75,122,.07);
+ --paper:#F8FBFF;--paper-bg:#F1F7FC;--grid-border:#C8D9E8;
+ --time-bg:#DCEAF6;--day-bg:#DDEBFA;--panel-bg:#F8FBFF;
+ --accent:#8EABC8;--quote-bg:#EAF3FA;--toolbar-bg:#F5FAFF;
+ --cell-bg:#fff;--session-bg:#E2EEF9;--session-border:#B7CEE3;
+ --todo-paper:#FFFDF9;--todo-card:#F9E5EA;--todo-panel:#E8EBE3;
+ --todo-highlight:#F8E5E9;--todo-border:#DED6D0;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif}
+html{min-height:100%;scroll-behavior:smooth}
+body{min-height:100vh;background:linear-gradient(145deg,#E8EDF4,#F3F6FA 55%,#E1E8F1);color:var(--black)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.page{max-width:1000px;min-height:100vh;margin:auto;padding:14px 18px 18px}
+
+/* HOME */
+#homeScreen{min-height:calc(100vh - 32px);min-height:calc(100dvh - 32px);display:flex;flex-direction:column;justify-content:center;padding:12px 0}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(22px,4vh,34px) 25px;border-radius:20px;margin-bottom:22px;background:linear-gradient(125deg,#DCE9F6,#EDF3FA 52%,#D4E3F2);border:1px solid #C6D7E9;box-shadow:var(--shadow)}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;z-index:-1}
+.hero:before{width:170px;height:170px;right:-65px;top:-105px;background:rgba(115,153,198,.15)}
+.hero:after{width:120px;height:120px;right:65px;bottom:-95px;background:rgba(255,255,255,.38)}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.6px;color:#315C85;margin-bottom:10px}
+.hero h1{font-size:clamp(27px,4vw,34px);line-height:1.18;margin-bottom:9px;color:#193B65}
+.hero p{font-size:13px;line-height:1.65;color:#455A70;max-width:560px}
+.section-head{margin:10px 2px 17px}
+.section-head h2{font-size:19px;color:var(--deep)}
+.section-head p{font-size:12px;color:var(--muted);margin-top:5px}
+.app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:520px;width:100%;margin:0 auto}
+.app-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px 8px;border:0;background:transparent;color:var(--navy);transition:transform .2s}
+.app-tile:hover{transform:translateY(-3px)}
+.app-icon{width:68px;height:68px;display:flex;align-items:center;justify-content:center}
+.app-icon svg{width:100%;height:100%;filter:drop-shadow(0 3px 5px rgba(36,75,122,.16))}
+.app-name{font-size:14px;font-weight:750;color:var(--deep)}
+.foot{margin:24px auto 0;text-align:center;font-size:11px;color:#617D9B;font-weight:650}
+.back-btn{width:38px;height:38px;flex-shrink:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--navy);font-size:20px;box-shadow:var(--shadow)}
+.primary-btn{background:var(--navy);color:white;border:0;border-radius:10px;padding:10px 13px;font-size:10px;font-weight:800}
+.secondary-btn{background:var(--soft);color:var(--blue);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:10px;font-weight:800}
+.section-description{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.5}
+
+/* =====================================================================
+   TRUE EDGE-TO-EDGE FULL SCREEN (Timetable + To-Do)
+   Screen ke top edge se bottom edge tak, left/right zero gap.
+   Sirf floating Back arrow top corner par.
+   ===================================================================== */
+html:has(body.app-open),
+body.app-open{
+ width:100%;
+ height:100%;
+ margin:0;
+ padding:0;
+ overflow:hidden;
+ background:var(--paper-bg);
 }
 
-body {
-    background: #EAF2FA;
-    color: #142B4A;
-    padding: 28px 18px;
+body.app-open .page{
+ position:static;
+ width:100%;
+ max-width:none;
+ height:100%;
+ min-height:100vh;
+ min-height:100dvh;
+ margin:0;
+ padding:0;
 }
 
-.container {
-    max-width: 900px;
-    margin: auto;
+body.app-open #homeScreen{
+ display:none!important;
 }
 
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
+body.app-open #timetableScreen,
+body.app-open #todoScreen{
+ position:fixed!important;
+ inset:0!important;
+ z-index:999!important;
+ display:block;
+ width:100vw!important;
+ max-width:none!important;
+ height:100vh!important;
+ height:100dvh!important;
+ min-height:100vh!important;
+ min-height:100dvh!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
 }
 
-.logo {
-    font-size: 25px;
-    font-weight: 800;
-    color: #315C85;
+/* TOOLBAR = sirf floating Back arrow (aur chhota theme button) */
+body.app-open .timetable-toolbar,
+body.app-open .todo-toolbar{
+ position:fixed!important;
+ top:0;
+ left:0;
+ right:0;
+ z-index:100;
+ display:flex!important;
+ align-items:flex-start;
+ justify-content:space-between;
+ width:100%;
+ min-height:0;
+ padding:calc(8px + env(safe-area-inset-top)) 10px 0;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ backdrop-filter:none!important;
+ pointer-events:none;
+}
+body.app-open .timetable-toolbar .toolbar-title,
+body.app-open .todo-toolbar .todo-toolbar-title{
+ display:none!important;
+}
+body.app-open .timetable-toolbar button,
+body.app-open .todo-toolbar button{
+ pointer-events:auto;
+}
+body.app-open .timetable-toolbar .back-btn,
+body.app-open .todo-toolbar .back-btn{
+ width:38px;
+ height:38px;
+ background:var(--card);
+ border:1px solid var(--line);
+ border-radius:12px;
+ box-shadow:0 3px 10px rgba(0,0,0,.14);
+ color:var(--navy);
+}
+body.app-open .toolbar-actions{
+ display:flex;
+ align-items:center;
 }
 
-.back {
-    text-decoration: none;
-    color: #315C85;
-    font-weight: 600;
-    font-size: 14px;
+/* FULL WIDTH CONTENT: left/right zero gap */
+body.app-open .timetable-content{
+ width:100%!important;
+ max-width:none!important;
+ margin:0!important;
+ padding:calc(54px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom))!important;
+}
+body.app-open .planner-sheet{
+ width:100%;
+ margin:0;
+ padding:0;
+}
+body.app-open .planner-top{
+ padding:0 6px 12px;
+}
+body.app-open .week-scroll{
+ border-left:0;
+ border-right:0;
+ border-radius:0;
+}
+body.app-open .week-note{
+ padding:0 8px;
 }
 
-.card {
-    background: white;
-    border: 1px solid #DCE5EF;
-    border-radius: 17px;
-    padding: 24px;
-    margin-bottom: 18px;
-    box-shadow: 0 5px 20px rgba(20,43,74,0.04);
+body.app-open .todo-sheet{
+ width:100%!important;
+ max-width:none!important;
+ min-height:100%;
+ margin:0!important;
+ padding:calc(54px + env(safe-area-inset-top)) 14px calc(25px + env(safe-area-inset-bottom))!important;
 }
 
-.schedule-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 16px;
-    border-radius: 12px;
-    background: #F5F9FD;
-    border: 1px solid #DCE5EF;
-    margin-top: 10px;
+/* TIMETABLE */
+#timetableScreen{background:var(--paper-bg)}
+
+/* TOOLBAR (normal / non-fullscreen fallback) */
+.timetable-toolbar{
+ position:sticky;
+ top:0;
+ z-index:20;
+ display:grid!important;
+ grid-template-columns:38px minmax(0,1fr) auto;
+ align-items:center;
+ gap:8px;
+ width:100%;
+ min-height:56px;
+ padding:10px 12px;
+ background:var(--toolbar-bg);
+ border-bottom:1px solid var(--grid-border);
+ backdrop-filter:blur(10px)
+}
+.todo-toolbar{
+ position:sticky;
+ top:0;
+ z-index:20;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:10px 15px;
+ background:var(--toolbar-bg);
+ border-bottom:1px solid var(--grid-border);
+ backdrop-filter:blur(10px)
+}
+.timetable-toolbar .back-btn,.todo-toolbar .back-btn{
+ width:34px;height:34px;border-radius:10px;box-shadow:none
+}
+.timetable-toolbar .back-btn{grid-column:1}
+.toolbar-title{
+ grid-column:2;
+ display:block!important;
+ min-width:0;
+ width:100%;
+ text-align:center;
+ white-space:nowrap;
+ overflow:visible;
+ color:#193B65!important;
+ opacity:1!important;
+ visibility:visible!important;
+ font-size:11px;
+ font-weight:900;
+ letter-spacing:.4px
+}
+.todo-toolbar-title{font-size:11px;font-weight:800;letter-spacing:.4px}
+.toolbar-actions{
+ grid-column:3;
+ display:flex;
+ align-items:center;
+ gap:8px;
+ flex-shrink:0
+}
+.theme-toolbar-btn,.todo-theme-btn{
+ border:1px solid var(--grid-border);
+ background:var(--cell-bg);
+ color:var(--black);
+ border-radius:9px;
+ padding:8px 10px;
+ font-size:10px;
+ font-weight:800;
+ white-space:nowrap
+}
+.timetable-toolbar .theme-toolbar-btn{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ min-height:36px;
+ min-width:max-content;
+ color:#193B65!important;
+ background:#FFFFFF!important;
+ opacity:1!important;
+ visibility:visible!important;
+ font-size:10px;
+ font-weight:900
+}
+.timetable-content{width:100%;max-width:1050px;margin:0 auto;padding:10px clamp(9px,2.5vw,25px) 25px}
+.planner-sheet{background:var(--paper);padding:0;color:#111}
+.planner-top{display:grid;grid-template-columns:100px 1fr 100px;align-items:center;gap:8px;padding:8px 0 14px}
+.planner-decoration{display:flex;align-items:center;justify-content:center}
+.planner-decoration svg{width:100%;max-width:105px;height:auto}
+.planner-title-area{text-align:center}
+.planner-heading{font-family:Georgia,serif;font-size:clamp(21px,4.5vw,43px);font-weight:900;line-height:1.12;letter-spacing:1px;color:#111;white-space:nowrap}
+.planner-subtitle{font-family:"Segoe Print","Comic Sans MS",cursive;font-size:clamp(10px,2vw,17px);color:#222;margin-top:8px}
+.planner-subtitle span{color:#D995A7}
+.week-scroll{width:100%;overflow-x:auto;border:1px solid var(--grid-border);border-radius:11px;background:var(--cell-bg)}
+.week-board{display:grid;grid-template-columns:105px repeat(7,minmax(0,1fr));min-width:690px;width:100%}
+.week-cell{min-width:0;min-height:64px;border-right:1px solid var(--grid-border);border-bottom:1px solid var(--grid-border);background:var(--cell-bg);position:relative;display:flex;align-items:stretch}
+.week-cell:nth-child(8n){border-right:0}
+.week-header-cell{min-height:39px;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:850;color:#111;background:var(--day-bg)}
+.week-header-cell.time-head{background:var(--time-bg)}
+.time-cell{justify-content:center;align-items:center;padding:5px 3px;background:var(--time-bg);color:#111;font-size:10px;font-weight:750;text-align:center;line-height:1.4;min-height:64px}
+.schedule-cell{min-height:64px;padding:3px;cursor:pointer;background:var(--cell-bg);flex-direction:column}
+.schedule-cell.today-column,.schedule-cell.has-session{background:var(--paper-bg)}
+.slot-add{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:1px dashed var(--grid-border);border-radius:5px;background:transparent;color:#777;font-size:19px}
+.slot-add:hover{background:var(--day-bg);color:#111}
+.new-slot-cell{background:var(--paper-bg)}
+.new-slot-label{font-size:9px;font-weight:850;color:#555}
+.session-card{width:100%;min-width:0;min-height:53px;padding:5px 4px;border:1px solid var(--session-border);border-radius:6px;background:var(--session-bg);color:#111;text-align:left;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:center}
+.session-card strong{font-size:9px;line-height:1.3;color:#111}
+.session-card small{font-size:8px;margin-top:3px;color:#222}
+.week-note{font-size:9px;color:#444;margin-top:8px;line-height:1.5;text-align:right}
+.planner-quote{text-align:center;margin:20px auto 0;max-width:75%;border:1px solid var(--grid-border);border-radius:10px;padding:9px 12px;background:var(--quote-bg);color:#111}
+.planner-quote p{font-family:"Segoe Print","Comic Sans MS",cursive;font-size:clamp(10px,1.8vw,14px)}
+.planner-quote span{color:#D994A5;margin-right:8px}
+
+/* TO DO */
+#todoScreen{background:var(--todo-paper);color:#222}
+.todo-toolbar{background:var(--todo-paper);border-color:var(--todo-border)}
+.todo-toolbar .back-btn{border:1px solid var(--todo-border);background:transparent;color:#222}
+.todo-theme-btn{border-color:var(--todo-border);background:var(--todo-card);color:#222}
+.todo-sheet{max-width:1050px;width:100%;margin:auto;padding:12px clamp(12px,3vw,28px) 25px;background:var(--todo-paper)}
+.todo-heading-area{text-align:center;padding:8px 0 13px}
+.todo-heading{font-family:"Segoe Print","Comic Sans MS",cursive;font-size:clamp(30px,5vw,52px);font-weight:500;color:#171717;line-height:1.25}
+.todo-subtitle{display:inline-block;margin-top:8px;padding:2px 13px;background:var(--todo-highlight);font-family:"Segoe Print","Comic Sans MS",cursive;font-size:clamp(12px,2vw,18px);color:#252525}
+
+/* todo screen full bleed: toolbar fixed ke upar bhi background same rahe */
+body.app-open #todoScreen .todo-toolbar .back-btn{background:var(--todo-card)}
+
+/* DATE SELECTOR + CALENDAR */
+.date-picker-wrap{position:relative;margin:5px 0 17px}
+.selected-date-label{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ width:100%;min-height:48px;padding:11px 14px;
+ border:1px solid var(--todo-border);border-radius:12px;
+ background:var(--todo-card);font-family:"Segoe Print","Comic Sans MS",cursive;
+ font-size:15px;font-weight:700;color:#333;cursor:pointer;text-align:left
+}
+.selected-date-label:after{content:"▾";font-family:Arial,sans-serif;font-size:15px;flex-shrink:0}
+.calendar-popup{
+ display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;
+ z-index:100;border:1px solid var(--todo-border);border-radius:15px;
+ padding:13px;background:var(--todo-paper);box-shadow:0 12px 35px rgba(0,0,0,.16)
+}
+.calendar-popup.open{display:block}
+.calendar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}
+.calendar-month-title{font-family:"Segoe Print","Comic Sans MS",cursive;font-size:19px;font-weight:700;color:#292929;text-align:center;flex:1}
+.calendar-nav{width:32px;height:32px;border:1px solid var(--todo-border);border-radius:9px;background:var(--todo-card);color:#333;font-size:18px}
+.calendar-today{border:1px solid var(--todo-border);border-radius:8px;background:var(--todo-card);padding:7px 9px;font-size:9px;font-weight:800;color:#333}
+.calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-weekdays{margin-bottom:6px}
+.calendar-weekdays span{text-align:center;font-size:9px;font-weight:850;color:#6B6262;padding:5px 0}
+.calendar-day{position:relative;min-width:0;min-height:43px;border:1px solid transparent;border-radius:9px;background:var(--todo-card);color:#333;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700}
+.calendar-day.today{border-color:#C18C9B}
+.calendar-day.selected{background:#B77F91;border-color:#B77F91;color:white}
+.calendar-day .task-dot{width:5px;height:5px;border-radius:50%;background:#B77F91}
+.calendar-day.selected .task-dot{background:white}
+.calendar-day.today:not(.selected){box-shadow:inset 0 0 0 1px #C18C9B}
+.calendar-legend{display:flex;justify-content:center;gap:15px;margin-top:11px;font-size:9px;color:#6C6262}
+.calendar-legend span{display:flex;align-items:center;gap:5px}
+.legend-dot{width:7px;height:7px;border-radius:50%;background:#B77F91}
+.legend-ring{width:8px;height:8px;border:1px solid #C18C9B;border-radius:50%}
+
+.todo-layout{display:flex;flex-direction:column;gap:20px;align-items:stretch}
+.todo-checklist{width:100%;min-width:0;padding:2px 0}
+.todo-task-row{display:flex;align-items:center;gap:12px;min-height:42px;margin-bottom:3px}
+.todo-checkbox{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex-shrink:0;border:1.8px solid #292929;border-radius:5px;background:transparent;cursor:pointer;position:relative}
+.todo-checkbox:checked:after{content:"✓";position:absolute;inset:-2px 0 0;display:flex;align-items:center;justify-content:center;font-family:Arial;font-size:18px;font-weight:800;color:#333}
+.todo-task-input{min-width:0;flex:1;border:0;border-bottom:1px solid #888;border-radius:0;background:transparent;color:#222;padding:8px 2px;font-family:"Segoe Print","Comic Sans MS",cursive;font-size:13px;outline:none}
+.todo-task-row.completed .todo-task-input{text-decoration:line-through;color:#888}
+.todo-task-delete{border:0;background:transparent;color:#999;font-size:18px;padding:3px}
+.todo-add-line{margin:13px 0 0 34px;border:1px dashed var(--todo-border);border-radius:8px;background:transparent;color:#555;padding:9px 13px;font-size:11px;font-weight:700}
+.todo-progress{font-size:10px;color:#555;text-align:right;margin:8px 0 0}
+.todo-bottom-panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;align-items:stretch}
+.todo-paper-panel{border-radius:13px;padding:15px 14px;background:var(--todo-panel);min-width:0}
+.todo-paper-panel h3{font-family:"Segoe Print","Comic Sans MS",cursive;font-size:19px;font-weight:500;color:#222;margin-bottom:10px;display:flex;justify-content:space-between}
+.todo-priority-row{display:flex;align-items:center;gap:7px;margin:10px 0;font-family:"Segoe Print","Comic Sans MS",cursive;font-size:13px;color:#222}
+.todo-priority-row span{flex-shrink:0}
+.todo-priority-row input{min-width:0;width:100%;border:0;border-bottom:1px solid #999;background:transparent;padding:7px 2px;color:#222;font-family:inherit;font-size:12px;outline:none}
+.todo-notes-input{width:100%;min-height:145px;resize:vertical;border:0;outline:none;background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#aaa 26px);color:#222;font-family:"Segoe Print","Comic Sans MS",cursive;font-size:12px;line-height:26px;padding:0 2px}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(8,22,40,.58);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:17px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{width:100%;max-width:390px;max-height:90vh;max-height:90dvh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modal-head h3{font-size:15px;color:var(--deep)}
+.close-modal{width:29px;height:29px;border:0;border-radius:8px;background:var(--soft);font-size:18px;color:var(--navy)}
+.form-field{margin-bottom:12px}
+.form-field label{display:block;font-size:10px;font-weight:800;margin-bottom:6px;color:var(--deep)}
+.form-field input,.form-field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--navy);font-size:11px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.clock-input{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--navy);font-size:13px;font-weight:750;cursor:pointer;text-align:left}
+.clock-input:after{content:"◷";float:right;font-size:17px}
+.clock-picker-modal{max-width:340px}
+.clock-display{text-align:center;padding:13px;margin:4px 0 15px;border-radius:13px;background:var(--soft)}
+.clock-display strong{font-size:29px;letter-spacing:1px;color:var(--deep)}
+.clock-display span{font-size:14px;font-weight:800;color:var(--blue);margin-left:6px}
+.clock-section-label{font-size:10px;font-weight:850;color:var(--muted);margin:13px 0 8px}
+.clock-hour-grid,.clock-minute-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.clock-hour-btn,.clock-minute-btn{border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--navy);font-size:12px;font-weight:750;min-height:37px}
+.clock-hour-btn.selected,.clock-minute-btn.selected{background:var(--navy);border-color:var(--navy);color:white}
+.clock-periods{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.clock-period-btn{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--navy);font-size:12px;font-weight:850}
+.clock-period-btn.selected{background:var(--navy);color:white}
+.clock-picker-actions,.modal-actions{display:flex;gap:8px;margin-top:17px}
+.clock-picker-actions button,.modal-actions button{flex:1}
+.delete-session-modal{background:#FFF0F0;color:#A63446;border:1px solid #F4D1D5;width:100%;margin-top:10px;padding:10px;border-radius:9px;font-size:10px;font-weight:800}
+.theme-gallery,.todo-theme-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.theme-option,.todo-theme-option{display:flex;align-items:center;gap:8px;text-align:left;padding:9px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--navy)}
+.theme-option.selected,.todo-theme-option.selected{border:2px solid var(--blue);padding:8px}
+.theme-swatch,.todo-theme-swatch{width:34px;height:34px;border-radius:9px;flex-shrink:0}
+.theme-option strong,.todo-theme-option strong{font-size:9px}
+.theme-option small,.todo-theme-option small{display:block;color:var(--muted);font-size:8px;margin-top:3px}
+.theme-check{margin-left:auto;color:var(--blue);font-weight:900}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+ .page{padding:12px 16px 14px}
+ #homeScreen{min-height:calc(100dvh - 26px);justify-content:center;padding:10px 0}
+ #homeScreen .hero{padding:26px 20px;border-radius:19px;margin-bottom:23px}
+ #homeScreen .hero h1{font-size:27px}
+ #homeScreen .hero p{font-size:12px}
+ #homeScreen .app-grid{gap:16px}
+ #homeScreen .app-icon{width:66px;height:66px}
+ #homeScreen .app-name{font-size:13px}
+ #homeScreen .foot{font-size:10px}
+ .timetable-content{padding:7px 8px 18px}
+ .planner-top{grid-template-columns:55px 1fr 55px;gap:4px;padding:8px 0 12px}
+ .planner-decoration svg{max-width:58px}
+ .planner-heading{font-size:clamp(19px,5vw,29px);letter-spacing:.3px}
+ .planner-subtitle{font-size:10px;margin-top:5px}
+ .week-board{min-width:650px;grid-template-columns:90px repeat(7,minmax(0,1fr))}
+ .week-cell,.time-cell{min-height:60px}
+ .week-header-cell{min-height:34px;font-size:10px}
+ .time-cell{font-size:9px}
+ .planner-quote{max-width:90%;padding:8px}
+ .todo-sheet{padding:10px 12px 20px}
+ .todo-heading{font-size:30px}
+ .todo-subtitle{font-size:11px}
+ .calendar-popup{padding:10px}
+ .calendar-month-title{font-size:17px}
+ .calendar-grid,.calendar-weekdays{gap:4px}
+ .calendar-day{min-height:39px;font-size:11px;border-radius:7px}
+ .calendar-weekdays span{font-size:8px}
+ .selected-date-label{font-size:14px;min-height:45px}
+ .todo-task-row{gap:8px;min-height:40px}
+ .todo-checkbox{width:19px;height:19px}
+ .todo-task-input{font-size:11px}
+ .todo-bottom-panels{gap:9px}
+ .todo-paper-panel{padding:11px 9px}
+ .todo-paper-panel h3{font-size:15px}
+ .todo-priority-row{font-size:11px;gap:5px}
+ .todo-priority-row input{font-size:10px}
+ .todo-notes-input{min-height:145px;font-size:10px}
+}
+@media(max-width:370px){
+ .todo-bottom-panels{gap:7px}
+ .todo-paper-panel{padding:9px 7px}
+ .todo-paper-panel h3{font-size:13px}
+ .todo-priority-row{font-size:10px}
+ .todo-priority-row input{font-size:9px}
+ .planner-top{grid-template-columns:42px 1fr 42px}
+ .planner-decoration svg{max-width:45px}
+ .planner-heading{font-size:18px}
+ .planner-subtitle{font-size:9px}
+ .calendar-day{min-height:36px}
+ .calendar-top{gap:5px}
+ .calendar-today{padding:7px 6px}
+ .timetable-toolbar{grid-template-columns:34px minmax(0,1fr) auto;gap:5px;padding:9px 7px}
+ .timetable-toolbar .toolbar-title{font-size:9px;letter-spacing:0}
+ .timetable-toolbar .theme-toolbar-btn{font-size:9px;padding:7px 7px}
 }
 
-.hours-pill {
-    background: #315C85;
-    color: white;
-    padding: 5px 12px;
-    border-radius: 16px;
-    font-size: 12px;
-    font-weight: 600;
+/* fullscreen mode ke padding rules responsive rules ke baad bhi jeetne chahiye */
+@media(max-width:600px){
+ body.app-open .timetable-content{padding:calc(54px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom))!important}
+ body.app-open .todo-sheet{padding:calc(54px + env(safe-area-inset-top)) 14px calc(25px + env(safe-area-inset-bottom))!important}
 }
 
-.focus-pills {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 12px;
+/* DARK MODE */
+html[data-theme="dark"]{
+ color-scheme:dark;--navy:#A9C9EA;--deep:#E5F0FC;--blue:#8DB6E8;
+ --muted:#A9B9CA;--black:#E7F0FA;--card:#142A42;--soft:#1A3048;
+ --line:#344B63;--shadow:0 5px 17px rgba(0,0,0,.2)
 }
-
-.focus-pill {
-    background: #EAE3FF;
-    color: #5C4B99;
-    padding: 7px 14px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.btn {
-    padding: 11px 18px;
-    border-radius: 10px;
-    border: none;
-    background: #315C85;
-    color: white;
-    font-weight: 600;
-    text-decoration: none;
-    display: inline-block;
-    margin-top: 14px;
-}
+html[data-theme="dark"] body{background:linear-gradient(145deg,#0D1B2A,#13263B 55%,#102238);color:#E7F0FA}
+html[data-theme="dark"] .hero{background:linear-gradient(125deg,#1A3552,#203B57 55%,#294765);border-color:#3A536D}
+html[data-theme="dark"] .eyebrow{color:#BBD7F4}
+html[data-theme="dark"] .hero h1,html[data-theme="dark"] .section-head h2,html[data-theme="dark"] .app-name{color:#E5F0FC}
+html[data-theme="dark"] .hero p{color:#C2D2E2}
+html[data-theme="dark"] .foot{color:#A9C9EA}
+html[data-theme="dark"] .delete-session-modal{background:#402630;color:#FFC2CB;border-color:#70404C}
+html[data-theme="dark"] .timetable-toolbar .toolbar-title{color:#E5F0FC!important}
+html[data-theme="dark"] .timetable-toolbar .theme-toolbar-btn{color:#E5F0FC!important;background:#1A3048!important;border-color:#49627C!important}
 </style>
 </head>
 
 <body>
-<div class="container">
-    <header>
-        <div class="logo">PrepIQ.</div>
-        <a href="dashboard.html" class="back">← Dashboard</a>
-    </header>
+<main class="page">
 
-    <div class="card">
-        <h1>AI Study Planner 📅</h1>
-        <p style="color:#8293A7; margin-top:6px;">Personalized daily targets built from your syllabus progress and weak mock-test topics.</p>
-        <p style="margin-top:14px;"><strong>Target Exam:</strong> <span id="examName">-</span></p>
-        <p style="margin-top:6px;"><strong>Recommended Daily Study:</strong> <span id="dailyHours">3</span> hours/day</p>
-        <div id="focusArea" class="focus-pills"></div>
+<section id="homeScreen">
+ <header class="hero">
+  <div class="eyebrow">YOUR TIME. YOUR GOALS.</div>
+  <h1>Plan It. Focus. Achieve.</h1>
+  <p>Turn your goals into a clear plan. Make time for what matters and build a study routine you can follow, one day at a time.</p>
+ </header>
+ <div class="section-head"><h2>Your Study Space</h2><p>Choose a feature to get started.</p></div>
+ <section class="app-grid">
+  <button class="app-tile" type="button" onclick="openApp('timetableScreen')">
+   <span class="app-icon">
+    <svg viewBox="0 0 120 110" fill="none">
+     <rect x="15" y="13" width="83" height="81" rx="15" fill="#DCEBFF" stroke="#7599E2" stroke-width="2"/>
+     <path d="M15 29Q15 13 31 13H82Q98 13 98 29V39H15Z" fill="#8BA9EF"/>
+     <path d="M35 8V26M78 8V26" stroke="#8A67D9" stroke-width="8" stroke-linecap="round"/>
+     <path d="M34 53H43M56 53H65M78 53H86M34 70H43M56 70H65" stroke="#83A7EE" stroke-width="5" stroke-linecap="round"/>
+     <circle cx="87" cy="79" r="22" fill="#9D82EE"/><circle cx="87" cy="77" r="18" fill="#F6F0FF"/>
+     <path d="M87 65V78L96 82" stroke="#6F60B8" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+   </span><span class="app-name">Timetable</span>
+  </button>
+  <button class="app-tile" type="button" onclick="openApp('todoScreen')">
+   <span class="app-icon">
+    <svg viewBox="0 0 120 110" fill="none">
+     <rect x="17" y="14" width="79" height="82" rx="12" fill="#FFF0B9" stroke="#F3C15E" stroke-width="2"/>
+     <rect x="38" y="9" width="39" height="12" rx="5" fill="#F4B84B"/>
+     <path d="M34 39L40 45L50 34M34 60L40 66L50 55M34 81L40 87L50 76" stroke="#6796E8" stroke-width="5" stroke-linecap="round"/>
+     <path d="M58 40H79M58 61H79M58 82H79" stroke="#C58C4C" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+   </span><span class="app-name">Daily To-Do</span>
+  </button>
+ </section>
+ <p class="foot">“Your future is created by what you do today, not tomorrow.”</p>
+</section>
+
+<!-- TIMETABLE -->
+<section id="timetableScreen" class="hidden">
+ <div class="timetable-toolbar">
+  <button class="back-btn" onclick="goHome()" aria-label="Back">←</button>
+  <div class="toolbar-title">MY WEEKLY PLANNER</div>
+  <div class="toolbar-actions"><button class="theme-toolbar-btn" onclick="openThemeModal()">🎨 Theme</button></div>
+ </div>
+ <div class="timetable-content">
+  <div class="planner-sheet">
+   <div class="planner-top">
+    <div class="planner-decoration">
+     <svg viewBox="0 0 120 105" fill="none">
+      <path d="M13 37L8 25L17 28L23 15L29 31L39 27L34 42M8 80C21 65 19 46 34 30M19 62L7 55M25 51L38 47" stroke="#9DAD91" stroke-width="2" stroke-linecap="round"/>
+      <path d="M37 60L95 60Q103 60 104 68L104 77L39 77Q31 77 31 69Q31 62 37 60Z" fill="#D7B5C5" stroke="#9D8992"/>
+      <path d="M35 49L91 44Q100 43 102 51L104 60L39 66Q31 66 30 58Q29 52 35 49Z" fill="#AFC7C3" stroke="#899F9B"/>
+      <path d="M39 37L87 28Q96 26 99 34L101 43L41 55Q32 56 31 47Q30 40 39 37Z" fill="#E7C8A7" stroke="#B79F89"/>
+     </svg>
     </div>
-
-    <div class="card">
-        <h2>5-Day Study Schedule</h2>
-        <div id="scheduleList">
-            <p style="color:#8293A7; margin-top:10px;">Generating personalized study plan...</p>
-        </div>
-        <a href="mock-test.html" class="btn">Take a Mock Test</a>
-        <a href="syllabus.html" class="btn" style="background:#DCE5EF; color:#142B4A; margin-left:8px;">Update Syllabus</a>
+    <div class="planner-title-area">
+     <h1 class="planner-heading">STUDY TIMETABLE</h1>
+     <p class="planner-subtitle">Plan Today, Achieve Tomorrow <span>♥</span></p>
     </div>
-</div>
+    <div class="planner-decoration">
+     <svg viewBox="0 0 120 105" fill="none">
+      <path d="M28 39L20 10Q19 6 23 5L27 4L37 39" fill="#D6C8E8" stroke="#897C9C"/>
+      <path d="M44 38L52 8Q53 4 57 6L61 8L54 41" fill="#B7C8BC" stroke="#84968A"/>
+      <path d="M59 39L75 14Q78 10 81 13L85 16L67 46" fill="#E9C8AD" stroke="#B4937D"/>
+      <path d="M20 36L87 36L82 83Q80 94 68 94H39Q27 94 25 83Z" fill="#EABBC8" stroke="#B98798" stroke-width="2"/>
+      <path d="M45 64C45 57 54 55 58 62C63 55 72 58 71 66C70 73 58 81 58 81S45 72 45 64Z" fill="#FFF5F2" stroke="#D69EAD"/>
+     </svg>
+    </div>
+   </div>
+   <div class="week-scroll"><div class="week-board" id="weekBoard"></div></div>
+   <p class="week-note">Tap + inside any empty box to add a session. Tap a session to edit or delete it.</p>
+   <div class="planner-quote"><p><span>♥</span> Consistency is the key to success.</p></div>
+  </div>
+ </div>
+</section>
 
-<script src="config.js"></script>
+<!-- DAILY TO-DO -->
+<section id="todoScreen" class="hidden">
+ <div class="todo-toolbar">
+  <button class="back-btn" onclick="goHome()" aria-label="Back">←</button>
+  <div class="todo-toolbar-title">MY DAILY CHECKLIST</div>
+  <button class="todo-theme-btn" onclick="openTodoThemeModal()">🎨 Theme</button>
+ </div>
+ <div class="todo-sheet">
+  <div class="todo-heading-area">
+   <h1 class="todo-heading">To-Do List ♡</h1>
+   <p class="todo-subtitle">Small steps make big progress ♡</p>
+  </div>
+  <div class="date-picker-wrap">
+   <button type="button" class="selected-date-label" id="selectedDateLabel" onclick="toggleCalendarPopup()" aria-label="Select date"></button>
+   <div class="calendar-popup" id="calendarPopup">
+    <div class="calendar-top">
+     <button class="calendar-nav" type="button" onclick="changeCalendarMonth(-1)" aria-label="Previous month">‹</button>
+     <div class="calendar-month-title" id="calendarMonthTitle"></div>
+     <button class="calendar-nav" type="button" onclick="changeCalendarMonth(1)" aria-label="Next month">›</button>
+     <button class="calendar-today" type="button" onclick="goToToday()">TODAY</button>
+    </div>
+    <div class="calendar-weekdays">
+     <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+    <div class="calendar-legend">
+     <span><i class="legend-ring"></i> Today</span>
+     <span><i class="legend-dot"></i> Tasks added</span>
+    </div>
+   </div>
+  </div>
+  <div class="todo-layout">
+   <div>
+    <div class="todo-checklist" id="todoList"></div>
+    <button class="todo-add-line" type="button" onclick="addTodo()">＋ Add a task</button>
+    <div class="todo-progress" id="todoProgress">0 tasks completed</div>
+   </div>
+   <div class="todo-bottom-panels">
+    <div class="todo-paper-panel" style="background:var(--todo-card)">
+     <h3>Top 3 Priorities <span>☆</span></h3>
+     <div id="todoPriorities"></div>
+    </div>
+    <div class="todo-paper-panel">
+     <h3>Notes <span>♡</span></h3>
+     <textarea id="todoNotes" class="todo-notes-input" maxlength="1500" placeholder="Write your notes here..."></textarea>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<!-- SESSION MODAL -->
+<div class="modal-overlay" id="sessionModal"><div class="modal">
+ <div class="modal-head"><h3 id="sessionModalTitle">Add Study Session</h3><button class="close-modal" onclick="closeModal('sessionModal')">×</button></div>
+ <form id="sessionForm">
+  <div class="form-field"><label>Subject / Activity</label><input id="sessionSubject" required maxlength="45" placeholder="e.g. Mathematics"></div>
+  <div class="form-field"><label>Topic (Optional)</label><input id="sessionTopic" maxlength="55" placeholder="e.g. Integration"></div>
+  <div class="form-field"><label>Day</label><select id="sessionDay"><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option></select></div>
+  <div class="form-row">
+   <div class="form-field"><label>Start Time</label><button class="clock-input" id="sessionStart" type="button" onclick="openClockPicker('sessionStart')">Select time</button></div>
+   <div class="form-field"><label>End Time</label><button class="clock-input" id="sessionEnd" type="button" onclick="openClockPicker('sessionEnd')">Select time</button></div>
+  </div>
+  <p class="section-description" style="margin-bottom:12px">Choose hours from 1–12 and AM or PM.</p>
+  <div class="form-field"><label>Session Type</label><select id="sessionType"><option>Learning</option><option>Revision</option><option>Practice</option><option>Mock Test</option><option>Break</option></select></div>
+  <div class="modal-actions"><button class="secondary-btn" type="button" onclick="closeModal('sessionModal')">Cancel</button><button class="primary-btn" type="submit">Save Session</button></div>
+  <button class="delete-session-modal hidden" id="deleteSessionBtn" type="button">Delete Session</button>
+ </form>
+</div></div>
+
+<!-- CLOCK PICKER -->
+<div class="modal-overlay" id="clockPickerModal"><div class="modal clock-picker-modal">
+ <div class="modal-head"><h3>Select Time</h3><button class="close-modal" onclick="closeModal('clockPickerModal')">×</button></div>
+ <div class="clock-display"><strong id="clockPreview">09:00</strong><span id="clockPreviewPeriod">AM</span></div>
+ <div class="clock-section-label">SELECT HOUR</div><div class="clock-hour-grid" id="clockHourGrid"></div>
+ <div class="clock-section-label">SELECT MINUTES</div><div class="clock-minute-grid" id="clockMinuteGrid"></div>
+ <div class="clock-periods"><button class="clock-period-btn selected" id="clockAM" onclick="selectClockPeriod('AM')">AM</button><button class="clock-period-btn" id="clockPM" onclick="selectClockPeriod('PM')">PM</button></div>
+ <div class="clock-picker-actions"><button class="secondary-btn" onclick="closeModal('clockPickerModal')">Cancel</button><button class="primary-btn" onclick="confirmClockTime()">Set Time</button></div>
+</div></div>
+
+<!-- THEME MODALS -->
+<div class="modal-overlay" id="themeModal"><div class="modal">
+ <div class="modal-head"><div><h3>Choose Timetable Theme</h3><p class="section-description">Changes only the timetable.</p></div><button class="close-modal" onclick="closeModal('themeModal')">×</button></div>
+ <div class="theme-gallery" id="themeGallery"></div>
+</div></div>
+<div class="modal-overlay" id="todoThemeModal"><div class="modal">
+ <div class="modal-head"><div><h3>Choose To-Do Theme</h3><p class="section-description">Changes only your To-Do List.</p></div><button class="close-modal" onclick="closeModal('todoThemeModal')">×</button></div>
+ <div class="todo-theme-gallery" id="todoThemeGallery"></div>
+</div></div>
+
 <script>
-const AI_BASE = (window.EXAMIQ_CONFIG && typeof window.EXAMIQ_CONFIG.AI_BASE === "string") ? window.EXAMIQ_CONFIG.AI_BASE : "http://localhost:5000";
-if (localStorage.getItem("isLoggedIn") !== "true") {
-    window.location.href = "auth.html";
+"use strict";
+
+const $=id=>document.getElementById(id);
+const email=(localStorage.getItem("studentEmail")||"").trim().toLowerCase();
+if(localStorage.getItem("isLoggedIn")!=="true"||!email)window.location.replace("auth.html");
+
+const account=encodeURIComponent(email);
+const storageKey="pixieiq_planner_"+account;
+const todoKey="pixieiq_todo_design_"+account;
+const themeKey="pixieiq_planner_theme_"+account;
+const todoThemeKey="pixieiq_todo_theme_"+account;
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const SHORT_DAYS=["MON","TUE","WED","THU","FRI","SAT","SUN"];
+
+function todayISO(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function mondayIndex(){return(new Date().getDay()+6)%7}
+function escapeHTML(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function readData(k,f){
+ try{const v=JSON.parse(localStorage.getItem(k)||"null");return v===null?f:v}
+ catch(e){return f}
+}
+function normalizeStoredTime(v){
+ if(typeof v!=="string")return"";
+ const m=v.trim().match(/^(\d{1,2}):(\d{2})$/);
+ if(!m)return"";
+ const h=+m[1],n=+m[2];
+ if(h>23||n>59)return"";
+ return String(h).padStart(2,"0")+":"+String(n).padStart(2,"0");
+}
+function timeToMinutes(v){
+ const n=normalizeStoredTime(v);if(!n)return NaN;
+ const[h,m]=n.split(":").map(Number);return h*60+m;
+}
+function to12Hour(v){
+ const n=normalizeStoredTime(v);if(!n)return"";
+ const[h,m]=n.split(":").map(Number);
+ return String(h%12||12).padStart(2,"0")+":"+String(m).padStart(2,"0")+" "+(h>=12?"PM":"AM");
+}
+function from12Hour(h,m,p){
+ let n=Number(h)%12;if(p==="PM")n+=12;
+ return String(n).padStart(2,"0")+":"+String(m).padStart(2,"0");
+}
+function formatTime(v){return to12Hour(v)}
+function formatTimeRange(a,b){return formatTime(a)+" – "+formatTime(b)}
+
+/* TIMETABLE DATA */
+let state=readData(storageKey,{sessions:[],selectedDay:mondayIndex()});
+if(!state||typeof state!=="object")state={};
+if(!Array.isArray(state.sessions))state.sessions=[];
+if(typeof state.selectedDay!=="number"||state.selectedDay<0||state.selectedDay>6)state.selectedDay=mondayIndex();
+
+state.sessions=state.sessions.map((s,i)=>{
+ let start=normalizeStoredTime(s.startTime||s.time||"09:00");
+ let end=normalizeStoredTime(s.endTime||"");
+ if(!end){
+  let mins=60;
+  if(s.duration==="30 min")mins=30;
+  if(s.duration==="1.5 hours")mins=90;
+  if(s.duration==="2 hours")mins=120;
+  if(s.duration==="3 hours")mins=180;
+  let total=timeToMinutes(start)+mins;
+  end=Number.isFinite(total)&&total<1440?String(Math.floor(total/60)).padStart(2,"0")+":"+String(total%60).padStart(2,"0"):"10:00";
+ }
+ return{...s,id:s.id||("s"+Date.now()+i+Math.random().toString(16).slice(2)),day:Number(s.day)>=0&&Number(s.day)<=6?Number(s.day):0,startTime:start||"09:00",endTime:end,type:s.type||"Learning"};
+});
+function saveData(){localStorage.setItem(storageKey,JSON.stringify(state))}
+let editingSessionId=null;
+
+/* TIMETABLE THEMES */
+const themes=[
+{id:"ocean",name:"Ocean Blue",swatch1:"#DDEBFA",swatch2:"#A9C7E8",paper:"#F8FBFF",paperBg:"#F1F7FC",border:"#C8D9E8",time:"#DCEAF6",day:"#DDEBFA",quote:"#EAF3FA",toolbar:"#F5FAFF",cell:"#fff",session:"#E2EEF9",sessionBorder:"#B7CEE3"},
+{id:"lavender",name:"Lavender Dream",swatch1:"#EEE6FA",swatch2:"#D5C2EF",paper:"#FCF9FF",paperBg:"#F7F1FC",border:"#DED2EF",time:"#EDE2F7",day:"#E9DDF5",quote:"#F3EAF9",toolbar:"#FAF6FE",cell:"#FFFCFF",session:"#EDE3F7",sessionBorder:"#D2C0E7"},
+{id:"sage",name:"Sage Green",swatch1:"#E3EFE5",swatch2:"#BDD5C0",paper:"#FAFFFA",paperBg:"#F1F8F1",border:"#D3E2D4",time:"#E1EEE1",day:"#DFEDDF",quote:"#EDF6ED",toolbar:"#F7FCF7",cell:"#FCFFFC",session:"#E2EFE2",sessionBorder:"#C4D9C5"},
+{id:"rose",name:"Rose Blush",swatch1:"#F9E5EA",swatch2:"#EEC4D0",paper:"#FFFAFC",paperBg:"#FCF1F5",border:"#EED6DE",time:"#F8E5E9",day:"#F5DDE3",quote:"#FFF1F3",toolbar:"#FFF8FA",cell:"#FFFCFC",session:"#F7E4E9",sessionBorder:"#E5C1CC"},
+{id:"vanilla",name:"Vanilla Cream",swatch1:"#F8F0D9",swatch2:"#EBDDAD",paper:"#FFFEF7",paperBg:"#FBF7E9",border:"#E9DFC1",time:"#F8F0D9",day:"#F7EED5",quote:"#FFF8E5",toolbar:"#FFFCF1",cell:"#FFFEF9",session:"#F8EFD9",sessionBorder:"#E5D5AB"},
+{id:"peach",name:"Peach Bloom",swatch1:"#FCE9DD",swatch2:"#F2C8AD",paper:"#FFFAF6",paperBg:"#FCF1E9",border:"#EFDACD",time:"#FBE9DE",day:"#F8E1D4",quote:"#FFF2E8",toolbar:"#FFF8F2",cell:"#FFFCF9",session:"#F8E6DA",sessionBorder:"#E8C9B5"},
+{id:"mint",name:"Mint Breeze",swatch1:"#DDF3EC",swatch2:"#B5E2D4",paper:"#F8FFFC",paperBg:"#EFF9F5",border:"#CFE8DE",time:"#E3F3EC",day:"#DDF0E7",quote:"#EBF8F2",toolbar:"#F5FCF9",cell:"#FBFFFD",session:"#E0F2EA",sessionBorder:"#BFE0D2"},
+{id:"butter",name:"Butter Glow",swatch1:"#FFF3D2",swatch2:"#F2DEA0",paper:"#FFFEF7",paperBg:"#FFF9E9",border:"#EFE3C3",time:"#FFF1D0",day:"#FBEBC8",quote:"#FFF6D9",toolbar:"#FFFCF1",cell:"#FFFEF9",session:"#F9EFCF",sessionBorder:"#E8D9A7"},
+{id:"cloud",name:"Cloud Blue",swatch1:"#E8F2FA",swatch2:"#C9DDEA",paper:"#FAFDFF",paperBg:"#F1F7FB",border:"#D9E6EF",time:"#EAF2F8",day:"#E2EDF5",quote:"#EDF5FA",toolbar:"#F7FBFE",cell:"#FCFEFF",session:"#E7F0F7",sessionBorder:"#C9DCE9"},
+{id:"mauve",name:"Mauve Elegance",swatch1:"#F0E5EF",swatch2:"#D9C3D8",paper:"#FFFAFF",paperBg:"#F8F0F7",border:"#E5D6E4",time:"#F0E5EF",day:"#EEE0EB",quote:"#F7EDF5",toolbar:"#FCF6FB",cell:"#FFFCFF",session:"#F0E5EF",sessionBorder:"#DCC9DA"}
+];
+let selectedTheme=localStorage.getItem(themeKey)||"ocean";
+if(!themes.some(t=>t.id===selectedTheme))selectedTheme="ocean";
+
+function applySelectedTheme(){
+ const t=themes.find(x=>x.id===selectedTheme)||themes[0],r=document.documentElement;
+ [["--paper",t.paper],["--paper-bg",t.paperBg],["--grid-border",t.border],["--time-bg",t.time],["--day-bg",t.day],["--quote-bg",t.quote],["--toolbar-bg",t.toolbar],["--cell-bg",t.cell],["--session-bg",t.session],["--session-border",t.sessionBorder]].forEach(([k,v])=>r.style.setProperty(k,v));
 }
 
-const studentEmail = localStorage.getItem("studentEmail") || "guest";
-const examName = localStorage.getItem("selectedExam_" + studentEmail) || localStorage.getItem("selectedExam") || "JEE Mains";
-document.getElementById("examName").textContent = examName;
-
-function mapExamToId(name) {
-    const n = (name || "").toLowerCase();
-    if (n.includes("jee")) return 1;
-    if (n.includes("neet")) return 2;
-    if (n.includes("ssc") || n.includes("banking") || n.includes("railway")) return 3;
-    return 4;
+/* TO-DO THEMES */
+const todoThemes=[
+{id:"rose",name:"Rose Blush",paper:"#FFF9F7",card:"#F8E4E8",panel:"#E8EAE2",highlight:"#F7E2E8",border:"#E6CDD2",sw1:"#F8E4E8",sw2:"#E8EAE2"},
+{id:"lavender",name:"Lavender Dream",paper:"#FCF9FF",card:"#EDE4F7",panel:"#E8E2F0",highlight:"#F1E9FA",border:"#DCCFE9",sw1:"#EDE4F7",sw2:"#E8E2F0"},
+{id:"sage",name:"Sage Green",paper:"#FAFCF7",card:"#E5EFE3",panel:"#E5EAE0",highlight:"#EAF1E6",border:"#D1DFD0",sw1:"#E5EFE3",sw2:"#E5EAE0"},
+{id:"peach",name:"Peach Bloom",paper:"#FFFAF5",card:"#F9E5D9",panel:"#F1E9DE",highlight:"#FBEBDD",border:"#EAD5C5",sw1:"#F9E5D9",sw2:"#F1E9DE"},
+{id:"vanilla",name:"Vanilla Cream",paper:"#FFFEF8",card:"#F7EFD8",panel:"#F0EBDD",highlight:"#FBF2D9",border:"#E8DDBE",sw1:"#F7EFD8",sw2:"#F0EBDD"},
+{id:"mint",name:"Mint Breeze",paper:"#F8FFFC",card:"#DDF1E8",panel:"#E5EEE7",highlight:"#E5F4EC",border:"#CDE4D9",sw1:"#DDF1E8",sw2:"#E5EEE7"},
+{id:"butter",name:"Butter Glow",paper:"#FFFEF7",card:"#FFF0C9",panel:"#F2EDDA",highlight:"#FFF3D5",border:"#EDE0BA",sw1:"#FFF0C9",sw2:"#F2EDDA"},
+{id:"cloud",name:"Cloud Blue",paper:"#F9FCFF",card:"#E1ECF6",panel:"#E7EDF0",highlight:"#EAF2F8",border:"#D0DFEA",sw1:"#E1ECF6",sw2:"#E7EDF0"},
+{id:"mauve",name:"Mauve Elegance",paper:"#FFFAFE",card:"#EFE1ED",panel:"#EAE4E9",highlight:"#F3E8F1",border:"#E1D0DF",sw1:"#EFE1ED",sw2:"#EAE4E9"},
+{id:"ocean",name:"Ocean Blue",paper:"#F8FBFF",card:"#DFEBF7",panel:"#E7EDF0",highlight:"#E8F1FA",border:"#D0DFEA",sw1:"#DFEBF7",sw2:"#E7EDF0"}
+];
+let selectedTodoTheme=localStorage.getItem(todoThemeKey)||"rose";
+if(!todoThemes.some(t=>t.id===selectedTodoTheme))selectedTodoTheme="rose";
+function applyTodoTheme(){
+ const t=todoThemes.find(x=>x.id===selectedTodoTheme)||todoThemes[0],r=document.documentElement;
+ r.style.setProperty("--todo-paper",t.paper);
+ r.style.setProperty("--todo-card",t.card);
+ r.style.setProperty("--todo-panel",t.panel);
+ r.style.setProperty("--todo-highlight",t.highlight);
+ r.style.setProperty("--todo-border",t.border);
 }
 
-async function loadStudyPlan() {
-    const user = JSON.parse(localStorage.getItem("examiq_user") || "null");
-    const results = JSON.parse(localStorage.getItem("examiq_results") || "[]");
-    const latest = results[results.length - 1];
-    const examId = mapExamToId(examName);
+/* NAVIGATION */
+function openApp(id){
+ document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
 
-    let plan = {
-        recommendedHoursPerDay: 3,
-        focusTopics: (latest && latest.weakTopics && latest.weakTopics.length) ? latest.weakTopics : ["Core Concepts", "Mock Test Practice"],
-        schedule: [
-            { day: 1, topic: "Core Concepts & Formula Revision", hours: 2 },
-            { day: 2, topic: "Weak Topic Problem Solving", hours: 2 },
-            { day: 3, topic: "Timed Sectional Practice", hours: 3 },
-            { day: 4, topic: "Previous Year Questions Review", hours: 2 },
-            { day: 5, topic: "Full 20-Question Mock Test", hours: 3 }
-        ]
-    };
+ const screen=$(id);
+ if(!screen)return;
 
-    try {
-        const res = await fetch(AI_BASE + "/api/ai/study-plan", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                userId: user ? user.id : null,
-                examId,
-                weakTopics: latest ? latest.weakTopics : null
-            })
-        });
-        if (res.ok) {
-            plan = await res.json();
-        }
-    } catch (_) {}
+ screen.classList.remove("hidden");
+ document.body.classList.add("app-open");
+ document.documentElement.classList.add("app-open-root");
 
-    document.getElementById("dailyHours").textContent = plan.recommendedHoursPerDay || 3;
+ if(id==="timetableScreen"){
+  applySelectedTheme();
+  renderTimetable();
+ }
 
-    const focusArea = document.getElementById("focusArea");
-    focusArea.innerHTML = "";
-    (plan.focusTopics || []).forEach(topic => {
-        const pill = document.createElement("span");
-        pill.className = "focus-pill";
-        pill.textContent = "Focus: " + topic;
-        focusArea.appendChild(pill);
-    });
+ if(id==="todoScreen"){
+  applyTodoTheme();
+  renderTodo();
+  closeCalendarPopup();
+ }
 
-    const list = document.getElementById("scheduleList");
-    list.innerHTML = "";
-    (plan.schedule || []).forEach(item => {
-        const row = document.createElement("div");
-        row.className = "schedule-item";
-        const left = document.createElement("div");
-        left.innerHTML = `<strong>Day ${item.day}:</strong> `;
-        left.appendChild(document.createTextNode(item.topic));
-        const right = document.createElement("span");
-        right.className = "hours-pill";
-        right.textContent = `${item.hours} hrs`;
-        row.appendChild(left);
-        row.appendChild(right);
-        list.appendChild(row);
-    });
+ window.scrollTo(0,0);
+ screen.scrollTop=0;
 }
 
-loadStudyPlan();
+function goHome(){
+ closeCalendarPopup();
+
+ document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
+
+ $("homeScreen").classList.remove("hidden");
+ document.body.classList.remove("app-open");
+ document.documentElement.classList.remove("app-open-root");
+
+ $("timetableScreen").scrollTop=0;
+ $("todoScreen").scrollTop=0;
+
+ window.scrollTo(0,0);
+}
+
+window.openApp=openApp;
+window.goHome=goHome;
+
+/* WEEKLY TIMETABLE */
+function getAllTimeSlots(){
+ const slots=new Map();
+ state.sessions.forEach(s=>{
+  if(s.startTime&&s.endTime){
+   const k=s.startTime+"|"+s.endTime;
+   if(!slots.has(k))slots.set(k,{startTime:s.startTime,endTime:s.endTime});
+  }
+ });
+ return[...slots.values()].sort((a,b)=>timeToMinutes(a.startTime)-timeToMinutes(b.startTime));
+}
+function createAddButton(day){
+ const b=document.createElement("button");b.type="button";b.className="slot-add";b.textContent="+";
+ b.setAttribute("aria-label","Add session on "+DAYS[day]);
+ b.addEventListener("click",e=>{e.stopPropagation();openSessionModal(null,day)});
+ return b;
+}
+function renderTimetable(){applySelectedTheme();renderWeekBoard()}
+function renderWeekBoard(){
+ const board=$("weekBoard");board.innerHTML="";
+ const th=document.createElement("div");th.className="week-cell week-header-cell time-head";th.textContent="TIME";board.appendChild(th);
+ DAYS.forEach((d,i)=>{const h=document.createElement("div");h.className="week-cell week-header-cell";h.textContent=SHORT_DAYS[i];board.appendChild(h)});
+ getAllTimeSlots().forEach(slot=>{
+  const tc=document.createElement("div");tc.className="week-cell time-cell";tc.textContent=formatTimeRange(slot.startTime,slot.endTime);board.appendChild(tc);
+  DAYS.forEach((d,di)=>{
+   const cell=document.createElement("div");cell.className="week-cell schedule-cell";
+   if(di===mondayIndex())cell.classList.add("today-column");
+   const s=state.sessions.find(x=>Number(x.day)===di&&x.startTime===slot.startTime&&x.endTime===slot.endTime);
+   if(s){
+    cell.classList.add("has-session");
+    const b=document.createElement("button");b.type="button";b.className="session-card";
+    b.innerHTML="<strong>"+escapeHTML(s.subject)+"</strong>"+(s.topic?'<small>'+escapeHTML(s.topic)+'</small>':"");
+    b.addEventListener("click",e=>{e.stopPropagation();openSessionModal(s)});
+    cell.appendChild(b);
+   }else cell.appendChild(createAddButton(di));
+   board.appendChild(cell);
+  });
+ });
+ const t=document.createElement("div");t.className="week-cell time-cell new-slot-cell";
+ const l=document.createElement("span");l.className="new-slot-label";l.textContent="NEW SLOT";t.appendChild(l);board.appendChild(t);
+ DAYS.forEach((d,i)=>{
+  const c=document.createElement("div");c.className="week-cell schedule-cell new-slot-cell";
+  if(i===mondayIndex())c.classList.add("today-column");
+  c.appendChild(createAddButton(i));board.appendChild(c);
+ });
+}
+
+/* CLOCK PICKER */
+let activeClockField=null,clockHour=9,clockMinute=0,clockPeriod="AM";
+function parseStoredTime(v){
+ const n=normalizeStoredTime(v);if(!n)return{hour:9,minute:0,period:"AM"};
+ const[h,m]=n.split(":").map(Number);return{hour:h%12||12,minute:m,period:h>=12?"PM":"AM"};
+}
+function openClockPicker(id){
+ activeClockField=id;
+ const p=parseStoredTime($(id).dataset.value||"");
+ clockHour=p.hour;clockMinute=p.minute;clockPeriod=p.period;
+ renderClockPicker();$("clockPickerModal").classList.add("open");
+}
+window.openClockPicker=openClockPicker;
+function renderClockPicker(){
+ $("clockHourGrid").innerHTML="";$("clockMinuteGrid").innerHTML="";
+ for(let h=1;h<=12;h++){
+  const b=document.createElement("button");b.type="button";
+  b.className="clock-hour-btn"+(clockHour===h?" selected":"");b.textContent=h;
+  b.onclick=()=>{clockHour=h;renderClockPicker()};$("clockHourGrid").appendChild(b);
+ }
+ for(let m=0;m<60;m+=5){
+  const b=document.createElement("button");b.type="button";
+  b.className="clock-minute-btn"+(clockMinute===m?" selected":"");b.textContent=String(m).padStart(2,"0");
+  b.onclick=()=>{clockMinute=m;renderClockPicker()};$("clockMinuteGrid").appendChild(b);
+ }
+ $("clockPreview").textContent=String(clockHour).padStart(2,"0")+":"+String(clockMinute).padStart(2,"0");
+ $("clockPreviewPeriod").textContent=clockPeriod;
+ $("clockAM").classList.toggle("selected",clockPeriod==="AM");
+ $("clockPM").classList.toggle("selected",clockPeriod==="PM");
+}
+function selectClockPeriod(p){clockPeriod=p;renderClockPicker()}
+window.selectClockPeriod=selectClockPeriod;
+function confirmClockTime(){
+ if(!activeClockField)return;
+ const v=from12Hour(clockHour,clockMinute,clockPeriod),f=$(activeClockField);
+ f.dataset.value=v;f.textContent=String(clockHour).padStart(2,"0")+":"+String(clockMinute).padStart(2,"0")+" "+clockPeriod;
+ closeModal("clockPickerModal");
+}
+window.confirmClockTime=confirmClockTime;
+function setClockField(id,v){
+ const f=$(id),n=normalizeStoredTime(v);
+ if(!n){f.dataset.value="";f.textContent="Select time";return}
+ const p=parseStoredTime(n);f.dataset.value=n;
+ f.textContent=String(p.hour).padStart(2,"0")+":"+String(p.minute).padStart(2,"0")+" "+p.period;
+}
+
+/* SESSION ADD / EDIT */
+function openSessionModal(s=null,day=mondayIndex()){
+ editingSessionId=s?s.id:null;
+ $("sessionModalTitle").textContent=s?"Edit Study Session":"Add Study Session";
+ $("sessionSubject").value=s?s.subject:"";$("sessionTopic").value=s?s.topic||"":"";
+ $("sessionDay").value=String(s?s.day:day);
+ setClockField("sessionStart",s?s.startTime:"");setClockField("sessionEnd",s?s.endTime:"");
+ $("sessionType").value=s?s.type||"Learning":"Learning";
+ state.selectedDay=Number(s?s.day:day);saveData();
+ $("deleteSessionBtn").classList.toggle("hidden",!s);
+ $("sessionModal").classList.add("open");
+}
+window.openSessionModal=openSessionModal;
+
+$("sessionForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const subject=$("sessionSubject").value.trim(),topic=$("sessionTopic").value.trim();
+ const day=Number($("sessionDay").value);
+ const start=normalizeStoredTime($("sessionStart").dataset.value||"");
+ const end=normalizeStoredTime($("sessionEnd").dataset.value||"");
+ if(!subject)return;
+ if(!start||!end){alert("Please select both start time and end time using the clock.");return}
+ const ns=timeToMinutes(start),ne=timeToMinutes(end);
+ if(!Number.isFinite(ns)||!Number.isFinite(ne)||ne<=ns){alert("End time must be later than start time. Please check AM/PM.");return}
+ const collision=state.sessions.find(s=>String(s.id)!==String(editingSessionId)&&Number(s.day)===day&&ns<timeToMinutes(s.endTime)&&ne>timeToMinutes(s.startTime));
+ if(collision){alert('This session overlaps with "'+collision.subject+'" ('+formatTimeRange(collision.startTime,collision.endTime)+'). Please choose a different time.');return}
+ const item={id:editingSessionId||"s"+Date.now()+Math.random().toString(16).slice(2),subject,topic,day,startTime:start,endTime:end,type:$("sessionType").value};
+ if(editingSessionId)state.sessions=state.sessions.map(s=>String(s.id)===String(editingSessionId)?item:s);
+ else state.sessions.push(item);
+ state.selectedDay=day;saveData();renderTimetable();closeModal("sessionModal");
+});
+function deleteSession(id){
+ if(!confirm("Are you sure you want to delete this study session?"))return;
+ state.sessions=state.sessions.filter(s=>String(s.id)!==String(id));saveData();renderTimetable();closeModal("sessionModal");
+}
+$("deleteSessionBtn").addEventListener("click",()=>{if(editingSessionId)deleteSession(editingSessionId)});
+
+/* TIMETABLE THEME GALLERY */
+function renderThemeGallery(){
+ $("themeGallery").innerHTML="";
+ themes.forEach(t=>{
+  const b=document.createElement("button");b.type="button";
+  b.className="theme-option"+(selectedTheme===t.id?" selected":"");
+  b.innerHTML='<span class="theme-swatch" style="background:linear-gradient(135deg,'+t.swatch1+','+t.swatch2+')"></span><span><strong>'+escapeHTML(t.name)+'</strong><small>Timetable theme</small></span><span class="theme-check">'+(selectedTheme===t.id?"✓":"")+'</span>';
+  b.onclick=()=>{selectedTheme=t.id;localStorage.setItem(themeKey,t.id);applySelectedTheme();renderWeekBoard();renderThemeGallery()};
+  $("themeGallery").appendChild(b);
+ });
+}
+function openThemeModal(){renderThemeGallery();$("themeModal").classList.add("open")}
+window.openThemeModal=openThemeModal;
+
+/* DATE-WISE TO-DO STORAGE */
+function createEmptyTask(){return{id:"t"+Date.now()+Math.random(),text:"",done:false}}
+function createEmptyTodoDay(){return{tasks:[createEmptyTask()],priorities:["","",""],notes:""}}
+function normalizeTodoDay(day){
+ const d=day&&typeof day==="object"?day:{};
+ let tasks=Array.isArray(d.tasks)?d.tasks:[];
+ tasks=tasks.map((task,i)=>({id:task.id||("t"+Date.now()+i+Math.random()),text:String(task.text??""),done:!!task.done}));
+ if(!tasks.length)tasks=[createEmptyTask()];
+ return{
+  tasks,
+  priorities:Array.isArray(d.priorities)?d.priorities.slice(0,3).map(v=>String(v??"")):["","",""],
+  notes:typeof d.notes==="string"?d.notes:""
+ };
+}
+let storedTodo=readData(todoKey,null);
+let todoDays={};
+let initialTodoDate=todayISO();
+
+if(storedTodo&&typeof storedTodo==="object"&&storedTodo.days&&typeof storedTodo.days==="object"){
+ todoDays=storedTodo.days;
+}else if(storedTodo&&typeof storedTodo==="object"){
+ const oldDate=storedTodo.date||todayISO();
+ todoDays[oldDate]=normalizeTodoDay(storedTodo);
+}
+Object.keys(todoDays).forEach(date=>{todoDays[date]=normalizeTodoDay(todoDays[date])});
+if(!todoDays[initialTodoDate])todoDays[initialTodoDate]=createEmptyTodoDay();
+
+let todoData={date:initialTodoDate,...normalizeTodoDay(todoDays[initialTodoDate])};
+let calendarYear=Number(initialTodoDate.slice(0,4));
+let calendarMonth=Number(initialTodoDate.slice(5,7))-1;
+
+function saveTodo(){
+ try{
+  todoDays[todoData.date]={tasks:todoData.tasks,priorities:todoData.priorities,notes:todoData.notes};
+  localStorage.setItem(todoKey,JSON.stringify({date:todoData.date,days:todoDays}));
+ }catch(e){console.error("Could not save To-Do data:",e)}
+}
+function switchTodoDate(newDate){
+ if(!newDate)return;
+ saveTodo();
+ const dayData=todoDays[newDate]?normalizeTodoDay(todoDays[newDate]):createEmptyTodoDay();
+ todoData={date:newDate,tasks:dayData.tasks,priorities:dayData.priorities,notes:dayData.notes};
+ todoDays[newDate]={tasks:todoData.tasks,priorities:todoData.priorities,notes:todoData.notes};
+ calendarYear=Number(newDate.slice(0,4));calendarMonth=Number(newDate.slice(5,7))-1;
+ saveTodo();closeCalendarPopup();renderTodo();
+}
+
+/* MONTH CALENDAR POPUP */
+function dateKey(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function hasTasksOnDate(date){
+ const day=todoDays[date];
+ return !!(day&&Array.isArray(day.tasks)&&day.tasks.some(t=>String(t.text||"").trim()));
+}
+function toggleCalendarPopup(){
+ const popup=$("calendarPopup");
+ if(popup.classList.contains("open"))closeCalendarPopup();
+ else{renderCalendar();popup.classList.add("open")}
+}
+window.toggleCalendarPopup=toggleCalendarPopup;
+function closeCalendarPopup(){
+ const popup=$("calendarPopup");
+ if(popup)popup.classList.remove("open");
+}
+window.closeCalendarPopup=closeCalendarPopup;
+
+function renderCalendar(){
+ const title=new Date(calendarYear,calendarMonth,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});
+ $("calendarMonthTitle").textContent=title;
+ const grid=$("calendarGrid");grid.innerHTML="";
+ const firstDay=new Date(calendarYear,calendarMonth,1).getDay();
+ const offset=(firstDay+6)%7;
+ const daysInMonth=new Date(calendarYear,calendarMonth+1,0).getDate();
+ const today=todayISO();
+ for(let i=0;i<offset;i++){
+  const blank=document.createElement("div");blank.setAttribute("aria-hidden","true");grid.appendChild(blank);
+ }
+ for(let day=1;day<=daysInMonth;day++){
+  const date=dateKey(calendarYear,calendarMonth,day);
+  const b=document.createElement("button");b.type="button";b.className="calendar-day";
+  if(date===today)b.classList.add("today");
+  if(date===todoData.date)b.classList.add("selected");
+  b.innerHTML="<span>"+day+"</span>"+(hasTasksOnDate(date)?'<i class="task-dot"></i>':"");
+  b.setAttribute("aria-label",date);
+  b.addEventListener("click",()=>switchTodoDate(date));
+  grid.appendChild(b);
+ }
+}
+function changeCalendarMonth(delta){
+ const d=new Date(calendarYear,calendarMonth+delta,1);
+ calendarYear=d.getFullYear();calendarMonth=d.getMonth();renderCalendar();
+}
+function goToToday(){switchTodoDate(todayISO())}
+window.changeCalendarMonth=changeCalendarMonth;
+window.goToToday=goToToday;
+
+/* TO-DO RENDERING */
+function renderTodo(){
+ applyTodoTheme();
+ const d=new Date(todoData.date+"T12:00:00");
+ $("selectedDateLabel").textContent=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+ $("todoList").innerHTML="";
+ if(!todoData.tasks.length){todoData.tasks=[createEmptyTask()];saveTodo()}
+ todoData.tasks.forEach((task,index)=>{
+  const row=document.createElement("div");row.className="todo-task-row"+(task.done?" completed":"");
+  const check=document.createElement("input");check.type="checkbox";check.className="todo-checkbox";check.checked=!!task.done;check.setAttribute("aria-label","Mark task complete");
+  const input=document.createElement("input");input.type="text";input.className="todo-task-input";input.maxLength=120;input.placeholder="Write your task...";input.value=task.text||"";
+  const del=document.createElement("button");del.type="button";del.className="todo-task-delete";del.textContent="×";del.title="Delete task";
+  check.addEventListener("change",()=>{task.done=check.checked;saveTodo();renderTodo()});
+  input.addEventListener("input",()=>{task.text=input.value;saveTodo()});
+  del.addEventListener("click",()=>{
+   todoData.tasks.splice(index,1);
+   if(!todoData.tasks.length)todoData.tasks.push(createEmptyTask());
+   saveTodo();renderTodo();
+  });
+  row.append(check,input,del);$("todoList").appendChild(row);
+ });
+ const done=todoData.tasks.filter(t=>t.done).length;
+ const total=todoData.tasks.filter(t=>String(t.text||"").trim()).length;
+ $("todoProgress").textContent=done+" of "+total+" tasks completed";
+ $("todoPriorities").innerHTML="";
+ for(let i=0;i<3;i++){
+  const row=document.createElement("div");row.className="todo-priority-row";
+  const label=document.createElement("span");label.textContent=(i+1)+".";
+  const input=document.createElement("input");input.type="text";input.maxLength=100;input.placeholder="Add priority...";input.value=todoData.priorities[i]||"";
+  input.addEventListener("input",()=>{todoData.priorities[i]=input.value;saveTodo()});
+  row.append(label,input);$("todoPriorities").appendChild(row);
+ }
+ $("todoNotes").value=todoData.notes||"";
+}
+function addTodo(){
+ if(todoData.tasks.length===1&&!todoData.tasks[0].text.trim()){
+  const first=$("todoList").querySelector(".todo-task-input");
+  if(first)first.focus();return;
+ }
+ todoData.tasks.push(createEmptyTask());saveTodo();renderTodo();
+ const inputs=$("todoList").querySelectorAll(".todo-task-input");
+ if(inputs.length)inputs[inputs.length-1].focus();
+}
+window.addTodo=addTodo;
+$("todoNotes").addEventListener("input",()=>{
+ todoData.notes=$("todoNotes").value;saveTodo();
+});
+
+/* TO-DO THEME GALLERY */
+function renderTodoThemeGallery(){
+ $("todoThemeGallery").innerHTML="";
+ todoThemes.forEach(t=>{
+  const b=document.createElement("button");b.type="button";
+  b.className="todo-theme-option"+(selectedTodoTheme===t.id?" selected":"");
+  b.innerHTML='<span class="todo-theme-swatch" style="background:linear-gradient(135deg,'+t.sw1+','+t.sw2+')"></span><span><strong>'+escapeHTML(t.name)+'</strong><small>To-Do List only</small></span><span class="theme-check">'+(selectedTodoTheme===t.id?"✓":"")+'</span>';
+  b.onclick=()=>{
+   selectedTodoTheme=t.id;localStorage.setItem(todoThemeKey,t.id);
+   applyTodoTheme();renderTodoThemeGallery();
+  };
+  $("todoThemeGallery").appendChild(b);
+ });
+}
+function openTodoThemeModal(){
+ renderTodoThemeGallery();$("todoThemeModal").classList.add("open");
+}
+window.openTodoThemeModal=openTodoThemeModal;
+
+/* MODALS */
+function closeModal(id){$(id).classList.remove("open")}
+window.closeModal=closeModal;
+document.querySelectorAll(".modal-overlay").forEach(o=>{
+ o.addEventListener("click",e=>{if(e.target===o)o.classList.remove("open")});
+});
+
+/* CALENDAR CLOSE WHEN CLICKING OUTSIDE */
+document.addEventListener("click",e=>{
+ const wrap=document.querySelector(".date-picker-wrap");
+ if(wrap&&!wrap.contains(e.target))closeCalendarPopup();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCalendarPopup()});
+
+/* ACCOUNT DARK/LIGHT SYNC */
+function applyPlannerTheme(t){
+ const safe=t==="dark"?"dark":"light";
+ document.documentElement.dataset.theme=safe;
+ document.documentElement.style.colorScheme=safe;
+}
+function loadPlannerTheme(){
+ const active=(localStorage.getItem("studentEmail")||"").trim().toLowerCase();
+ if(active!==email)return;
+ applyPlannerTheme(localStorage.getItem("pixieiq-theme-"+encodeURIComponent(email)));
+}
+function handlePlannerThemeMessage(d){
+ if(!d||d.type!=="PIXIEIQ_THEME_CHANGE")return;
+ const active=(localStorage.getItem("studentEmail")||"").trim().toLowerCase();
+ if(active!==email||String(d.email||"").trim().toLowerCase()!==email)return;
+ const t=d.theme==="dark"?"dark":"light";
+ localStorage.setItem("pixieiq-theme-"+encodeURIComponent(email),t);
+ applyPlannerTheme(t);
+}
+window.addEventListener("message",e=>{
+ if(e.origin===window.location.origin)handlePlannerThemeMessage(e.data);
+});
+window.addEventListener("storage",e=>{
+ if(e.key==="pixieiq-theme-"+encodeURIComponent(email)||e.key==="studentEmail")loadPlannerTheme();
+});
+if("BroadcastChannel"in window){
+ const ch=new BroadcastChannel("pixieiq-theme");
+ ch.addEventListener("message",e=>handlePlannerThemeMessage(e.data));
+}
+window.addEventListener("pageshow",loadPlannerTheme);
+
+/* INITIALIZE */
+applySelectedTheme();
+applyTodoTheme();
+renderTimetable();
+renderTodo();
+loadPlannerTheme();
 </script>
 </body>
 </html>

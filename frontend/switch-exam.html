@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -134,11 +133,6 @@ h1 {
     color: var(--navy);
 }
 
-.exam-option.current {
-    border-color: var(--blue);
-    background: #F0F6FC;
-}
-
 .exam-option.locked {
     background: #F7F8FA;
     color: #7C8998;
@@ -251,6 +245,69 @@ h1 {
     cursor: not-allowed;
 }
 
+/* MY EXAMS (max 2): switch + remove */
+.my-exams { display: grid; gap: 9px; }
+
+.my-exam-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 14px;
+    border: 1px solid var(--silver);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.my-exam-row.current {
+    border-color: var(--blue);
+    background: #F0F6FC;
+}
+
+.my-exam-info { min-width: 0; }
+
+.my-exam-info strong {
+    display: block;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.my-exam-info small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.my-exam-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.my-exam-actions button {
+    border: 0;
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.btn-switch { background: var(--navy); color: #fff; }
+.btn-remove { background: #FFF0F0; color: #A63446; }
+
+.slot-note {
+    margin-top: 10px;
+    padding: 11px 12px;
+    border: 1px dashed #9DB6D1;
+    border-radius: 12px;
+    color: var(--ocean);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
 @media (min-width: 521px) {
     body {
         padding: 24px 12px;
@@ -283,8 +340,9 @@ h1 {
     <h1>Switch Exam</h1>
 
     <p class="intro">
-        Choose an exam you are allowed to prepare for.
-        Your progress and exam-specific settings are kept separately.
+        You can keep up to 2 exams. Switch between them, remove one,
+        or add a new exam when a slot is free.
+        Your progress is kept separately for each exam.
     </p>
 
     <section class="active-card">
@@ -292,6 +350,10 @@ h1 {
         <div class="active-name" id="activeExamName">Loading...</div>
         <div class="active-variant" id="activeExamVariant"></div>
     </section>
+
+    <h2 class="group-title" id="myExamsTitle">My Exams (max 2)</h2>
+    <div class="my-exams" id="myExams"></div>
+    <div class="slot-note" id="slotNote"></div>
 
     <div id="examGroups"></div>
 
@@ -417,10 +479,33 @@ const state = {
     allowed: [],
     price: 499,
     current: "",
-    pending: ""
+    pending: "",
+    busy: false
 };
 
+/* ---------- PER-ACCOUNT EXAM LIST (max 2) ----------
+   Same key as dashboard.html, so both pages always stay in sync. */
+const MAX_EXAMS = 2;
+const examListKey = "pixieiq_exam_list_" + encodeURIComponent(email);
+
+function readList() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(examListKey) || "[]");
+        return Array.isArray(raw)
+            ? [...new Set(raw.map(canon))]
+                .filter(n => typeof n === "string" && examIds[n])
+                .slice(0, MAX_EXAMS)
+            : [];
+    } catch (_) { return []; }
+}
+
+function writeList(list) {
+    try { localStorage.setItem(examListKey, JSON.stringify(list)); } catch (_) {}
+}
+
 const groupsEl = document.getElementById("examGroups");
+const myExamsEl = document.getElementById("myExams");
+const slotNoteEl = document.getElementById("slotNote");
 const variantBox = document.getElementById("variantBox");
 const variantSelect = document.getElementById("variantSelect");
 const messageEl = document.getElementById("message");
@@ -491,31 +576,172 @@ function isAllowed(exam) {
     return state.allowed.includes(canon(exam));
 }
 
+/* ---------- MY EXAMS: switch / remove ---------- */
+function renderMyExams() {
+    const list = readList();
+    myExamsEl.innerHTML = "";
+
+    if (!list.length) {
+        const empty = document.createElement("div");
+        empty.className = "notice";
+        empty.style.marginTop = "0";
+        empty.textContent = "No exam added yet. Choose your exam below.";
+        myExamsEl.appendChild(empty);
+    }
+
+    list.forEach(name => {
+        const isCurrent = canon(name) === canon(state.current);
+
+        const row = document.createElement("div");
+        row.className = "my-exam-row" + (isCurrent ? " current" : "");
+
+        const info = document.createElement("div");
+        info.className = "my-exam-info";
+        const title = document.createElement("strong");
+        title.textContent = name;
+        const sub = document.createElement("small");
+        sub.textContent = isCurrent ? "Currently active" : "Added";
+        info.append(title, sub);
+
+        const actions = document.createElement("div");
+        actions.className = "my-exam-actions";
+
+        if (!isCurrent) {
+            const sw = document.createElement("button");
+            sw.type = "button";
+            sw.className = "btn-switch";
+            sw.textContent = "Switch";
+            sw.addEventListener("click", () => chooseExam(name));
+            actions.appendChild(sw);
+        }
+
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "btn-remove";
+        rm.textContent = "Remove";
+        rm.addEventListener("click", () => removeExam(name));
+        actions.appendChild(rm);
+
+        row.append(info, actions);
+        myExamsEl.appendChild(row);
+    });
+
+    if (list.length >= MAX_EXAMS) {
+        slotNoteEl.style.display = "block";
+        slotNoteEl.textContent =
+            "Both slots are full. Remove one exam to add a new one.";
+    } else if (list.length === 1) {
+        slotNoteEl.style.display = "block";
+        slotNoteEl.textContent =
+            "1 slot is free. Choose your second exam below.";
+    } else {
+        slotNoteEl.style.display = "block";
+        slotNoteEl.textContent =
+            "2 slots are free. Choose your exam below.";
+    }
+}
+
+async function removeExam(name) {
+    if (state.busy) return;
+    clearMessage();
+
+    const before = readList();
+    if (!before.some(n => canon(n) === canon(name))) return;
+
+    if (
+        state.loaded &&
+        state.lockEnabled &&
+        state.enrolled &&
+        canon(state.enrolled) === canon(name)
+    ) {
+        showMessage(
+            '"' + name + '" is your free enrolled exam, so it cannot be removed.',
+            "error"
+        );
+        return;
+    }
+
+    if (before.length === 1 && canon(before[0]) === canon(state.current)) {
+        showMessage(
+            "This is your only exam. Add your new exam first, then remove this one.",
+            "error"
+        );
+        return;
+    }
+
+    if (!confirm(
+        'Remove "' + name + '"?\n\nYour test history stays saved. You can add a new exam in its place.'
+    )) return;
+
+    const remaining = before.filter(n => canon(n) !== canon(name));
+    writeList(remaining);
+
+    const wasCurrent = canon(name) === canon(state.current);
+
+    if (wasCurrent && remaining.length) {
+        // active exam removed, another exam exists: switch to it
+        await activateExam(remaining[0], getVariant(remaining[0]));
+
+        if (canon(state.current) !== canon(remaining[0])) {
+            writeList(before);   // switch failed, restore list
+        }
+
+        renderMyExams();
+        renderGroups();
+        return;
+    }
+
+    if (wasCurrent) {
+        showMessage(
+            '"' + name + '" removed. Now choose your new exam below.',
+            "success"
+        );
+    } else {
+        showMessage(
+            '"' + name + '" removed. You can add a new exam now.',
+            "success"
+        );
+    }
+
+    renderMyExams();
+    renderGroups();
+}
+
+/* ---------- ADD NEW EXAM (only when a slot is free) ---------- */
 function renderGroups() {
     groupsEl.innerHTML = "";
 
+    const myList = readList();
+
+    if (myList.length >= MAX_EXAMS) {
+        return;   // slots full: hide the exam picker
+    }
+
     exams.forEach(group => {
+        const available = group.items.filter(
+            exam => !myList.some(n => canon(n) === canon(exam))
+        );
+
+        if (!available.length) return;
+
         const title = document.createElement("h2");
         title.className = "group-title";
-        title.textContent = group.group;
+        title.textContent = "Add: " + group.group;
 
         groupsEl.appendChild(title);
 
         const list = document.createElement("div");
         list.className = "exam-list";
 
-        group.items.forEach(exam => {
+        available.forEach(exam => {
             const allowed = isAllowed(exam);
-            const current = canon(exam) === canon(state.current);
 
             const button = document.createElement("button");
 
             button.type = "button";
 
             button.className =
-                "exam-option" +
-                (current ? " current" : "") +
-                (!allowed ? " locked" : "");
+                "exam-option" + (!allowed ? " locked" : "");
 
             button.disabled = !allowed;
 
@@ -529,22 +755,16 @@ function renderGroups() {
             const status = document.createElement("span");
             status.className = "exam-status";
 
-            status.textContent = current
-                ? "Currently active"
-                : allowed
-                    ? "Available to you"
-                    : "Locked — unlock required";
+            status.textContent = allowed
+                ? "Available to you"
+                : "Locked — unlock required";
 
             left.append(name, status);
 
             const right = document.createElement("span");
             right.className = "exam-right";
 
-            right.textContent = current
-                ? "✓"
-                : allowed
-                    ? "›"
-                    : "🔒";
+            right.textContent = allowed ? "›" : "🔒";
 
             button.append(left, right);
 
@@ -694,6 +914,17 @@ function chooseExam(exam) {
         return;
     }
 
+    const list = readList();
+    const inList = list.some(n => canon(n) === canon(exam));
+
+    if (!inList && list.length >= MAX_EXAMS) {
+        showMessage(
+            "You already have 2 exams. Remove one first, then add " + exam + ".",
+            "error"
+        );
+        return;
+    }
+
     if (canon(exam) === canon(state.current) && !variants[exam]) {
         showMessage("This exam is already active.", "success");
         return;
@@ -757,6 +988,7 @@ async function activateExam(exam, variant) {
         if (!accepted) return;
     }
 
+    state.busy = true;
     showMessage("Switching to " + exam + "…", "");
 
     try {
@@ -825,9 +1057,19 @@ async function activateExam(exam, variant) {
             localStorage.setItem(variantKey(exam), variant);
         }
 
+        const savedList = readList();
+        if (
+            !savedList.some(n => canon(n) === canon(exam)) &&
+            savedList.length < MAX_EXAMS
+        ) {
+            savedList.push(canon(exam));
+            writeList(savedList);
+        }
+
         state.current = exam;
 
         updateActiveCard(exam);
+        renderMyExams();
         renderGroups();
 
         variantBox.classList.remove("show");
@@ -842,7 +1084,7 @@ async function activateExam(exam, variant) {
             "Your dashboard and exam features will now use " + exam + ".";
 
         setTimeout(() => {
-            window.location.href = "dashboard.html";
+            window.location.replace("dashboard.html");
         }, 850);
 
     } catch (error) {
@@ -850,7 +1092,10 @@ async function activateExam(exam, variant) {
 
         showMessage(error.message, "error");
 
+        renderMyExams();
         renderGroups();
+    } finally {
+        state.busy = false;
     }
 }
 
@@ -877,7 +1122,8 @@ async function init() {
     if (token()) {
         try {
             const res = await fetch(API + "/student/exam", {
-                headers: { "X-Auth-Token": token() }
+                headers: { "X-Auth-Token": token() },
+                cache: "no-store"
             });
             if (res.ok) {
                 const d = await res.json();
@@ -896,12 +1142,28 @@ async function init() {
         } catch (_) {}
     }
 
-    renderGroups();
+    // make sure the current exam is part of the list
+    if (state.current) {
+        const l = readList();
+        if (
+            !l.some(n => canon(n) === canon(state.current)) &&
+            l.length < MAX_EXAMS
+        ) {
+            l.push(canon(state.current));
+            writeList(l);
+        }
+    }
 
     updateActiveCard(state.current);
+    renderMyExams();
+    renderGroups();
 }
 
 init();
+
+window.addEventListener("pageshow", e => {
+    if (e.persisted) init();
+});
 
 })();
 </script>

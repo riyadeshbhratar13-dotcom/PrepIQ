@@ -146,21 +146,12 @@ body.dark-mode .subject-info {
     color:var(--secondary-text);
 }
 
-body.dark-mode .delete-btn {
-    background:var(--delete-bg);
-    color:var(--delete-text);
-}
-
 body.dark-mode .chapter-row {
     border-top-color:var(--chapter-border);
 }
 
 body.dark-mode .chapter-name {
     color:var(--text-color);
-}
-
-body.dark-mode .chapter-delete {
-    color:#F0A3AB;
 }
 
 body.dark-mode .primary-btn {
@@ -195,31 +186,18 @@ body.dark-mode .gate-opt-chip.selected {
     border-color:#6BA4DF;
 }
 
-body.dark-mode .complete-subj-btn {
-    background:#17382C;
-    color:#7FD3A6;
-    border-color:#2B6B4E;
-}
-
-body.dark-mode .chapter-note-btn {
-    background:#26394E;
-    color:#C3D3E6;
-    border-color:#3B5572;
-}
-
-body.dark-mode .chapter-note-btn.has-note {
-    background:#2F4D6D;
-    color:#E4EDF8;
-}
-
 body.dark-mode .chapter-note-editor textarea {
     background:#1B2B3C;
     color:#E4EDF8;
     border-color:#3B5572;
 }
 
-body.dark-mode .chapter-note-preview {
-    color:#9FB4CC;
+body.dark-mode .chapter-note {
+    color:#C9D8EA;
+}
+
+body.dark-mode .chapter-note strong {
+    color:#E4EDF8;
 }
 
 body.dark-mode .empty {
@@ -230,6 +208,22 @@ body.dark-mode .progress-top h2,
 body.dark-mode .progress-top strong,
 body.dark-mode label {
     color:var(--text-color);
+}
+
+body.dark-mode .filter-chip.on {
+    color:#10223A;
+}
+
+body.dark-mode .subject-menu {
+    background:#1B2C41;
+    border-color:#405773;
+    box-shadow:0 8px 22px rgba(0,0,0,.35);
+}
+
+body.dark-mode .dots-btn {
+    background:#26394E;
+    border-color:#3B5572;
+    color:#E4EDF8;
 }
 
 /* LIGHT BLUE AND SILVER HEADER */
@@ -338,7 +332,14 @@ select:focus,input:focus {
     overflow-wrap:anywhere;
 }
 
-/* OVERALL PROGRESS: EXPAND / COLLAPSE */
+/* OVERALL PROGRESS: stays pinned at the top, bar always visible */
+#progressPanel {
+    position:sticky;
+    top:8px;
+    z-index:20;
+    padding:16px 20px;
+}
+
 .progress-toggle {
     cursor:pointer;
     user-select:none;
@@ -378,11 +379,11 @@ select:focus,input:focus {
 }
 
 .progress-track {
-    height:11px;
+    height:10px;
     background:var(--progress-track);
     border-radius:20px;
     overflow:hidden;
-    margin-top:14px;
+    margin-top:12px;
 }
 
 .progress-fill {
@@ -396,7 +397,7 @@ select:focus,input:focus {
     display:flex;
     gap:10px;
     flex-wrap:wrap;
-    margin-top:15px;
+    margin-top:14px;
 }
 
 .stat {
@@ -407,20 +408,45 @@ select:focus,input:focus {
     font-size:13px;
 }
 
+/* FILTER CHIPS */
+.filter-bar {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:14px 0 16px;
+}
+
+.filter-chip {
+    border:1px solid var(--border-color);
+    background:var(--panel-bg);
+    color:var(--text-color);
+    border-radius:20px;
+    padding:7px 14px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.filter-chip.on {
+    background:var(--blue);
+    border-color:var(--blue);
+    color:#FFFFFF;
+}
+
+/* SUBJECT CARD */
 .subject-card {
     background:var(--card-bg);
     color:var(--text-color);
     border:1px solid var(--border-color);
     border-radius:13px;
     margin-bottom:13px;
-    overflow:hidden;
 }
 
 .subject-head {
     display:flex;
     align-items:center;
     gap:10px;
-    padding:17px;
+    padding:15px 17px;
 }
 
 .expand-btn {
@@ -433,27 +459,107 @@ select:focus,input:focus {
     text-align:left;
     font-size:15px;
     min-width:0;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0;
+}
+
+.subject-title-wrap {
+    flex:1;
+    min-width:0;
 }
 
 .subject-info {
     display:block;
     color:var(--secondary-text);
     font-size:12px;
+    font-weight:normal;
     margin-top:5px;
+}
+
+.subject-mini-bar {
+    height:5px;
+    background:var(--progress-track);
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:8px;
+}
+
+.subject-mini-bar i {
+    display:block;
+    height:100%;
+    background:var(--green);
+    border-radius:20px;
 }
 
 .arrow {
     display:inline-block;
-    margin-right:8px;
+    width:16px;
+    color:var(--secondary-text);
+    font-size:12px;
+    transition:transform .15s ease;
 }
 
-.delete-btn {
-    background:var(--delete-bg);
-    color:var(--delete-text);
-    border:0;
-    border-radius:8px;
-    padding:8px 11px;
+.subject-card.open .arrow {
+    transform:rotate(90deg);
+}
+
+/* Three-dot menus (subject and chapter) */
+.menu-wrap {
+    position:relative;
+    flex-shrink:0;
+}
+
+.dots-btn {
+    width:34px;
+    height:34px;
+    border-radius:9px;
+    border:1px solid var(--border-color);
+    background:var(--panel-bg);
+    color:var(--text-color);
+    font-size:18px;
+    line-height:1;
     cursor:pointer;
+}
+
+.subject-menu {
+    display:none;
+    position:absolute;
+    right:0;
+    top:40px;
+    z-index:30;
+    min-width:180px;
+    padding:5px;
+    background:var(--panel-bg);
+    border:1px solid var(--border-color);
+    border-radius:11px;
+    box-shadow:0 8px 22px rgba(20,43,74,.16);
+}
+
+.subject-menu.show {
+    display:block;
+}
+
+.subject-menu button {
+    display:block;
+    width:100%;
+    text-align:left;
+    background:transparent;
+    border:0;
+    border-radius:7px;
+    padding:10px 12px;
+    font-size:13px;
+    color:var(--text-color);
+    cursor:pointer;
+}
+
+.subject-menu button:hover {
+    background:var(--stat-bg);
+}
+
+.subject-menu .menu-delete {
+    color:var(--delete-text);
 }
 
 .subject-content {
@@ -465,12 +571,13 @@ select:focus,input:focus {
     display:block;
 }
 
+/* CHAPTER ROW */
 .chapter-row {
     display:grid;
     grid-template-columns:minmax(0,1fr) auto;
-    align-items:start;
-    gap:10px;
-    padding:11px 0;
+    align-items:center;
+    gap:8px 10px;
+    padding:12px 0;
     border-top:1px solid var(--chapter-border);
 }
 
@@ -483,35 +590,49 @@ select:focus,input:focus {
     overflow-wrap:anywhere;
 }
 
-.chapter-note-preview {
-    margin-top:4px;
+.chapter-controls {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+/* One-tap status button */
+.status-pill {
+    border:0;
+    border-radius:20px;
+    padding:7px 13px;
+    min-width:108px;
     font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    background:var(--stat-bg);
+    color:var(--secondary-text);
+}
+
+.status-pill.sp-progress {
+    background:var(--orange-bg);
+    color:var(--orange);
+}
+
+.status-pill.sp-done {
+    background:var(--green-bg);
+    color:var(--green);
+}
+
+/* NOTE: shown normally as a plain line under the chapter name */
+.chapter-note {
+    margin-top:6px;
+    font-size:13px;
+    line-height:1.5;
     color:var(--secondary-text);
     white-space:pre-wrap;
     overflow-wrap:anywhere;
 }
 
-.chapter-controls {
-    display:flex;
-    align-items:center;
-    gap:7px;
-    flex-wrap:wrap;
-}
-
-.chapter-note-btn {
-    border:1px solid var(--border);
-    background:var(--pale-silver);
-    color:var(--navy);
-    border-radius:8px;
-    padding:7px 9px;
-    font-size:12px;
+.chapter-note strong {
+    color:var(--text-color);
     font-weight:700;
-    cursor:pointer;
-}
-
-.chapter-note-btn.has-note {
-    background:var(--ice);
-    border-color:var(--blue);
 }
 
 .chapter-note-editor {
@@ -519,36 +640,20 @@ select:focus,input:focus {
     display:flex;
     flex-direction:column;
     gap:8px;
-    margin-top:4px;
+    margin-top:2px;
 }
 
 .chapter-note-editor textarea {
     width:100%;
     min-height:66px;
     padding:9px 11px;
-    border:1px solid var(--border);
+    border:1px solid var(--border-color);
     border-radius:9px;
     font-family:inherit;
     font-size:13px;
     resize:vertical;
-}
-
-.subject-actions {
-    display:flex;
-    align-items:center;
-    gap:7px;
-    flex-shrink:0;
-}
-
-.complete-subj-btn {
-    border:1px solid #B7DEC9;
-    background:#DDF1E7;
-    color:#276749;
-    border-radius:8px;
-    padding:7px 10px;
-    font-size:12px;
-    font-weight:700;
-    cursor:pointer;
+    background:var(--input-bg);
+    color:var(--text-color);
 }
 
 .gate-opt-grid {
@@ -563,7 +668,7 @@ select:focus,input:focus {
     align-items:center;
     gap:8px;
     padding:9px 11px;
-    border:1px solid var(--border);
+    border:1px solid var(--border-color);
     border-radius:10px;
     background:#F7FAFD;
     font-size:13px;
@@ -586,19 +691,6 @@ select:focus,input:focus {
     font-weight:700;
     margin-top:8px;
     min-height:16px;
-}
-
-.status {
-    font-size:13px;
-    padding:9px;
-}
-
-.chapter-delete {
-    background:transparent;
-    color:var(--delete-text);
-    border:0;
-    cursor:pointer;
-    font-size:17px;
 }
 
 .add-row {
@@ -686,6 +778,10 @@ button:focus-visible {
         padding:17px;
     }
 
+    #progressPanel {
+        padding:14px 16px;
+    }
+
     .active-exam-text {
         font-size:19px;
     }
@@ -694,8 +790,8 @@ button:focus-visible {
         grid-template-columns:1fr;
     }
 
-    .chapter-delete {
-        justify-self:end;
+    .chapter-controls {
+        justify-content:flex-start;
     }
 
     .add-row {
@@ -760,15 +856,15 @@ button:focus-visible {
             </div>
             <div class="progress-right">
                 <h2 id="progressPercent">0%</h2>
-                <span class="progress-action" id="progressActionLabel">Expand</span>
+                <span class="progress-action" id="progressActionLabel">Details</span>
             </div>
         </div>
 
-        <div class="progress-content" id="progressContent">
-            <div class="progress-track">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
 
+        <div class="progress-content" id="progressContent">
             <div class="stats">
                 <span class="stat" id="totalStat">Total: 0</span>
                 <span class="stat" id="completedStat">Completed: 0</span>
@@ -783,7 +879,8 @@ button:focus-visible {
             <h2>My Subjects</h2>
             <button class="primary-btn" id="addSubjectBtn">+ Add Subject</button>
         </div>
-        <p class="subtitle">Expand any subject to update its individual chapters.</p>
+        <p class="subtitle">Tap a subject to open it. Tap a status button to move a chapter forward: Not Started → In Progress → Completed.</p>
+        <div class="filter-bar" id="filterBar"></div>
         <div id="subjectsArea"></div>
     </section>
 
@@ -2152,6 +2249,7 @@ let gateOptionalInfo = null;
 let serverSummary = null;
 let openSubjects = new Set();
 let expandedNoteChapterKey = "";
+let statusFilter = "All";
 
 function authToken() {
     return localStorage.getItem("examiq_token") || "";
@@ -2397,8 +2495,9 @@ function getDefaultSubjects() {
 }
 
 /* -----------------------------------------
-   OVERALL PROGRESS: EXPAND / COLLAPSE
-   Starts collapsed. The student taps Expand to open it.
+   OVERALL PROGRESS: DETAILS OPEN / CLOSE
+   The bar and percentage are always visible.
+   "Details" shows the Total / Completed / In Progress / Not Started numbers.
 ------------------------------------------ */
 
 const progressPanel = document.getElementById("progressPanel");
@@ -2410,7 +2509,7 @@ function toggleProgressPanel() {
     progressPanel.classList.toggle("collapsed");
 
     document.getElementById("progressActionLabel").textContent =
-        wasCollapsed ? "Collapse" : "Expand";
+        wasCollapsed ? "Hide" : "Details";
 
     progressToggle.setAttribute("aria-expanded", String(wasCollapsed));
     progressToggle.setAttribute(
@@ -2936,12 +3035,88 @@ function createElement(tag, className, text) {
     return element;
 }
 
+const STATUS_ORDER = ["Not Started","In Progress","Completed"];
+
+function nextStatus(current) {
+    return STATUS_ORDER[(STATUS_ORDER.indexOf(current) + 1) % STATUS_ORDER.length];
+}
+
+function statusClass(status) {
+    if (status === "Completed") return " sp-done";
+    if (status === "In Progress") return " sp-progress";
+    return "";
+}
+
+function closeMenus() {
+    document.querySelectorAll(".subject-menu.show").forEach(menu => {
+        menu.classList.remove("show");
+    });
+}
+
+document.addEventListener("click", closeMenus);
+
+/* Builds a three-dot button with its dropdown. items = [{label, danger, onClick}] */
+function buildDotsMenu(label, items) {
+    const wrap = createElement("div","menu-wrap");
+    const dots = createElement("button","dots-btn","⋯");
+    dots.type = "button";
+    dots.setAttribute("aria-label",label);
+
+    const menu = createElement("div","subject-menu");
+
+    dots.addEventListener("click",event => {
+        event.stopPropagation();
+        const wasOpen = menu.classList.contains("show");
+        closeMenus();
+        if (!wasOpen) menu.classList.add("show");
+    });
+
+    items.forEach(item => {
+        const btn = createElement(
+            "button",
+            item.danger ? "menu-delete" : "",
+            item.label
+        );
+        btn.type = "button";
+        btn.addEventListener("click",item.onClick);
+        menu.appendChild(btn);
+    });
+
+    wrap.appendChild(dots);
+    wrap.appendChild(menu);
+    return wrap;
+}
+
+/* -----------------------------------------
+   FILTER CHIPS
+------------------------------------------ */
+
+function renderFilterBar() {
+    const bar = document.getElementById("filterBar");
+    bar.innerHTML = "";
+
+    ["All","In Progress","Not Started","Completed"].forEach(name => {
+        const chip = createElement(
+            "button",
+            "filter-chip" + (statusFilter === name ? " on" : ""),
+            name
+        );
+        chip.type = "button";
+        chip.addEventListener("click", () => {
+            statusFilter = name;
+            render();
+        });
+        bar.appendChild(chip);
+    });
+}
+
 /* -----------------------------------------
    RENDER TRACKER
 ------------------------------------------ */
 
 function render() {
     subjectsArea.innerHTML = "";
+    renderFilterBar();
 
     if (!currentExam) {
         subjectsArea.appendChild(
@@ -2967,10 +3142,22 @@ function render() {
         return;
     }
 
-    subjects.forEach(subject => {
-        const card = createElement("div","subject-card");
+    let shownSubjects = 0;
 
-        if (openSubjects.has(subject.id)) {
+    subjects.forEach(subject => {
+        const visibleChapters = subject.chapters.filter(
+            c => statusFilter === "All" || c.status === statusFilter
+        );
+
+        /* While a filter is on, hide subjects that have nothing to show */
+        if (statusFilter !== "All" && !visibleChapters.length) return;
+
+        shownSubjects++;
+
+        const card = createElement("div","subject-card");
+        const isOpen = openSubjects.has(subject.id) || statusFilter !== "All";
+
+        if (isOpen) {
             card.classList.add("open");
         }
 
@@ -2979,11 +3166,7 @@ function render() {
         const expand = createElement("button","expand-btn");
         expand.type = "button";
 
-        const arrow = createElement(
-            "span",
-            "arrow",
-            openSubjects.has(subject.id) ? "▼" : "▶"
-        );
+        const arrow = createElement("span","arrow","▶");
 
         const title = createElement("span","",subject.name);
 
@@ -2995,9 +3178,15 @@ function render() {
             " chapters completed · " + getProgress(subject.chapters) + "%"
         );
 
-        const titleWrap = createElement("span");
+        const miniBar = createElement("div","subject-mini-bar");
+        const miniFill = document.createElement("i");
+        miniFill.style.width = getProgress(subject.chapters) + "%";
+        miniBar.appendChild(miniFill);
+
+        const titleWrap = createElement("span","subject-title-wrap");
         titleWrap.appendChild(title);
         titleWrap.appendChild(info);
+        titleWrap.appendChild(miniBar);
 
         expand.appendChild(arrow);
         expand.appendChild(titleWrap);
@@ -3006,27 +3195,27 @@ function render() {
             toggleSubject(subject.id);
         });
 
-        const actionsWrap = createElement("div", "subject-actions");
+        /* Subject three-dot menu */
+        const subjectItems = [];
+
         if (subject.chapters.length) {
             const allDone = subject.chapters.every(c => c.status === "Completed");
-            const completeAllBtn = createElement("button", "complete-subj-btn", allDone ? "✓ Completed" : "Mark All Done");
-            completeAllBtn.type = "button";
-            completeAllBtn.title = allDone ? "Reset subject chapters to Not Started" : "Mark every chapter in this subject Completed";
-            completeAllBtn.addEventListener("click", () => {
-                markSubjectStatus(subject.name, allDone ? "Not Started" : "Completed");
+            subjectItems.push({
+                label: allDone ? "Reset all chapters" : "Mark all done",
+                onClick: () => {
+                    markSubjectStatus(subject.name, allDone ? "Not Started" : "Completed");
+                }
             });
-            actionsWrap.appendChild(completeAllBtn);
         }
 
-        const remove = createElement("button","delete-btn","Delete");
-        remove.type = "button";
-        remove.addEventListener("click",() => {
-            deleteSubject(subject.id);
+        subjectItems.push({
+            label:"Delete subject",
+            danger:true,
+            onClick:() => deleteSubject(subject.id)
         });
-        actionsWrap.appendChild(remove);
 
         head.appendChild(expand);
-        head.appendChild(actionsWrap);
+        head.appendChild(buildDotsMenu("Subject options", subjectItems));
 
         const content = createElement("div","subject-content");
 
@@ -3036,79 +3225,96 @@ function render() {
             );
         }
 
-        subject.chapters.forEach(chapter => {
+        visibleChapters.forEach(chapter => {
             const row = createElement("div","chapter-row");
+            const editing = expandedNoteChapterKey === chapter.id;
 
             const chMain = createElement("div", "chapter-main");
-            const chapterName = createElement(
-                "div",
-                "chapter-name",
-                chapter.name
-            );
-            chMain.appendChild(chapterName);
-            if (chapter.note && expandedNoteChapterKey !== chapter.id) {
-                const prev = createElement("div", "chapter-note-preview", "📝 " + chapter.note);
-                chMain.appendChild(prev);
+            chMain.appendChild(createElement("div","chapter-name",chapter.name));
+
+            /* Saved note is shown normally as a plain "Note: ..." line.
+               Adding, editing and deleting a note is done from the
+               chapter's three-dot menu. */
+            if (!editing && chapter.note) {
+                const noteLine = createElement("div","chapter-note");
+                noteLine.appendChild(createElement("strong","","Note: "));
+                noteLine.appendChild(document.createTextNode(chapter.note));
+                chMain.appendChild(noteLine);
             }
 
             const controls = createElement("div", "chapter-controls");
-            const status = createElement("select","status");
 
-            [
-                "Not Started",
-                "In Progress",
-                "Completed"
-            ].forEach(value => {
-                const option = document.createElement("option");
-                option.value = value;
-                option.textContent = value;
-                status.appendChild(option);
-            });
+            /* One-tap status button: Not Started → In Progress → Completed */
+            const statusBtn = createElement(
+                "button",
+                "status-pill" + statusClass(chapter.status),
+                chapter.status
+            );
+            statusBtn.type = "button";
+            statusBtn.title = "Tap to change status";
 
-            status.value = chapter.status;
-
-            status.addEventListener("change",() => {
+            statusBtn.addEventListener("click",() => {
                 updateChapterStatus(
                     subject.id,
                     chapter.id,
-                    status.value
+                    nextStatus(chapter.status)
                 );
             });
 
-            const noteBtn = createElement(
-                "button",
-                "chapter-note-btn" + (chapter.note ? " has-note" : ""),
-                chapter.note ? "📝 Edit Note" : "📝 Note"
-            );
-            noteBtn.type = "button";
-            noteBtn.addEventListener("click", () => {
-                expandedNoteChapterKey = expandedNoteChapterKey === chapter.id ? "" : chapter.id;
-                render();
-            });
+            /* Chapter three-dot menu: Add Note / Edit Note / Delete Note / Delete Chapter.
+               All four are always shown. */
+            const chapterItems = [];
 
-            const deleteBtn = createElement(
-                "button",
-                "chapter-delete",
-                "×"
-            );
-
-            deleteBtn.type = "button";
-            deleteBtn.title = "Delete chapter";
-
-            deleteBtn.addEventListener("click",() => {
-                if (confirm("Delete this chapter?")) {
-                    deleteChapter(subject.id,chapter.id);
+            chapterItems.push({
+                label:"Add Note",
+                onClick:() => {
+                    expandedNoteChapterKey = chapter.id;
+                    render();
                 }
             });
 
-            controls.appendChild(status);
-            controls.appendChild(noteBtn);
-            controls.appendChild(deleteBtn);
+            chapterItems.push({
+                label:"Edit Note",
+                onClick:() => {
+                    if (!chapter.note) {
+                        alert("This chapter has no note to edit. Use Add Note first.");
+                        return;
+                    }
+                    expandedNoteChapterKey = chapter.id;
+                    render();
+                }
+            });
+
+            chapterItems.push({
+                label:"Delete Note",
+                onClick:() => {
+                    if (!chapter.note) {
+                        alert("This chapter has no note to delete.");
+                        return;
+                    }
+                    if (confirm("Delete this note?")) {
+                        saveChapterNote(subject.id,chapter.id,"");
+                    }
+                }
+            });
+
+            chapterItems.push({
+                label:"Delete Chapter",
+                danger:true,
+                onClick:() => {
+                    if (confirm("Delete this chapter?")) {
+                        deleteChapter(subject.id,chapter.id);
+                    }
+                }
+            });
+
+            controls.appendChild(statusBtn);
+            controls.appendChild(buildDotsMenu("Chapter options", chapterItems));
 
             row.appendChild(chMain);
             row.appendChild(controls);
 
-            if (expandedNoteChapterKey === chapter.id) {
+            if (editing) {
                 const editor = createElement("div", "chapter-note-editor");
                 const textarea = document.createElement("textarea");
                 textarea.maxLength = 2000;
@@ -3134,6 +3340,7 @@ function render() {
             content.appendChild(row);
         });
 
+        /* Add Chapter stays visible at the bottom of every subject */
         const addRow = createElement("div","add-row");
         const addBtn = createElement(
             "button",
@@ -3154,6 +3361,12 @@ function render() {
 
         subjectsArea.appendChild(card);
     });
+
+    if (!shownSubjects) {
+        subjectsArea.appendChild(
+            createElement("div","empty","No chapters match this filter.")
+        );
+    }
 
     updateOverallProgress();
 }
