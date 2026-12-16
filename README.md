@@ -11,17 +11,20 @@ PrepIQ-main/
 ├── frontend/                 # HTML/CSS/JS website & Nginx container
 │   ├── index.html, auth.html, dashboard.html, syllabus.html, mock-test.html, ...
 │   └── config.js, exam-guard.js, notes-api.js, streak.js, style.css, script.js, auth.css, auth.js
-├── java-backend/             # Spring Boot REST API
+├── java-backend/             # Spring Boot REST API & Dockerfile
 │   ├── pom.xml
+│   ├── Dockerfile
 │   ├── src/main/java/com/examiq/
 │   │   ├── admin/            # Admin portal APIs & security
-│   │   ├── controller/       # Auth, Exam, MockTest, Dashboard, Notes
+│   │   ├── controller/       # Auth, Exam, MockTest, Dashboard, Payment, Progress
+│   │   ├── notes/            # Notes upload, chunking, flashcard decks & quota
+│   │   ├── planner/          # Study Planner timetable, to-do, notes & theme APIs
 │   │   ├── student/          # Student preferences, catalog, achievements, stats
-│   │   ├── service/          # Business logic & validation
+│   │   ├── service/          # Business logic, auth tokens, login logs, OTP mail
 │   │   ├── repository/       # Spring Data JPA repositories
 │   │   ├── model/            # Database entities
 │   │   └── config/           # DatabaseConfig
-│   └── src/main/resources/   # application.properties, application-h2.properties, syllabus/
+│   └── src/main/resources/   # application.properties, -h2, -supabase, syllabus/
 ├── python-ai/                # Flask AI/ML service
 │   ├── app.py
 │   ├── requirements.txt
@@ -36,9 +39,11 @@ PrepIQ-main/
 │   ├── sample_data.sql
 │   ├── examiq_supabase.sql
 │   └── sample_data_supabase.sql
-├── docs/                     # Admin portal notes & project report
+├── docs/                     # Admin portal notes, Study Planner API docs & report
 ├── scripts/                  # Smoke tests (smoke_student_api.py)
-├── docker-compose.yml
+├── docker-compose.yml        # Full 4-container MySQL stack
+├── docker-compose.supabase.yml # 3-container stack wired to Supabase PostgreSQL
+├── .dockerignore
 ├── .env.example
 └── README.md
 ```
@@ -120,7 +125,11 @@ Open `frontend/index.html` in Chrome, or serve `frontend/` with any static HTTP 
 
 1. Run `database/examiq_supabase.sql` and `database/sample_data_supabase.sql` in your Supabase SQL Editor (already applied to `PixieIQ`).
 2. Copy the **Session pooler** values (`SUPABASE_DB_HOST`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD`) into `.env` and set `DB_ENGINE=postgres`.
-3. Start Java Backend with the Supabase profile:
+3. **Via Docker Compose (recommended for containers):**
+   ```bash
+   docker compose -f docker-compose.supabase.yml up --build
+   ```
+4. **Or manually without Docker:**
    ```bash
    cd java-backend
    mvn spring-boot:run "-Dspring-boot.run.profiles=supabase"

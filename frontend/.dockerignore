@@ -1,0 +1,8 @@
+Dockerfile
+nginx.conf
+docker-entrypoint.sh
+.dockerignore
+.DS_Store
+Thumbs.db
+*.bak
+*.log

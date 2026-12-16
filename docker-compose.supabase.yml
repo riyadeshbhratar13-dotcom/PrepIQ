@@ -1,0 +1,96 @@
+# Docker Compose stack wired directly to Supabase PostgreSQL (no local MySQL container).
+# Run from repo root:
+#   docker compose -f docker-compose.supabase.yml up --build
+
+services:
+  python-ai:
+    build:
+      context: ./python-ai
+      dockerfile: Dockerfile
+    container_name: examiq-python-ai
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      DB_ENGINE: postgres
+      SUPABASE_DB_HOST: ${SUPABASE_DB_HOST:-aws-1-ap-south-1.pooler.supabase.com}
+      SUPABASE_DB_PORT: ${SUPABASE_DB_PORT:-5432}
+      SUPABASE_DB_NAME: ${SUPABASE_DB_NAME:-postgres}
+      SUPABASE_DB_USER: ${SUPABASE_DB_USER:-postgres.hzzrcdioasbipwldrtxm}
+      SUPABASE_DB_PASSWORD: ${SUPABASE_DB_PASSWORD:?Set SUPABASE_DB_PASSWORD in .env}
+      SUPABASE_DB_SSLMODE: ${SUPABASE_DB_SSLMODE:-require}
+      BACKEND_URL: http://java-backend:8080
+      AI_EVENT_KEY: ${AI_EVENT_KEY:-}
+      NOTES_AI_PROVIDER: ${NOTES_AI_PROVIDER:-auto}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      NOTES_OPENAI_MODEL: ${NOTES_OPENAI_MODEL:-gpt-4o-mini}
+      NOTES_GEMINI_MODEL: ${NOTES_GEMINI_MODEL:-gemini-2.5-flash}
+    ports:
+      - "${PYTHON_AI_PORT:-5000}:5000"
+    volumes:
+      - examiq_uploads:/app/uploads
+    networks:
+      - examiq-net
+
+  java-backend:
+    build:
+      context: ./java-backend
+      dockerfile: Dockerfile
+    container_name: examiq-java-backend
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: supabase
+      SUPABASE_DB_HOST: ${SUPABASE_DB_HOST:-aws-1-ap-south-1.pooler.supabase.com}
+      SUPABASE_DB_PORT: ${SUPABASE_DB_PORT:-5432}
+      SUPABASE_DB_NAME: ${SUPABASE_DB_NAME:-postgres}
+      SUPABASE_DB_USER: ${SUPABASE_DB_USER:-postgres.hzzrcdioasbipwldrtxm}
+      SUPABASE_DB_PASSWORD: ${SUPABASE_DB_PASSWORD:?Set SUPABASE_DB_PASSWORD in .env}
+      SUPABASE_DB_SSLMODE: ${SUPABASE_DB_SSLMODE:-require}
+      SUPABASE_POOL_SIZE: ${SUPABASE_POOL_SIZE:-5}
+      PYTHON_AI_URL: http://python-ai:5000
+      EXAMIQ_UPLOAD_DIR: /app/uploads
+      AUTH_SECRET: ${AUTH_SECRET:-prepiq-dev-signing-secret-2026}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@prepiq.com}
+      ADMIN_NAME: ${ADMIN_NAME:-PrepIQ Admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@123}
+      AI_EVENT_KEY: ${AI_EVENT_KEY:-}
+      EXAM_LOCK_ENABLED: ${EXAM_LOCK_ENABLED:-false}
+      NOTES_QUOTA_ENABLED: ${NOTES_QUOTA_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-noreply@prepiq.local}
+      MAIL_DEV_PREVIEW: ${MAIL_DEV_PREVIEW:-true}
+    ports:
+      - "${JAVA_BACKEND_PORT:-8080}:8080"
+    volumes:
+      - examiq_uploads:/app/uploads
+    depends_on:
+      python-ai:
+        condition: service_healthy
+    networks:
+      - examiq-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: examiq-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-5505}:80"
+    depends_on:
+      java-backend:
+        condition: service_healthy
+      python-ai:
+        condition: service_healthy
+    networks:
+      - examiq-net
+
+volumes:
+  examiq_uploads:
+
+networks:
+  examiq-net:
+    driver: bridge

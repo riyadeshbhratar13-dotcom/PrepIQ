@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.claude
+.github
+node_modules
+__pycache__
+*.py[cod]
+target
+uploads
+examiq_h2_db*
+*.mv.db
+*.trace.db
+*.log
+*.zip
+*.patch
+*.bundle
