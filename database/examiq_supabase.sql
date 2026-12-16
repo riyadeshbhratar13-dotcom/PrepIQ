@@ -365,3 +365,57 @@ ALTER TABLE syllabus_nodes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tickets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE unlocked_exams ENABLE ROW LEVEL SECURITY;
 ALTER TABLE login_logs ENABLE ROW LEVEL SECURITY;
+
+-- Study Planner
+CREATE TABLE IF NOT EXISTS planner_sessions (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    day_of_week INT NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
+    subject VARCHAR(45) NOT NULL,
+    topic VARCHAR(55) NOT NULL DEFAULT '',
+    session_type VARCHAR(20) NOT NULL,
+    start_time VARCHAR(5) NOT NULL,
+    end_time VARCHAR(5) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS planner_tasks (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    task_date DATE NOT NULL,
+    task_text VARCHAR(120) NOT NULL,
+    done BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS planner_days (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    plan_date DATE NOT NULL,
+    priority1 VARCHAR(100) NOT NULL DEFAULT '',
+    priority2 VARCHAR(100) NOT NULL DEFAULT '',
+    priority3 VARCHAR(100) NOT NULL DEFAULT '',
+    notes VARCHAR(1500) NOT NULL DEFAULT '',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE (user_id, plan_date)
+);
+CREATE TABLE IF NOT EXISTS planner_preferences (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    timetable_theme VARCHAR(20) NOT NULL DEFAULT 'ocean',
+    todo_theme VARCHAR(20) NOT NULL DEFAULT 'rose',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE (user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_planner_sessions_user_day ON planner_sessions (user_id, day_of_week);
+CREATE INDEX IF NOT EXISTS idx_planner_tasks_user_date ON planner_tasks (user_id, task_date);
+ALTER TABLE planner_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE planner_tasks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE planner_days ENABLE ROW LEVEL SECURITY;
+ALTER TABLE planner_preferences ENABLE ROW LEVEL SECURITY;

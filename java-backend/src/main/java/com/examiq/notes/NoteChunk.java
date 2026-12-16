@@ -1,8 +1,6 @@
 package com.examiq.notes;
 
 import jakarta.persistence.*;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 /** Persisted semantic text chunk of an uploaded NoteDocument used for RAG retrieval. */
 @Entity
@@ -29,7 +27,6 @@ public class NoteChunk {
     @Column(length = 220)
     public String heading;
 
-    @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     public String content;
 }

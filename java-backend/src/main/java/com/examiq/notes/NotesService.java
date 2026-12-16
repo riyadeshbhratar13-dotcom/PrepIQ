@@ -107,6 +107,14 @@ public class NotesService {
         return out;
     }
 
+    /** Resets a student's current-month note upload counter for admin support overrides. */
+    public Map<String, Object> resetMonthlyQuota(User u) {
+        NotesQuotaUsage q = getOrCreateQuotaRow(u.getId(), currentMonthKey());
+        q.uploadsUsed = 0;
+        db.save(q);
+        return getQuota(u);
+    }
+
     private synchronized void chargeMonthlyQuotaIfFree(User u) {
         if (u.hasActiveSubscription()) return;
         String mk = currentMonthKey();

@@ -117,3 +117,53 @@ CREATE TABLE IF NOT EXISTS login_logs (
     INDEX idx_login_logs_email (email),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
+
+-- Study Planner
+CREATE TABLE IF NOT EXISTS planner_sessions (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    day_of_week INT NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
+    subject VARCHAR(45) NOT NULL,
+    topic VARCHAR(55) NOT NULL DEFAULT '',
+    session_type VARCHAR(20) NOT NULL,
+    start_time VARCHAR(5) NOT NULL,
+    end_time VARCHAR(5) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_planner_sessions_user_day (user_id, day_of_week),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS planner_tasks (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    task_date DATE NOT NULL,
+    task_text VARCHAR(120) NOT NULL,
+    done BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_planner_tasks_user_date (user_id, task_date),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS planner_days (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    plan_date DATE NOT NULL,
+    priority1 VARCHAR(100) NOT NULL DEFAULT '',
+    priority2 VARCHAR(100) NOT NULL DEFAULT '',
+    priority3 VARCHAR(100) NOT NULL DEFAULT '',
+    notes VARCHAR(1500) NOT NULL DEFAULT '',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE (user_id, plan_date)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS planner_preferences (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    timetable_theme VARCHAR(20) NOT NULL DEFAULT 'ocean',
+    todo_theme VARCHAR(20) NOT NULL DEFAULT 'rose',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE (user_id)
+) ENGINE=InnoDB;

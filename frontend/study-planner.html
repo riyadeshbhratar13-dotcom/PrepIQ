@@ -643,12 +643,92 @@ html[data-theme="dark"] .timetable-toolbar .theme-toolbar-btn{color:#E5F0FC!impo
  <div class="todo-theme-gallery" id="todoThemeGallery"></div>
 </div></div>
 
+<script src="config.js"></script>
 <script>
 "use strict";
 
 const $=id=>document.getElementById(id);
 const email=(localStorage.getItem("studentEmail")||"").trim().toLowerCase();
 if(localStorage.getItem("isLoggedIn")!=="true"||!email)window.location.replace("auth.html");
+
+const authToken=()=>localStorage.getItem("examiq_token")||"";
+const isServerId=id=>typeof id==="number"&&Number.isFinite(id)&&id>0;
+async function plannerApi(path,method="GET",body){
+ const token=authToken();
+ if(!token)return null;
+ const url=(window.examiqApiUrl?window.examiqApiUrl("/api/planner"+path):"http://localhost:8080/api/planner"+path);
+ const res=await fetch(url,{
+  method,cache:"no-store",
+  headers:{"Content-Type":"application/json","X-Auth-Token":token},
+  body:body!==undefined?JSON.stringify(body):undefined
+ });
+ const data=res.status===204?null:await res.json().catch(()=>({}));
+ if(!res.ok){
+  const err=new Error((data&&data.message)||("Request failed ("+res.status+")"));
+  err.status=res.status;
+  err.code=data&&data.code;
+  throw err;
+ }
+ return data;
+}
+const taskTimers=new Map();
+const taskInflight=new Map();
+const dayTimers=new Map();
+function addDaysISO(iso,delta){
+ const d=new Date(iso+"T12:00:00");
+ d.setDate(d.getDate()+delta);
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+async function persistTaskNow(task,date){
+ if(!authToken()||!task)return;
+ const key=task._tempKey||String(task.id);
+ if(taskInflight.has(key)){
+  try{await taskInflight.get(key);}catch(_){}
+ }
+ const run=(async()=>{
+  const text=String(task.text||"").trim();
+  if(!text){
+   if(isServerId(task.id)){
+    const oldId=task.id;
+    task.id="t"+Date.now()+Math.random();
+    await plannerApi("/todos/"+oldId,"DELETE");
+    saveTodo();
+   }
+   return;
+  }
+  if(isServerId(task.id)){
+   await plannerApi("/todos/"+task.id,"PUT",{text,done:!!task.done});
+  }else{
+   const saved=await plannerApi("/todos","POST",{date,text,done:!!task.done});
+   if(saved&&isServerId(saved.id)){task.id=saved.id;saveTodo();}
+  }
+ })();
+ taskInflight.set(key,run);
+ try{await run;}catch(e){console.warn("Task sync failed:",e.message);}
+ finally{if(taskInflight.get(key)===run)taskInflight.delete(key);}
+}
+function scheduleTaskSave(task,date){
+ if(!authToken()||!task)return;
+ if(!task._tempKey)task._tempKey="k"+Date.now()+Math.random();
+ clearTimeout(taskTimers.get(task._tempKey));
+ taskTimers.set(task._tempKey,setTimeout(()=>{taskTimers.delete(task._tempKey);persistTaskNow(task,date);},400));
+}
+async function persistDayMetaNow(date){
+ if(!authToken()||!date)return;
+ const d=todoDays[date]||(date===todoData.date?todoData:null);
+ if(!d)return;
+ try{
+  await plannerApi("/todo-days/"+encodeURIComponent(date),"PUT",{
+   priorities:(Array.isArray(d.priorities)?d.priorities:["","",""]).slice(0,3).map(v=>String(v??"")),
+   notes:String(d.notes??"")
+  });
+ }catch(e){console.warn("Day notes sync failed:",e.message);}
+}
+function scheduleDayMetaSave(date){
+ if(!authToken()||!date)return;
+ clearTimeout(dayTimers.get(date));
+ dayTimers.set(date,setTimeout(()=>{dayTimers.delete(date);persistDayMetaNow(date);},450));
+}
 
 const account=encodeURIComponent(email);
 const storageKey="pixieiq_planner_"+account;
@@ -913,7 +993,7 @@ function openSessionModal(s=null,day=mondayIndex()){
 }
 window.openSessionModal=openSessionModal;
 
-$("sessionForm").addEventListener("submit",e=>{
+$("sessionForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const subject=$("sessionSubject").value.trim(),topic=$("sessionTopic").value.trim();
  const day=Number($("sessionDay").value);
@@ -925,13 +1005,29 @@ $("sessionForm").addEventListener("submit",e=>{
  if(!Number.isFinite(ns)||!Number.isFinite(ne)||ne<=ns){alert("End time must be later than start time. Please check AM/PM.");return}
  const collision=state.sessions.find(s=>String(s.id)!==String(editingSessionId)&&Number(s.day)===day&&ns<timeToMinutes(s.endTime)&&ne>timeToMinutes(s.startTime));
  if(collision){alert('This session overlaps with "'+collision.subject+'" ('+formatTimeRange(collision.startTime,collision.endTime)+'). Please choose a different time.');return}
- const item={id:editingSessionId||"s"+Date.now()+Math.random().toString(16).slice(2),subject,topic,day,startTime:start,endTime:end,type:$("sessionType").value};
+ const payload={day,subject,topic,type:$("sessionType").value,startTime:start,endTime:end};
+ let saved=null;
+ if(authToken()){
+  try{
+   saved=isServerId(editingSessionId)
+    ?await plannerApi("/timetable/sessions/"+editingSessionId,"PUT",payload)
+    :await plannerApi("/timetable/sessions","POST",payload);
+  }catch(err){
+   alert(err.message||"Could not save session.");
+   return;
+  }
+ }
+ const item=saved&&isServerId(saved.id)?saved:{id:editingSessionId||"s"+Date.now()+Math.random().toString(16).slice(2),...payload};
  if(editingSessionId)state.sessions=state.sessions.map(s=>String(s.id)===String(editingSessionId)?item:s);
  else state.sessions.push(item);
  state.selectedDay=day;saveData();renderTimetable();closeModal("sessionModal");
 });
-function deleteSession(id){
+async function deleteSession(id){
  if(!confirm("Are you sure you want to delete this study session?"))return;
+ if(authToken()&&isServerId(id)){
+  try{await plannerApi("/timetable/sessions/"+id,"DELETE");}
+  catch(err){alert(err.message||"Could not delete session.");return;}
+ }
  state.sessions=state.sessions.filter(s=>String(s.id)!==String(id));saveData();renderTimetable();closeModal("sessionModal");
 }
 $("deleteSessionBtn").addEventListener("click",()=>{if(editingSessionId)deleteSession(editingSessionId)});
@@ -943,7 +1039,10 @@ function renderThemeGallery(){
   const b=document.createElement("button");b.type="button";
   b.className="theme-option"+(selectedTheme===t.id?" selected":"");
   b.innerHTML='<span class="theme-swatch" style="background:linear-gradient(135deg,'+t.swatch1+','+t.swatch2+')"></span><span><strong>'+escapeHTML(t.name)+'</strong><small>Timetable theme</small></span><span class="theme-check">'+(selectedTheme===t.id?"✓":"")+'</span>';
-  b.onclick=()=>{selectedTheme=t.id;localStorage.setItem(themeKey,t.id);applySelectedTheme();renderWeekBoard();renderThemeGallery()};
+  b.onclick=()=>{
+   selectedTheme=t.id;localStorage.setItem(themeKey,t.id);applySelectedTheme();renderWeekBoard();renderThemeGallery();
+   if(authToken())plannerApi("/preferences","PATCH",{timetableTheme:t.id}).catch(e=>console.warn("Theme sync failed:",e.message));
+  };
   $("themeGallery").appendChild(b);
  });
 }
@@ -989,12 +1088,23 @@ function saveTodo(){
 }
 function switchTodoDate(newDate){
  if(!newDate)return;
+ const prevDate=todoData.date;
+ if(dayTimers.has(prevDate)){clearTimeout(dayTimers.get(prevDate));dayTimers.delete(prevDate);persistDayMetaNow(prevDate);}
  saveTodo();
  const dayData=todoDays[newDate]?normalizeTodoDay(todoDays[newDate]):createEmptyTodoDay();
  todoData={date:newDate,tasks:dayData.tasks,priorities:dayData.priorities,notes:dayData.notes};
  todoDays[newDate]={tasks:todoData.tasks,priorities:todoData.priorities,notes:todoData.notes};
  calendarYear=Number(newDate.slice(0,4));calendarMonth=Number(newDate.slice(5,7))-1;
  saveTodo();closeCalendarPopup();renderTodo();
+ if(authToken()){
+  plannerApi("/todos?date="+encodeURIComponent(newDate)).then(remote=>{
+   if(!remote||todoData.date!==newDate)return;
+   const norm=normalizeTodoDay(remote);
+   todoDays[newDate]=norm;
+   todoData={date:newDate,...norm};
+   saveTodo();renderTodo();if($("calendarPopup").classList.contains("open"))renderCalendar();
+  }).catch(e=>console.warn("Todo date load failed:",e.message));
+ }
 }
 
 /* MONTH CALENDAR POPUP */
@@ -1057,12 +1167,24 @@ function renderTodo(){
   const check=document.createElement("input");check.type="checkbox";check.className="todo-checkbox";check.checked=!!task.done;check.setAttribute("aria-label","Mark task complete");
   const input=document.createElement("input");input.type="text";input.className="todo-task-input";input.maxLength=120;input.placeholder="Write your task...";input.value=task.text||"";
   const del=document.createElement("button");del.type="button";del.className="todo-task-delete";del.textContent="×";del.title="Delete task";
-  check.addEventListener("change",()=>{task.done=check.checked;saveTodo();renderTodo()});
-  input.addEventListener("input",()=>{task.text=input.value;saveTodo()});
+  check.addEventListener("change",async()=>{
+   task.done=check.checked;saveTodo();renderTodo();
+   if(!authToken())return;
+   if(isServerId(task.id)){
+    try{await plannerApi("/todos/"+task.id+"/completion","PATCH",{done:!!task.done});}
+    catch(e){console.warn("Completion sync failed:",e.message);}
+   }else if(String(task.text||"").trim()){
+    persistTaskNow(task,todoData.date);
+   }
+  });
+  input.addEventListener("input",()=>{task.text=input.value;saveTodo();scheduleTaskSave(task,todoData.date);});
   del.addEventListener("click",()=>{
+   if(task._tempKey&&taskTimers.has(task._tempKey)){clearTimeout(taskTimers.get(task._tempKey));taskTimers.delete(task._tempKey);}
+   const delId=task.id;
    todoData.tasks.splice(index,1);
    if(!todoData.tasks.length)todoData.tasks.push(createEmptyTask());
    saveTodo();renderTodo();
+   if(authToken()&&isServerId(delId))plannerApi("/todos/"+delId,"DELETE").catch(e=>console.warn("Delete sync failed:",e.message));
   });
   row.append(check,input,del);$("todoList").appendChild(row);
  });
@@ -1074,7 +1196,7 @@ function renderTodo(){
   const row=document.createElement("div");row.className="todo-priority-row";
   const label=document.createElement("span");label.textContent=(i+1)+".";
   const input=document.createElement("input");input.type="text";input.maxLength=100;input.placeholder="Add priority...";input.value=todoData.priorities[i]||"";
-  input.addEventListener("input",()=>{todoData.priorities[i]=input.value;saveTodo()});
+  input.addEventListener("input",()=>{todoData.priorities[i]=input.value;saveTodo();scheduleDayMetaSave(todoData.date);});
   row.append(label,input);$("todoPriorities").appendChild(row);
  }
  $("todoNotes").value=todoData.notes||"";
@@ -1090,7 +1212,7 @@ function addTodo(){
 }
 window.addTodo=addTodo;
 $("todoNotes").addEventListener("input",()=>{
- todoData.notes=$("todoNotes").value;saveTodo();
+ todoData.notes=$("todoNotes").value;saveTodo();scheduleDayMetaSave(todoData.date);
 });
 
 /* TO-DO THEME GALLERY */
@@ -1103,6 +1225,7 @@ function renderTodoThemeGallery(){
   b.onclick=()=>{
    selectedTodoTheme=t.id;localStorage.setItem(todoThemeKey,t.id);
    applyTodoTheme();renderTodoThemeGallery();
+   if(authToken())plannerApi("/preferences","PATCH",{todoTheme:t.id}).catch(e=>console.warn("To-Do theme sync failed:",e.message));
   };
   $("todoThemeGallery").appendChild(b);
  });
@@ -1157,12 +1280,48 @@ if("BroadcastChannel"in window){
 }
 window.addEventListener("pageshow",loadPlannerTheme);
 
+/* SYNC WITH /api/planner BACKEND */
+async function syncPlannerFromBackend(){
+ if(!authToken())return;
+ const from=addDaysISO(todayISO(),-180);
+ const to=addDaysISO(todayISO(),180);
+ try{
+  const[prefRes,ttRes,histRes]=await Promise.all([
+   plannerApi("/preferences"),
+   plannerApi("/timetable"),
+   plannerApi("/todos?from="+encodeURIComponent(from)+"&to="+encodeURIComponent(to))
+  ]);
+  if(prefRes){
+   if(themes.some(t=>t.id===prefRes.timetableTheme)){selectedTheme=prefRes.timetableTheme;localStorage.setItem(themeKey,selectedTheme);}
+   if(todoThemes.some(t=>t.id===prefRes.todoTheme)){selectedTodoTheme=prefRes.todoTheme;localStorage.setItem(todoThemeKey,selectedTodoTheme);}
+  }
+  if(ttRes&&Array.isArray(ttRes.sessions)){
+   state.sessions=ttRes.sessions;
+   saveData();
+  }
+  if(histRes&&histRes.days&&typeof histRes.days==="object"){
+   Object.keys(histRes.days).forEach(d=>{todoDays[d]=normalizeTodoDay(histRes.days[d]);});
+   const activeDay=todoDays[todoData.date]?normalizeTodoDay(todoDays[todoData.date]):createEmptyTodoDay();
+   todoData={date:todoData.date,...activeDay};
+   saveTodo();
+  }
+  applySelectedTheme();
+  applyTodoTheme();
+  renderTimetable();
+  renderTodo();
+  if($("calendarPopup")&&$("calendarPopup").classList.contains("open"))renderCalendar();
+ }catch(e){
+  console.warn("Planner backend sync unavailable; using local cache:",e.message);
+ }
+}
+
 /* INITIALIZE */
 applySelectedTheme();
 applyTodoTheme();
 renderTimetable();
 renderTodo();
 loadPlannerTheme();
+syncPlannerFromBackend();
 </script>
 </body>
 </html>

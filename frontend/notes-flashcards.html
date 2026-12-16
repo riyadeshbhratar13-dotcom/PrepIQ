@@ -6,6 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PixieIQ | Notes & Flashcards</title>
 <link rel="icon" type="image/png" href="images/pixie-streak-celebration.png">
+<script>
+(function(){
+ var embedded=false;
+ try{embedded=new URLSearchParams(window.location.search).get("embed")==="1"||window.self!==window.top;}catch(_){}
+ if(embedded)document.documentElement.classList.add("is-embedded");
+})();
+</script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
@@ -15,23 +22,29 @@
 
 <style>
 :root{
- --bg:#F2F5FA;
+ --bg:#F3F6FB;
  --panel:#FFFFFF;
- --panel2:#D5E0F0;
- --navy:#244B7A;
- --purple:#416FA8;
- --blue:#416FA8;
- --cyan:#91ADD2;
- --white:#171717;
- --muted:#454545;
- --border:rgba(36,75,122,.20);
- --green:#47745C;
- --red:#A65353;
- --silver:#F2F5FA;
+ --panel2:#E6EEF9;
+ --navy:#14213D;
+ --purple:#3563A8;
+ --blue:#3563A8;
+ --brand:#3563A8;
+ --brand-soft:#EEF3FC;
+ --cyan:#8FB0DF;
+ --ink:#14213D;
+ --white:#14213D;
+ --muted:#5D6E85;
+ --line:#E5ECF5;
+ --border:rgba(36,75,122,.14);
+ --radius:16px;
+ --shadow:0 2px 12px rgba(20,33,61,.06);
+ --green:#2F7A59;
+ --red:#B54747;
+ --silver:#F3F6FB;
  --mist:#FFFFFF;
- --periwinkle:#D5E0F0;
- --slate:#416FA8;
- --charcoal:#244B7A;
+ --periwinkle:#E6EEF9;
+ --slate:#3563A8;
+ --charcoal:#14213D;
 }
 
 *{
@@ -42,89 +55,105 @@
 }
 
 body{
- background:transparent;
- color:#171717;
+ background:var(--bg);
+ color:var(--ink);
  overflow-x:hidden
+}
+
+html.is-embedded body{
+ background:transparent
 }
 
 button,input{font:inherit}
 button{cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled{cursor:not-allowed}
 
 .notes-page{
- max-width:1050px;
+ max-width:960px;
  margin:auto;
- padding:18px 15px 35px
+ padding:16px 14px 34px
+}
+
+html.is-embedded .notes-page{
+ padding:4px 2px 30px
 }
 
 .page-heading{
  position:relative;
  overflow:hidden;
- padding:25px 22px 25px 76px;
- border-radius:20px;
- background:linear-gradient(120deg,#D5E0F0,#F2F5FA 75%);
- border:1px solid var(--border);
+ padding:20px 22px 20px 72px;
+ border-radius:var(--radius);
+ background:linear-gradient(135deg,#EBF1FD 0%,#F4F0FD 100%);
+ box-shadow:var(--shadow);
  margin-bottom:16px
 }
 
-/* BACK TO STUDY HUB */
+html.is-embedded .page-heading{
+ padding:20px 22px
+}
+
+/* BACK TO STUDY HUB (only shown when opened standalone, hidden inside Dashboard iframe) */
 .back-arrow{
  position:absolute;
- top:22px;
- left:20px;
+ top:20px;
+ left:18px;
  z-index:2;
- width:39px;
- height:39px;
+ width:38px;
+ height:38px;
  display:flex;
  align-items:center;
  justify-content:center;
- border:1px solid rgba(36,75,122,.25);
+ border:1px solid rgba(53,99,168,.18);
  border-radius:12px;
- background:rgba(255,255,255,.75);
- color:#244B7A;
+ background:rgba(255,255,255,.86);
+ color:var(--navy);
  text-decoration:none;
- font-size:23px;
+ font-size:20px;
  font-weight:700;
  line-height:1;
- box-shadow:0 3px 10px rgba(36,75,122,.08);
+ box-shadow:0 2px 8px rgba(20,33,61,.08);
  transition:background .2s ease,transform .2s ease,box-shadow .2s ease
+}
+
+html.is-embedded .back-arrow{
+ display:none!important
 }
 
 .back-arrow:hover{
  background:#FFFFFF;
- transform:translateX(-3px);
- box-shadow:0 5px 14px rgba(36,75,122,.15)
+ transform:translateX(-2px);
+ box-shadow:0 4px 12px rgba(20,33,61,.14)
 }
 
 .back-arrow:focus-visible{
- outline:3px solid rgba(65,111,168,.35);
+ outline:3px solid rgba(53,99,168,.35);
  outline-offset:3px
 }
 
 .page-heading:after{
- content:"✦ · ✧ · ✦";
+ content:"✦";
  position:absolute;
- right:22px;
- bottom:18px;
- color:#416FA8;
- letter-spacing:8px
+ right:18px;
+ top:16px;
+ font-size:16px;
+ color:rgba(53,99,168,.38);
+ pointer-events:none
 }
 
-.page-heading h1{font-size:24px;margin-bottom:7px;color:#171717}
+.page-heading h1{font-size:22px;line-height:1.25;margin:6px 0;color:var(--ink)}
 
 .page-heading p{
- font-size:12px;
- line-height:1.7;
- color:#171717;
- max-width:650px
+ font-size:13px;
+ line-height:1.5;
+ color:var(--muted);
+ max-width:560px
 }
 
 .eyebrow{
- font-size:10px;
- letter-spacing:2px;
- color:#171717;
- font-weight:800;
- margin-bottom:9px
+ font-size:11px;
+ letter-spacing:.08em;
+ color:var(--brand);
+ font-weight:700
 }
 
 .stats-grid{
@@ -135,27 +164,28 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 
 .stat-card,.section-card{
- background:linear-gradient(145deg,#FFFFFF,#F2F5FA);
- border:1px solid var(--border);
- border-radius:16px
+ background:#FFFFFF;
+ border:none;
+ border-radius:var(--radius);
+ box-shadow:var(--shadow)
 }
 
-.stat-card{text-align:center;padding:13px 8px}
+.stat-card{text-align:center;padding:14px 8px}
 
 .stat-card span{
  display:block;
- color:#171717;
- font-size:10px;
- font-weight:700;
- margin-bottom:6px
+ color:var(--muted);
+ font-size:11px;
+ font-weight:600;
+ letter-spacing:.02em;
+ margin-bottom:4px
 }
 
-.stat-card strong{font-size:22px;color:#244B7A}
+.stat-card strong{font-size:24px;font-weight:800;color:var(--ink);line-height:1.15}
 
 .section-card{
- padding:17px;
- margin-bottom:15px;
- box-shadow:0 8px 25px rgba(36,75,122,.08)
+ padding:18px;
+ margin-bottom:16px
 }
 
 .section-title{
@@ -166,118 +196,149 @@ button:disabled{opacity:.5;cursor:not-allowed}
  margin-bottom:14px
 }
 
-.section-title h2{font-size:17px;color:#171717}
+.section-title h2{font-size:17px;color:var(--ink);line-height:1.3}
 
 .section-title p{
- font-size:11px;
- color:#454545;
- margin-top:5px;
- line-height:1.5
+ font-size:13px;
+ color:var(--muted);
+ margin-top:4px;
+ line-height:1.45
 }
 
 .primary-btn,.secondary-btn,.danger-btn{
- border-radius:10px;
- padding:10px 14px;
- font-size:11px;
- font-weight:750;
- color:#171717
+ border-radius:11px;
+ padding:10px 15px;
+ font-size:13px;
+ font-weight:700;
+ border:none;
+ transition:transform .16s ease,filter .16s ease,background .16s ease,box-shadow .16s ease
 }
 
 .primary-btn{
- border:1px solid #244B7A;
- background:linear-gradient(110deg,#91ADD2,#416FA8);
- color:#171717
+ background:linear-gradient(135deg,#3563A8,#244B7A);
+ color:#FFFFFF;
+ box-shadow:0 3px 10px rgba(36,75,122,.20)
 }
 
-.primary-btn:hover{filter:brightness(1.05)}
+.primary-btn:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px)}
+.primary-btn:disabled{
+ background:#E7ECF4;
+ color:#8E9DB2;
+ box-shadow:none
+}
 
 .secondary-btn{
- border:1px solid #91ADD2;
- background:#D5E0F0;
- color:#171717
+ border:1.5px solid rgba(53,99,168,.35);
+ background:#FFFFFF;
+ color:var(--brand)
 }
 
-.secondary-btn:hover{background:#C4D5EA}
+.secondary-btn:hover:not(:disabled){background:var(--brand-soft);border-color:var(--brand)}
+.secondary-btn:disabled{opacity:.55}
 
 .danger-btn{
- border:1px solid rgba(166,83,83,.35);
- background:#F2DEDE;
- color:#171717
+ background:#FBEAEA;
+ color:#A63E3E
 }
+
+.danger-btn:hover:not(:disabled){background:#F7D7D7}
 
 .upload-box{
- border:1.5px dashed #416FA8;
- border-radius:15px;
- background:#F2F5FA;
- padding:25px 15px;
- text-align:center
+ border:1.5px dashed #AFC3E3;
+ border-radius:14px;
+ background:var(--brand-soft);
+ padding:26px 16px;
+ text-align:center;
+ transition:border-color .2s ease,background .2s ease,transform .2s ease
 }
 
-.upload-box h3{font-size:15px;margin-bottom:7px;color:#171717}
+.upload-box:hover,.upload-box.dragover{
+ border-color:var(--brand);
+ background:#E4ECFC;
+ transform:translateY(-1px)
+}
+
+.upload-icon{font-size:32px;line-height:1;margin-bottom:8px}
+
+.upload-box h3{font-size:16px;margin-bottom:5px;color:var(--ink)}
 
 .upload-box p{
- font-size:11px;
- color:#454545;
- line-height:1.6;
- margin-bottom:13px
+ font-size:12.5px;
+ color:var(--muted);
+ line-height:1.5;
+ margin-bottom:0
 }
 
 .upload-box input{display:none}
 
+.upload-row{
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+ max-width:340px;
+ width:100%;
+ margin:16px auto 0
+}
+
+.upload-row button{
+ width:100%;
+ padding:12px 16px;
+ border-radius:12px;
+ font-size:14px
+}
+
 .file-name{
- font-size:11px;
- color:#171717;
- margin:10px 0;
+ font-size:12.5px;
+ color:var(--muted);
+ margin-top:12px;
  overflow-wrap:anywhere
 }
 
-.upload-row{
- display:flex;
- gap:9px;
- justify-content:center;
- flex-wrap:wrap
+.file-name.has-file{
+ color:var(--brand);
+ font-weight:700
 }
 
 .status{
  display:none;
- margin-top:13px;
+ margin-top:12px;
  padding:11px 13px;
- border-radius:10px;
- font-size:11px;
- line-height:1.6;
- color:#171717
+ border-radius:11px;
+ font-size:12.5px;
+ line-height:1.55;
+ color:var(--ink)
 }
 
 .status.show{display:block}
-.status.info{background:#D5E0F0;color:#171717}
-.status.success{background:#DCE9E0;color:#171717}
-.status.error{background:#F2DEDE;color:#171717}
-.status.warning{background:#E7EAF0;color:#171717}
+.status.info{background:#E8EFFB;color:var(--ink)}
+.status.success{background:#E0F2E8;color:#1D5C3F}
+.status.error{background:#FBEAEA;color:#922B2B}
+.status.warning{background:#FFF4E0;color:#7A5114}
 .status button{margin-top:10px}
 
 .quota-line{
- margin-top:13px;
- padding:10px 12px;
+ margin-top:12px;
+ padding:10px 13px;
  border-radius:10px;
- background:#F2F5FA;
- border:1px solid var(--border);
- font-size:11px;
- color:#171717;
- line-height:1.6
+ background:#F4F7FC;
+ border:none;
+ font-size:12px;
+ color:var(--muted);
+ line-height:1.5
 }
 
 .progress-track{
  height:7px;
- background:#D5E0F0;
+ background:#E3EAF5;
  border-radius:20px;
  overflow:hidden;
- margin-top:10px
+ margin-top:12px
 }
 
 .progress-fill{
  height:100%;
  width:0;
- background:linear-gradient(90deg,#91ADD2,#244B7A);
+ background:linear-gradient(90deg,#5B8CC0,#244B7A);
  transition:width .3s
 }
 
@@ -289,9 +350,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 .history-item{
  padding:16px;
- border:1px solid var(--border);
- border-radius:13px;
- background:#F2F5FA;
+ border:1px solid #E8EEF7;
+ border-radius:14px;
+ background:#F7FAFE;
  min-width:0;
  cursor:pointer;
  transition:.2s;
@@ -299,29 +360,29 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 
 .history-item:hover{
- transform:translateY(-3px);
- border-color:#416FA8;
- background:#D5E0F0;
- box-shadow:0 8px 22px rgba(36,75,122,.12)
+ transform:translateY(-2px);
+ border-color:#A9C2E6;
+ background:#EEF4FD;
+ box-shadow:0 6px 18px rgba(20,33,61,.08)
 }
 
 .history-item:focus-visible{
- border-color:#244B7A;
- box-shadow:0 0 0 3px rgba(65,111,168,.15)
+ border-color:var(--brand);
+ box-shadow:0 0 0 3px rgba(53,99,168,.15)
 }
 
 .history-item h3{
- font-size:13px;
+ font-size:14px;
  overflow-wrap:anywhere;
- margin-bottom:7px;
- line-height:1.5;
- color:#171717
+ margin-bottom:6px;
+ line-height:1.45;
+ color:var(--ink)
 }
 
 .history-item p{
- font-size:10px;
- color:#454545;
- line-height:1.6
+ font-size:12px;
+ color:var(--muted);
+ line-height:1.55
 }
 
 .history-meta{
@@ -332,37 +393,39 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 
 .tag{
- font-size:9px;
- padding:5px 8px;
+ font-size:11px;
+ font-weight:600;
+ padding:4px 9px;
  border-radius:20px;
- background:#D5E0F0;
- color:#171717
+ background:#E6EEF9;
+ color:var(--navy)
 }
 
 .revise-tag{background:#E6EAF1;color:#244B7A;font-weight:700}
 
 .history-open-hint{
- font-size:10px!important;
- color:#454545!important;
- margin-top:12px
+ font-size:11px!important;
+ color:var(--muted)!important;
+ margin-top:10px
 }
 
 .empty-state{
  grid-column:1/-1;
  text-align:center;
- padding:27px 14px;
- border:1px dashed var(--border);
- border-radius:13px;
- color:#454545;
- font-size:11px;
- line-height:1.7
+ padding:24px 16px;
+ border:none;
+ border-radius:12px;
+ background:#F4F7FC;
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.6
 }
 
 .empty-state strong{
  display:block;
- font-size:14px;
- color:#171717;
- margin-bottom:5px
+ font-size:15px;
+ color:var(--ink);
+ margin-bottom:4px
 }
 
 .hidden{display:none!important}
@@ -378,11 +441,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .history-heading .section-title{flex:1;margin-bottom:0}
 
 .history-toggle{
+ border:none;
+ background:var(--brand-soft);
+ color:var(--brand);
+ padding:8px 14px;
+ border-radius:10px;
+ font-size:12px;
+ font-weight:700;
  white-space:nowrap;
  display:flex;
  align-items:center;
- gap:7px
+ gap:6px
 }
+
+.history-toggle:hover:not(:disabled){background:#E1EBFB}
 
 .history-body{
  display:grid;
@@ -399,17 +471,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 
 #historySection.history-collapsed .history-heading{margin-bottom:0}
-#historySection.history-collapsed{padding-bottom:17px}
+#historySection.history-collapsed{padding-bottom:18px}
 
 .history-search{
  display:flex;
  align-items:center;
  gap:9px;
  padding:10px 12px;
- margin:14px 0 12px;
- border:1px solid var(--border);
- border-radius:11px;
- background:#F2F5FA
+ margin:12px 0;
+ border:1px solid #E4ECF5;
+ border-radius:12px;
+ background:#F5F8FD
 }
 
 .history-search>span{font-size:15px}
@@ -420,19 +492,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
  border:0;
  outline:none;
  background:transparent;
- color:#171717;
- font-size:12px;
- padding:3px 0
+ color:var(--ink);
+ font-size:13px;
+ padding:2px 0
 }
 
-.history-search input::placeholder{color:#666666}
+.history-search input::placeholder{color:#7C8DA3}
 
 .history-search:focus-within{
- border-color:#416FA8;
- box-shadow:0 0 0 3px rgba(65,111,168,.10)
+ border-color:var(--brand);
+ box-shadow:0 0 0 3px rgba(53,99,168,.10)
 }
 
-#clearHistorySearchBtn{padding:7px 10px;font-size:10px}
+#clearHistorySearchBtn{padding:6px 10px;font-size:11px}
 
 .study-top{
  display:flex;
@@ -586,8 +658,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .status-tag-ready{background:#DCE9E0;color:#1E4E33;font-weight:700}
 .status-tag-processing{background:#D5E0F0;color:#244B7A;font-weight:700}
 .status-tag-failed{background:#F2DEDE;color:#8B2C2C;font-weight:700}
-.history-actions-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;align-items:center}
-.history-actions-row button{padding:7px 10px;font-size:10px}
+.history-actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.history-actions-row button{padding:8px 12px;font-size:12px}
 .card-meta-badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
 .study-nav-row{display:flex;gap:9px;margin-top:10px}
 .study-nav-row button{flex:1;padding:10px 12px}
@@ -850,23 +922,25 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 @media(max-width:620px){
 
- .notes-page{padding:12px 10px 25px}
- .page-heading{padding:68px 16px 21px}
+ .notes-page{padding:12px 10px 26px}
+ html.is-embedded .notes-page{padding:2px 2px 24px}
+ .page-heading{padding:64px 18px 20px}
+ html.is-embedded .page-heading{padding:18px}
  .page-heading h1{font-size:21px}
  .history-list{grid-template-columns:1fr}
- .section-card{padding:13px}
+ .section-card{padding:16px}
  .study-layout{grid-template-columns:minmax(0,1fr) 85px;gap:8px}
  .pixie-area img{width:78px;height:78px}
  .study-card,.study-face{min-height:235px}
  .study-face{padding:17px 12px}
  .study-face strong{font-size:15px}
- .stats-grid{gap:6px}
- .stat-card{padding:11px 4px}
- .stat-card strong{font-size:19px}
+ .stats-grid{gap:8px}
+ .stat-card{padding:12px 6px}
+ .stat-card strong{font-size:21px}
  .section-title{align-items:flex-start}
  .history-heading{align-items:center}
  .history-heading .section-title{align-items:flex-start}
- .history-toggle{padding:9px 10px;font-size:10px}
+ .history-toggle{padding:8px 12px;font-size:12px}
 }
 
 @media(max-width:360px){
@@ -887,33 +961,33 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <header class="page-heading">
  <a href="study-hub.html" class="back-arrow" aria-label="Back to Study Hub" title="Back to Study Hub">←</a>
- <div class="eyebrow">PIXIEIQ ✦ YOUR COSMIC STUDY SPACE</div>
+ <div class="eyebrow">PIXIEIQ • STUDY SPACE</div>
  <h1>Notes & Flashcards ✨</h1>
- <p>Upload your notes, let Pixie create your revision flashcards, and keep your study material saved for whenever you need it.</p>
+ <p>Upload your notes — Pixie will build smart revision flashcards ✨</p>
 </header>
 
 <section class="stats-grid">
- <div class="stat-card"><span>SAVED NOTES</span><strong id="totalNotes">0</strong></div>
- <div class="stat-card"><span>FLASHCARDS</span><strong id="totalCards">0</strong></div>
- <div class="stat-card"><span>CARDS REVISED</span><strong id="revisedCards">0</strong></div>
+ <div class="stat-card"><span>📝 Saved Notes</span><strong id="totalNotes">0</strong></div>
+ <div class="stat-card"><span>🃏 Flashcards</span><strong id="totalCards">0</strong></div>
+ <div class="stat-card"><span>✅ Revised</span><strong id="revisedCards">0</strong></div>
 </section>
 
 <section class="section-card">
  <div class="section-title">
   <div>
    <h2>Upload Your Notes 📚</h2>
-   <p>Upload your study material and let AI turn it into revision-ready flashcards.</p>
+   <p>Turn PDFs, slides or Word notes into flashcards in seconds.</p>
   </div>
  </div>
 
- <div class="upload-box">
-  <div class="upload-icon">🌌</div>
-  <h3>Give Your Notes to Pixie!</h3>
-  <p>Upload PDF, PowerPoint or Word files.<br>Supported: PDF, PPT, PPTX, DOC, DOCX.<br>Maximum file size: 25 MB.</p>
+ <div class="upload-box" id="uploadDropzone">
+  <div class="upload-icon">📄</div>
+  <h3>Give Your Notes to Pixie</h3>
+  <p>Drag & drop or browse PDF, PPT, PPTX, DOC, DOCX · Max 25 MB</p>
   <input type="file" id="pdfInput" accept=".pdf,.ppt,.pptx,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
   <div class="upload-row">
-   <button class="primary-btn" id="choosePdfBtn">Choose File</button>
-   <button class="secondary-btn" id="uploadBtn" disabled>Analyze & Create Flashcards ✨</button>
+   <button type="button" class="secondary-btn" id="choosePdfBtn">Choose File</button>
+   <button type="button" class="primary-btn" id="uploadBtn" disabled>Analyze & Create Flashcards ✨</button>
   </div>
   <div class="file-name" id="fileName">No file selected</div>
  </div>
@@ -1156,7 +1230,9 @@ function showEmptyFileMessage(){
 function clearSelectedFile(){
  selectedFile=null;
  document.getElementById("pdfInput").value="";
- document.getElementById("fileName").textContent="No file selected";
+ const fileEl=document.getElementById("fileName");
+ fileEl.textContent="No file selected";
+ fileEl.classList.remove("has-file");
  updateUploadButton();
 }
 
@@ -1373,7 +1449,35 @@ function exitStudyMode(){
 }
 document.getElementById("exitStudyBtn").addEventListener("click",exitStudyMode);
 
-/* FILE SELECTION */
+/* FILE SELECTION & DRAG-DROP */
+async function handleIncomingFile(file){
+ clearSelectedFile();
+ if(!file)return;
+ if(!hasBackendApi()||!hasAuthSession()){showStatus("Please log in to upload files.","warning",false,true);return}
+ const extension=getFileType(file);
+ if(!allowedExtensions.includes(extension)){showStatus("Unsupported format. Select PDF, PPT, PPTX, DOC or DOCX.","error");return}
+ if(file.size>MAX_FILE_SIZE){showStatus("This file is larger than 25 MB. Please choose a smaller file.","error");return}
+ if(file.size===0){showEmptyFileMessage();return}
+ fileValidationInProgress=true;
+ document.getElementById("choosePdfBtn").disabled=true;
+ document.getElementById("uploadBtn").disabled=true;
+ const fileEl=document.getElementById("fileName");
+ fileEl.classList.remove("has-file");
+ fileEl.textContent="Checking "+file.name+" for readable content...";
+ showStatus("Pixie is inspecting your "+extension.toUpperCase()+" file. ✨","info");
+ try{
+  const validation=await validateFileContent(file);
+  if(!validation.valid){clearSelectedFile();showStatus(validation.reason||"This file appears to be blank.","error");return}
+  selectedFile=file;
+  fileEl.textContent=file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB";
+  fileEl.classList.add("has-file");
+  if(validation.requiresOCR)showStatus("Image/scanned pages detected — Pixie backend OCR will extract the text automatically! Click 'Analyze & Create Flashcards ✨'.","info");
+  else if(validation.requiresBackendCheck)showStatus(validation.warning||("File ready — Pixie backend will extract and analyze "+extension.toUpperCase()+" contents! Click 'Analyze & Create Flashcards ✨'."),"info");
+  else showStatus("Your "+extension.toUpperCase()+" file is validated and ready! Click 'Analyze & Create Flashcards ✨' to generate flashcards.","success");
+ }catch(error){clearSelectedFile();showStatus(error.message||"Pixie couldn't inspect this file.","error")}
+ finally{fileValidationInProgress=false;updateUploadButton()}
+}
+
 document.getElementById("choosePdfBtn").addEventListener("click",()=>{
  if(!hasAuthSession()){
   showStatus("Please log in first to upload study notes.","warning",false,true);return;
@@ -1384,28 +1488,24 @@ document.getElementById("choosePdfBtn").addEventListener("click",()=>{
  document.getElementById("pdfInput").click();
 });
 document.getElementById("pdfInput").addEventListener("change",async e=>{
- const file=e.target.files[0];clearSelectedFile();if(!file)return;
- if(!hasBackendApi()||!hasAuthSession()){showStatus("Please log in to upload files.","warning");e.target.value="";return}
- const extension=getFileType(file);
- if(!allowedExtensions.includes(extension)){showStatus("Unsupported format. Select PDF, PPT, PPTX, DOC or DOCX.","error");e.target.value="";return}
- if(file.size>MAX_FILE_SIZE){showStatus("This file is larger than 25 MB. Please choose a smaller file.","error");e.target.value="";return}
- if(file.size===0){showEmptyFileMessage();e.target.value="";return}
- fileValidationInProgress=true;
- document.getElementById("choosePdfBtn").disabled=true;
- document.getElementById("uploadBtn").disabled=true;
- document.getElementById("fileName").textContent="Checking "+file.name+" for readable content...";
- showStatus("Pixie is inspecting your "+extension.toUpperCase()+" file. ✨","info");
- try{
-  const validation=await validateFileContent(file);
-  if(!validation.valid){clearSelectedFile();showStatus(validation.reason||"This file appears to be blank.","error");return}
-  selectedFile=file;
-  document.getElementById("fileName").textContent=file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB";
-  if(validation.requiresOCR)showStatus("Image/scanned pages detected — Pixie backend OCR will extract the text automatically! Click 'Analyze & Create Flashcards ✨'.","info");
-  else if(validation.requiresBackendCheck)showStatus(validation.warning||("File ready — Pixie backend will extract and analyze "+extension.toUpperCase()+" contents! Click 'Analyze & Create Flashcards ✨'."),"info");
-  else showStatus("Your "+extension.toUpperCase()+" file is validated and ready! Click 'Analyze & Create Flashcards ✨' to generate flashcards.","success");
- }catch(error){clearSelectedFile();showStatus(error.message||"Pixie couldn't inspect this file.","error")}
- finally{fileValidationInProgress=false;updateUploadButton()}
+ const file=e.target.files[0];
+ await handleIncomingFile(file);
+ if(!selectedFile)e.target.value="";
 });
+(function setupDropzone(){
+ const dz=document.getElementById("uploadDropzone");
+ if(!dz)return;
+ ["dragenter","dragover"].forEach(evt=>dz.addEventListener(evt,e=>{
+  e.preventDefault();e.stopPropagation();dz.classList.add("dragover");
+ }));
+ ["dragleave","drop"].forEach(evt=>dz.addEventListener(evt,e=>{
+  e.preventDefault();e.stopPropagation();dz.classList.remove("dragover");
+ }));
+ dz.addEventListener("drop",async e=>{
+  const file=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(file)await handleIncomingFile(file);
+ });
+})();
 
 /* ANALYZE */
 document.getElementById("uploadBtn").addEventListener("click",async()=>{

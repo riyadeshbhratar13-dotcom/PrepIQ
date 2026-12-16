@@ -121,6 +121,10 @@ body {
     transition: transform .2s ease;
 }
 
+.app-link:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
 .app-link:hover {
     transform: translateY(-5px);
 }
@@ -338,6 +342,11 @@ body.dark-mode .section-head p {
         <a class="app-link" href="study-history.html">
             <div class="app-icon history-icon" aria-hidden="true">🕘</div>
             <span class="app-name">Study History</span>
+        </a>
+
+        <a class="app-link" href="study-planner.html">
+            <div class="app-icon planner-icon" aria-hidden="true">📅</div>
+            <span class="app-name">Study Planner</span>
         </a>
 
     </section>
